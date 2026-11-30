@@ -13,7 +13,22 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
-### 💬 Nouveau : barre de saisie repensée, sur PC et sur Android (3.48)
+### 🧭 Nouveau : assistant d’installation intelligent (3.49)
+Au premier démarrage, Ivass AI s’active comme une vraie plateforme d’IA personnelle, en quelques clics.
+- **Analyse automatique** de votre PC (processeur, mémoire, carte graphique, mémoire vidéo, disques) et verdict clair.
+- **Profil** : Assistant personnel, Créateur, Développeur ou Expert ; la suite s’adapte toute seule.
+- **Modèles IA open source** (Qwen, DeepSeek, Llama, Mistral, Phi, Gemma) choisis selon votre matériel.
+  - Trois niveaux : Légère, Équilibrée, Performances maximales.
+  - Chaque modèle est noté avec des étoiles pour VOTRE machine ; un modèle trop gros ne peut pas être choisi.
+- **Modules** activables d’un geste, **dépendances installées automatiquement** (Ollama, FFmpeg, Git, Node.js, Python…).
+- **Confidentialité** expliquée simplement : ce que nous faisons et ce que nous ne faisons pas. Le texte complet reste disponible.
+- **Installation en direct** : progression réelle, mesures du processeur, de la mémoire, de la carte graphique, du réseau et du disque, possibilité d’annuler ou de réessayer.
+- **Bienvenue guidée** puis **Centre des capacités** (IA locale, automatisation, création, développement), accessible ensuite depuis l’Accueil.
+- **Mode développeur** au thème technologique : Node.js, Python, Git, Docker, MCP, API locale, installation sélective.
+- Le programme d’installation Windows porte désormais les couleurs d’Ivass.
+- Les utilisateurs existants ne voient rien changer de force. Les prochaines mises à jour proposeront seulement leurs nouveautés.
+
+### 💬 Barre de saisie repensée, sur PC et sur Android (3.48)
 - **＋ Options** : Appareil photo, Image ou Fichier, joints au message en un geste.
   - Sur PC, la webcam s’allume seulement pour la photo et s’éteint aussitôt ; sur le téléphone, c’est l’appareil photo du téléphone qui s’ouvre.
 - **🔎 Recherche** et **💻 Agent** sur PC, **🔎 Web** et **🖥 Mon PC** sur le téléphone : un toucher pour changer de mode.
