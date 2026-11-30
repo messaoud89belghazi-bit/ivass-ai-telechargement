@@ -1,95 +1,90 @@
 {
  "format": "ivass-savoir",
  "version": 1,
- "at": "2026-11-29T13:29:27.350Z",
+ "at": "2026-11-30T15:38:55.904Z",
  "app": "apprentissage-quotidien",
- "count": 1866,
- "hash": "5ce753e5ec3e457cf4dc086b131682ad",
+ "count": 1865,
+ "hash": "3c70cc24b42049cc6442934194bd0b66",
  "parts": [
   {
    "file": "base-arts.json",
-   "hash": "f59672b43bd24a3a50b4ca492f987b37",
+   "hash": "a31f7c39dc24b7bbd4f7de39d96f647a",
    "count": 24
   },
   {
    "file": "base-cuisine.json",
-   "hash": "a3ddc67c4abadd68341cb13021841e2e",
+   "hash": "cbf6a2864972915f85fc4de34f3ad488",
    "count": 19
   },
   {
    "file": "base-droit.json",
-   "hash": "bb6806e602cd2af7043a662561d5d2ee",
+   "hash": "43ec18ebd16e6d9b77bd1e69cf04074e",
    "count": 21
   },
   {
    "file": "base-economie.json",
-   "hash": "b6a59623e94359e41dcfc0003a0a0961",
+   "hash": "2f2b324b84531e9674cff399463e1392",
    "count": 25
   },
   {
    "file": "base-geographie.json",
-   "hash": "6e11861894cb765f09941aacde88b9c9",
+   "hash": "ce02955dd2266e46e34eab1a65965e8c",
    "count": 25
   },
   {
    "file": "base-histoire.json",
-   "hash": "0d4ca7cfe4f427f06da2d74ce306b1f6",
+   "hash": "acdb9fd59d4941233ef7fa9b9318516a",
    "count": 25
   },
   {
    "file": "base-langue.json",
-   "hash": "603d4e90c31aef1ac1b0bd494fb1f074",
+   "hash": "a88ad20bc2eb169ab22997c6d44e2181",
    "count": 18
   },
   {
    "file": "base-maths.json",
-   "hash": "23f257c09e5ac728fe8e4fcedd70b072",
+   "hash": "5326f5a10d34a488bf29fdf7615170d5",
    "count": 20
   },
   {
    "file": "base-nature.json",
-   "hash": "83971aa360208a6ee8aa36ff44e71778",
+   "hash": "6183c923117415f4479475032a108dcc",
    "count": 19
   },
   {
    "file": "base-numerique.json",
-   "hash": "263ba640ae62ac48d891b5af7cce8bb0",
+   "hash": "a8a38f48ee262f2f4967fe0bafa0d480",
    "count": 25
   },
   {
    "file": "base-philosophie.json",
-   "hash": "252ff48f2be396ebc32273378c7a8bc7",
+   "hash": "eca1421ee95e75d904a4c7e746bc9387",
    "count": 21
   },
   {
    "file": "base-pratique.json",
-   "hash": "b800f34d2b915a1ea62366db731eb290",
+   "hash": "7648b73746f1953ca248c86ecb9525a3",
    "count": 15
   },
   {
    "file": "base-sante.json",
-   "hash": "8e1550137390e1f81f00affbc44ce50e",
+   "hash": "9548e0c375cc7b764a76660b91c69a58",
    "count": 24
   },
   {
    "file": "base-sciences.json",
-   "hash": "ebb0ad84205e2a8266f201d9ccf12891",
+   "hash": "c42ab3e3e0d46967a52f1693dbcf4749",
    "count": 25
   },
   {
    "file": "base-sport.json",
-   "hash": "b55ee2443f084c3e96a2854cb0825fda",
+   "hash": "8ec43cfa60413718b8299b5bad94f83a",
    "count": 20
   },
   {
    "file": "base-technique.json",
-   "hash": "b7a974c6e4f18c456c88fbd9d42c2e85",
+   "hash": "a768277d6b5b99379f70b1716c2c4429",
    "count": 19
-  },
-  {
-   "file": "jour-2026-10-29.json",
-   "hash": "5736e7e39f6621210ba869bb38bfb6bd",
-   "count": 52
   },
   {
    "file": "jour-2026-10-30.json",
@@ -239,6 +234,11 @@
   {
    "file": "jour-2026-11-28.json",
    "hash": "643b5163f8a787e0514a06d944374181",
+   "count": 51
+  },
+  {
+   "file": "jour-2026-11-29.json",
+   "hash": "4b240b7baa168592648804b3c021562e",
    "count": 51
   }
  ],
