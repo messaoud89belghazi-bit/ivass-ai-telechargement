@@ -13,6 +13,51 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 💬 Nouveau : barre de saisie repensée, sur PC et sur Android (3.48)
+- **＋ Options** : Appareil photo, Image ou Fichier, joints au message en un geste.
+  - Sur PC, la webcam s’allume seulement pour la photo et s’éteint aussitôt ; sur le téléphone, c’est l’appareil photo du téléphone qui s’ouvre.
+- **🔎 Recherche** et **💻 Agent** sur PC, **🔎 Web** et **🖥 Mon PC** sur le téléphone : un toucher pour changer de mode.
+- **Modèle** : choisissez l’IA (et, sur le téléphone, la façon de répondre : Rapide, Plan, Profond, Ivass seul, Mémoire).
+- **🎙 Dictée** : parlez, le texte s’écrit.
+  - Sur PC, la voix est transcrite avec vos clés Groq, OpenAI ou Gemini, ou hors ligne avec whisper.cpp ; le son n’est pas gardé.
+  - Sur le téléphone, c’est la reconnaissance vocale du téléphone qui écoute.
+- **〰 Conversation vocale** : parlez, Ivass répond à voix haute, puis vous écoute de nouveau ; dites « stop » pour terminer.
+- **Sur Android**, nouvelle barre en bas de l’écran : Accueil, Recherche (discussions et bibliothèque), Bibliothèque, Découvrez, et une bulle pour une nouvelle discussion.
+
+### 🏠 Centre de commande et Bibliothèque ultra-rapide (3.47)
+- **🏠 Centre de commande** : Ivass s’ouvre maintenant sur un écran d’accueil qui montre tout d’un coup d’œil.
+  - Vos IA connectées et locales, vos agents et automatisations, les recherches en cours, les documents produits, vos connaissances, le podium Arena, la consommation du jour, les réponses obtenues sans IA payante et l’état du Compagnon.
+  - Chaque tuile ouvre le bon outil, et vous pouvez poser une question directement depuis l’accueil.
+  - Tout est lu sur votre PC, rien n’est envoyé en ligne. Vous pouvez désactiver l’ouverture sur cet écran.
+- **🗄 Bibliothèque en SQLite** : avec 47 000 fiches, la première recherche passe d’environ 2 secondes (Ivass figé) à quelques dizaines de millisecondes, et chaque enregistrement ne réécrit plus tout le fichier.
+  - Le passage se fait tout seul au premier démarrage (quelques secondes, une seule fois), avec vérification du nombre de fiches ; l’ancien fichier est gardé en sauvegarde.
+  - Les résultats de recherche sont exactement les mêmes qu’avant.
+  - Les sauvegardes quotidiennes continuent d’inclure toute la bibliothèque.
+- **⚡ Plus fluide** : la configuration n’est plus relue sur le disque à chaque action.
+
+### 🏟 Ivass Arena (3.46)
+Nouveau menu **🏟 Arena** : comparez, testez, notez et classez **vos propres IA** (vos clés et vos modèles locaux, rien d’autre).
+- **⚔ Duel à l’aveugle** : deux modèles tirés au sort répondent anonymement ; vous votez (A, B, égalité, les deux mauvaises), puis leurs noms sont révélés.
+  - Un vote est écarté du classement si une réponse dévoile son identité.
+- **🆚 Côte à côte** (jusqu’à 6 modèles) : temps de réponse, jetons, débit, **coût API**, qualité estimée et votre note ★.
+- **🏆 Classement Elo** global, du mois et par catégorie : Rédaction, Programmation, Raisonnement, Vision, Traduction, Créativité, Analyse documentaire, Agents IA.
+- **🧪 Laboratoire** : batteries de tests vérifiés automatiquement (sans juge IA) pour mesurer qualité, vitesse, coût, stabilité et cohérence, avec détection des régressions.
+- **📊 Tableau de bord** (courbes, histogrammes, camemberts) et **🧠 Analyse** avec recommandations, par exemple « Pour Programmation, X obtient 12 % de votes de plus que Y ».
+- **Exports** CSV, JSON, PDF et SQL (SQLite / PostgreSQL) ; recherche, filtres et tri dans tous les tableaux.
+- **Nouveau fournisseur : Qwen** (Alibaba Cloud, API officielle) ; Ollama, LM Studio et vLLM sont détectés automatiquement.
+
+### 🔬 REA « Reverse Engineer Anything » intégré (3.45)
+Nouvel onglet **🔌 Connecteurs → 🔬 REA**. Il intègre le projet officiel [morluto/rea](https://github.com/morluto/rea) (licence MIT, paquet npm « rea-agents » 6.10.1, version figée), qui permet à l’agent d’Ivass de **comprendre un logiciel sans son code source** et de montrer ses preuves.
+- **3 étapes guidées** :
+  1. acceptation des conditions d’usage (case jamais pré-cochée : vos logiciels ou ceux que vous êtes autorisé à examiner, outils sous licence légale) ;
+  2. **téléchargement et installation** du paquet officiel dans le dossier d’Ivass (rien d’autre n’est modifié sur le PC) ;
+  3. **branchement** comme connecteur MCP : l’agent 🤖 dispose de ses 263 outils.
+- **Analyse rapide** d’une application JavaScript / Electron (dossier, .asar, .zip, extension), sans moteur supplémentaire :
+  - fichiers, modules, fenêtres, scripts preload, API exposées, canaux IPC, protocoles et limites de l’analyse ;
+  - le rapport complet (avec ses preuves) est gardé.
+- **🩺 Diagnostic** officiel : il indique quels moteurs sont disponibles (Ghidra, IDA, Hopper, jadx…) et ce qui manque.
+- **🤖 Enquête avec l’agent** : l’agent choisit la bonne méthode de REA et explique ce qu’il trouve, avec les preuves. Chaque action de REA vous est montrée et demandée avant d’être faite.
+
 ### 🧭 Ivass répond lui-même, oriente vers le bon modèle et s’améliore tout seul (3.44)
 - **Moteur de réponse** : à chaque message, Ivass reconnaît le besoin (calcul, conversion, date, définition, fait précis, actualité, mode d’emploi, création, code, analyse, conversation, vos fichiers).
   - Il répond **seul, sans IA** quand c’est possible :
