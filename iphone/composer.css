@@ -1,0 +1,52 @@
+/* Ivass AI mobile — 💬 barre de saisie et barre de navigation (3.48), thèmes d'Ivass. Développé par Messaoud BELGHAZI. */
+.composer { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 0; background: linear-gradient(to top, var(--bg) 75%, transparent); position: relative; }
+.cp-boite { background: var(--panel); border: 1px solid var(--border); border-radius: 26px; padding: 10px 10px 8px 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, .14); }
+.cp-boite:focus-within { border-color: var(--accent2); }
+.cp-boite #input { width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: inherit; font-size: 16px; line-height: 1.45; max-height: 160px; padding: 4px 2px 6px; }
+.cp-barre { display: flex; align-items: center; gap: 8px; }
+.cp-espace { flex: 1; }
+.cp-rond { width: 42px; height: 42px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--panel2); color: var(--text); }
+.cp-rond:active, .cp-opt:active, .cp-seg-b:active, .cp-chip:active { transform: scale(.95); }
+.cp-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--panel2); }
+.cp-seg-b { width: 46px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--muted); }
+.cp-seg-b.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.cp-chip { min-width: 0; flex: 0 1 auto; height: 42px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--panel2); color: var(--text); font: inherit; font-size: 14.5px; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#micBtn.on { background: #e5484d; color: #fff; animation: cp-pulse 1s ease-in-out infinite; }
+.cp-vocal { width: 46px; height: 46px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--chrome); color: var(--chrome-text); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.cp-vocal.on { background: #e5484d; color: #fff; }
+.cp-boite .send { width: 46px; height: 46px; }
+/* Options (dans la feuille du bas) */
+.cp-opt-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 20px; }
+.cp-opt-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.cp-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 104px; border: 0; border-radius: 20px; background: var(--panel2); color: var(--text); font: inherit; font-size: 14.5px; }
+.cp-sous { margin: 14px 2px 8px; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.cp-puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-liste { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow: auto; }
+.cp-ia { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 2px 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); color: var(--text); font: inherit; }
+.cp-ia span { grid-column: 1; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-ia i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; }
+.cp-ia.on { border-color: var(--accent); background: var(--accent-soft); }
+/* Barre de navigation */
+.cp-nav { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.cp-nav-pilule { flex: 1; display: flex; padding: 5px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0, 0, 0, .1); }
+.cp-nav-pilule button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; }
+.cp-nav-pilule button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-nav-pilule button.on { background: var(--panel2); color: var(--text); font-weight: 650; }
+.cp-nav-rond { width: 62px; height: 62px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border); background: var(--panel); color: var(--text); box-shadow: 0 2px 12px rgba(0, 0, 0, .1); }
+body.cp-saisie .cp-nav { display: none; }
+/* Découvrez */
+.cp-decouvrir { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.cp-tuile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; }
+.cp-tuile-i { font-size: 26px; } .cp-tuile span:last-child { font-size: 12.5px; color: var(--muted); }
+/* Conversation vocale */
+.cp-vx { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 6px); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 20px 16px 14px; border-radius: 24px; background: var(--panel); border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0, 0, 0, .3); z-index: 20; }
+.cp-vx-orbe { position: relative; width: 84px; height: 84px; }
+.cp-vx-orbe span { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8fb8ff, #5b5bd6 60%, #2b2b6e); }
+.cp-vx-orbe span:nth-child(2) { opacity: .3; animation: cp-halo 2s ease-out infinite; }
+.cp-vx.pense .cp-vx-orbe span:first-child { animation: cp-pulse 1.2s ease-in-out infinite; }
+.cp-vx.parle .cp-vx-orbe span:first-child { background: radial-gradient(circle at 35% 35%, #9ff0c8, #3fb37f 60%, #1d5c40); animation: cp-pulse .7s ease-in-out infinite; }
+.cp-vx-etat { font-weight: 650; font-size: 16px; } .cp-vx-dit { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+@keyframes cp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes cp-halo { from { transform: scale(1); opacity: .3; } to { transform: scale(1.6); opacity: 0; } }
+@media (min-width: 900px) { .composer { max-width: 860px; margin: 0 auto; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cp-vx-orbe span, #micBtn.on { animation: none !important; } }

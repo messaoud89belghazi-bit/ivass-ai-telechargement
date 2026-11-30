@@ -397,6 +397,7 @@
     await answer(c);
   }
   function drawAttach() {
+    setTimeout(cpMaj, 0); // 3.48 : « Envoyer » apparaît dès qu'une pièce est jointe
     const bar = $('#attachBar');
     bar.classList.toggle('hidden', !S.attach.length);
     bar.innerHTML = S.attach.map((a, i) => `<div class="chip${a.busy ? ' busy' : ''}" title="${esc(a.error || a.name)}">${a.thumb ? `<img src="${esc(a.thumb)}" alt="">` : `<span class="ic">${a.busy ? '⏳' : a.error ? '⚠️' : a.kind === 'video' ? '🎬' : '📄'}</span>`}<span class="nm">${esc(a.error ? a.error : a.name)}</span><button class="x" data-rm="${i}" aria-label="Retirer">✕</button></div>`).join('');
@@ -777,6 +778,131 @@
   $('#menuBtn').onclick = openDrawer;
   $('#scrim').onclick = closeDrawer;
   $('#newBtn').onclick = newConv;
+
+  // ---------------- 💬 3.48 : nouvelle barre de saisie et barre de navigation ----------------
+  // ＋ Options (Appareil photo, Image, Fichier) · 🔎 Web / 🖥 Mon PC · Modèle (IA et modes) · 🎙 Dictée · 〰 Conversation vocale
+  function cpMaj() {
+    const vide = !input.value.trim() && !S.attach.length;
+    $('#sendBtn').classList.toggle('hidden', vide && !S.busy);
+    $('#vocalBtn').classList.toggle('hidden', !vide || !!S.busy);
+    $('#webBtn').classList.toggle('on', S.settings.encyclo !== false);
+    $('#pcBtn').classList.toggle('on', S.settings.mode === 'pc');
+    const p = S.settings.mode === 'pc' ? null : provsIA(S.settings.providers).find((x) => x.enabled !== false && x.model);
+    const MODES = { normal: '', plan: '🗺️ ', deep: '🧠 ', solo: '🌱 ', pc: '🖥️ ' };
+    $('#modeleLib').textContent = S.settings.mode === 'solo' ? '🌱 Seul' : S.settings.mode === 'pc' ? '🖥️ PC' : (MODES[S.settings.mode] || '') + (p ? String(p.model).split('/').pop().slice(0, 22) : 'Modèle');
+  }
+  input.addEventListener('input', cpMaj);
+  setInterval(cpMaj, 700);
+  const IC = (d) => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  $('#plusBtn').onclick = () => sheet(`<div class="cp-opt-tete"><b>Options</b><button class="cp-rond" data-x aria-label="Fermer">✕</button></div>
+    <div class="cp-opt-grille">
+      <button class="cp-opt" data-o="camera">${IC('<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}<span>Appareil photo</span></button>
+      <button class="cp-opt" data-o="image">${IC('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M20.5 16l-5-5-9 8.5"/>')}<span>Image</span></button>
+      <button class="cp-opt" data-o="fichier">${IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>')}<span>Fichier</span></button>
+    </div>`, (r) => {
+    $('[data-x]', r).onclick = closeSheet;
+    r.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { closeSheet(); ({ camera: '#cameraInput', image: '#imageInput', fichier: '#fileInput' })[b.dataset.o] && $(({ camera: '#cameraInput', image: '#imageInput', fichier: '#fileInput' })[b.dataset.o]).click(); }; });
+  });
+  ['#imageInput', '#cameraInput'].forEach((sel) => { $(sel).onchange = (e) => $('#fileInput').onchange(e); });
+  $('#webBtn').onclick = () => { S.settings.encyclo = S.settings.encyclo === false; saveSettings(); cpMaj(); N.toast(S.settings.encyclo ? '🔎 Recherche web activée : encyclopédies libres et sources en ligne' : 'Recherche web désactivée'); };
+  $('#pcBtn').onclick = () => { S.settings.mode = S.settings.mode === 'pc' ? 'normal' : 'pc'; saveSettings(); paintModes(); cpMaj(); if (!S.busy) $('#convSub').textContent = activeLabel(); };
+  $('#modeleBtn').onclick = () => {
+    const modes = [['normal', '⚡ Rapide'], ['plan', '🗺️ Plan'], ['deep', '🧠 Profond'], ['pc', '🖥️ Mon PC'], ['solo', '🌱 Ivass seul']];
+    const ia = provsIA(S.settings.providers).filter((x) => x.enabled !== false && x.model);
+    sheet(`<div class="cp-opt-tete"><b>Modèle</b><button class="cp-rond" data-x aria-label="Fermer">✕</button></div>
+      <div class="cp-sous">Façon de répondre</div><div class="cp-puces">${modes.map(([k, v]) => `<button class="mode ${S.settings.mode === k ? 'on' : ''}" data-m="${k}">${v}</button>`).join('')}<button class="mode ${S.settings.useLib ? 'on' : ''}" data-lib>📚 Mémoire</button></div>
+      <div class="cp-sous">IA utilisée en premier</div>
+      <div class="cp-liste">${ia.length ? ia.map((x, i) => `<button class="cp-ia ${i === 0 ? 'on' : ''}" data-p="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.model)}</span>${i === 0 ? '<i>✓</i>' : ''}</button>`).join('') : '<p class="help">Aucune IA : ajoutez une clé dans ⚙️ Réglages.</p>'}</div>
+      <button class="btn" data-reg style="width:100%;margin-top:10px">⚙️ Gérer les IA et les modèles</button>`, (r) => {
+      $('[data-x]', r).onclick = closeSheet;
+      r.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { S.settings.mode = b.dataset.m; saveSettings(); paintModes(); cpMaj(); if (!S.busy) $('#convSub').textContent = activeLabel(); closeSheet(); }; });
+      $('[data-lib]', r).onclick = (e) => { S.settings.useLib = !S.settings.useLib; saveSettings(); paintModes(); e.currentTarget.classList.toggle('on', !!S.settings.useLib); };
+      r.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => {
+        const i = S.settings.providers.findIndex((x) => x.id === b.dataset.p); if (i < 0) return;
+        const [x] = S.settings.providers.splice(i, 1); S.settings.providers.unshift(x); x.enabled = true;
+        if (S.settings.mode === 'pc' || S.settings.mode === 'solo') { S.settings.mode = 'normal'; paintModes(); }
+        saveSettings(); cpMaj(); if (!S.busy) $('#convSub').textContent = activeLabel(); closeSheet(); N.toast('✓ ' + x.name + ' répond en premier');
+      }; });
+      $('[data-reg]', r).onclick = () => { closeSheet(); openSettings(); };
+    });
+  };
+  // 🎙 Dictée : reconnaissance vocale du téléphone (Android), ou du navigateur (version iPhone / web)
+  async function dicter() {
+    const lang = (LANG.lang || 'fr') === 'fr' ? 'fr-FR' : LANG.lang;
+    return window.Native.dicter ? window.Native.dicter(lang) : Promise.reject(new Error('Dictée indisponible sur cet appareil.'));
+  }
+  $('#micBtn').onclick = async () => {
+    const b = $('#micBtn'); b.classList.add('on');
+    try { const t = await dicter(); if (t) { input.value = (input.value.trim() ? input.value.trimEnd() + ' ' : '') + t; grow(); cpMaj(); input.focus(); } }
+    catch (e) { N.toast(e.message); } finally { b.classList.remove('on'); }
+  };
+  // 〰 Conversation vocale : écoute → envoi → réponse lue à voix haute → écoute… (« stop » pour terminer)
+  const V = { actif: false };
+  const parlable = (t) => String(t || '').replace(/```[\s\S]*?```/g, ' (voir le code à l’écran) ').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#{1,6}\s*/gm, '').replace(/[*_>`|~]/g, '').replace(/\[(B|E|W)\d+\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 2500);
+  function vocalFin() { V.actif = false; if (window.Native.arreterParole) window.Native.arreterParole(); $('#vocalBtn').classList.remove('on'); const p = $('#cpVocal'); if (p) p.remove(); }
+  async function vocalBoucle() {
+    const etat = (t, c) => { const p = $('#cpVocal'); if (p) { p.className = 'cp-vx ' + (c || ''); $('.cp-vx-etat', p).textContent = t; } };
+    while (V.actif) {
+      etat('Je vous écoute…', 'ecoute');
+      let t = ''; try { t = await dicter(); } catch (e) { if (V.actif) N.toast(e.message); break; }
+      if (!V.actif) break;
+      if (!t) break; // annulé
+      $('.cp-vx-dit', $('#cpVocal')).textContent = '« ' + t + ' »';
+      if (/^(stop|arr[êe]te|au revoir|fin)\W*$/i.test(t)) break;
+      etat('Je réfléchis…', 'pense');
+      await send(t);
+      if (!V.actif) break;
+      const c = conv(S.cur), der = c && c.messages[c.messages.length - 1];
+      if (der && der.role === 'assistant' && der.content) { etat('Je vous réponds…', 'parle'); await (window.Native.parler ? window.Native.parler(parlable(der.content), (LANG.lang || 'fr')) : Promise.resolve()); }
+    }
+    vocalFin();
+  }
+  $('#vocalBtn').onclick = () => {
+    if (V.actif) return vocalFin();
+    V.actif = true; $('#vocalBtn').classList.add('on');
+    const p = document.createElement('div'); p.id = 'cpVocal'; p.className = 'cp-vx'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Conversation vocale');
+    p.innerHTML = '<div class="cp-vx-orbe" aria-hidden="true"><span></span><span></span></div><div class="cp-vx-etat" aria-live="polite"></div><div class="cp-vx-dit"></div><button class="btn primary" data-fin>■ Terminer</button><p class="help">Dites « stop » pour terminer.</p>';
+    $('.composer').appendChild(p); $('[data-fin]', p).onclick = vocalFin;
+    vocalBoucle();
+  };
+  // Barre de navigation : Accueil · Recherche · Bibliothèque · Découvrez · nouvelle discussion
+  function openRecherche() {
+    const draw = (r) => {
+      const q = $('#rqQ', r).value.trim().toLowerCase();
+      if (!q) { $('#rqRes', r).innerHTML = '<p class="help">Cherchez dans vos discussions et votre bibliothèque. Pour une recherche sur le web, posez la question avec 🔎 activé.</p>'; return; }
+      const cv = S.convs.list.filter((c) => c.title.toLowerCase().includes(q) || c.messages.some((m) => String(m.content).toLowerCase().includes(q))).sort((a, b) => b.updated - a.updated).slice(0, 20);
+      const lb = window.IvassLib.search(S.lib.list, q, 20); const ids = [...new Set(lb.map((h) => h.id))].slice(0, 15);
+      $('#rqRes', r).innerHTML = `<div class="cp-sous">💬 Discussions (${cv.length})</div>${cv.map((c) => `<button class="lib-item" data-c="${esc(c.id)}"><b>${esc(c.title)}</b></button>`).join('') || '<p class="help">Aucune.</p>'}
+        <div class="cp-sous">📚 Bibliothèque (${ids.length})</div>${ids.map((id) => { const x = S.lib.list.find((y) => y.id === id); return x ? `<button class="lib-item" data-l="${esc(x.id)}"><b>${esc(x.title)}</b></button>` : ''; }).join('') || '<p class="help">Aucune fiche.</p>'}
+        <button class="btn primary" data-demander style="width:100%;margin-top:12px">🔎 Demander à Ivass : « ${esc($('#rqQ', r).value.trim().slice(0, 60))} »</button>`;
+    };
+    openPanel('🔎 Recherche', '<input class="field search" id="rqQ" type="search" placeholder="Rechercher…" autofocus><div id="rqRes" style="margin-top:12px"></div>', (r) => {
+      $('#rqQ', r).oninput = () => draw(r); draw(r); setTimeout(() => $('#rqQ', r).focus(), 50);
+      r.onclick = (e) => { const c = e.target.closest('[data-c]'), l = e.target.closest('[data-l]'), d = e.target.closest('[data-demander]');
+        if (c) { closePanel(); openConv(c.dataset.c); } else if (l) { const x = S.lib.list.find((y) => y.id === l.dataset.l); if (x) editEntry(x); }
+        else if (d) { const t = $('#rqQ', r).value.trim(); closePanel(); newConv(); S.settings.encyclo = true; saveSettings(); input.value = t; grow(); cpMaj(); send(); } };
+    });
+  }
+  function openDecouvrir() {
+    const T2 = [['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
+    openPanel('🎓 Découvrez', `<div class="cp-decouvrir">${T2.map(([k, i, n, d]) => `<button class="cp-tuile" data-k="${k}"><span class="cp-tuile-i">${i}</span><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`, (r) => {
+      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.k](); }; });
+    });
+  }
+  $$('#cpNav [data-nav]').forEach((b) => { b.onclick = () => {
+    const k = b.dataset.nav;
+    $$('#cpNav .cp-nav-pilule [data-nav]').forEach((x) => x.classList.toggle('on', x.dataset.nav === (k === 'nouveau' ? 'accueil' : k)));
+    if (k === 'accueil') { closeSheet(); if (!$('#panel').classList.contains('hidden')) closePanel(); }
+    else if (k === 'nouveau') { if (!$('#panel').classList.contains('hidden')) closePanel(); newConv(); }
+    else if (k === 'recherche') openRecherche();
+    else if (k === 'biblio') openLibrary();
+    else if (k === 'decouvrir') openDecouvrir();
+  }; });
+  $('#panelBack').addEventListener('click', () => $$('#cpNav .cp-nav-pilule [data-nav]').forEach((x) => x.classList.toggle('on', x.dataset.nav === 'accueil')));
+  // clavier ouvert : la barre de navigation se range pour laisser la place au message
+  input.addEventListener('focus', () => document.body.classList.add('cp-saisie'));
+  input.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('cp-saisie'), 150));
+  cpMaj();
   $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.open](); }; });
 
   // ---------------- Panneaux ----------------

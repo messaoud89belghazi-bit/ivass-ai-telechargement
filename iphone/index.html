@@ -16,6 +16,7 @@
   <title>Ivass AI</title>
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="fusion.css">
+  <link rel="stylesheet" href="composer.css">
 </head>
 <body>
   <!-- ===== Accueil (premier lancement) ===== -->
@@ -60,7 +61,7 @@
     </div>
 
     <footer class="composer">
-      <div class="modes" id="modes">
+      <div class="modes hidden" id="modes" aria-hidden="true">
         <button data-mode="normal" class="mode on">⚡ Rapide</button>
         <button data-mode="plan" class="mode">🗺️ Plan</button>
         <button data-mode="deep" class="mode">🧠 Profond</button>
@@ -69,13 +70,35 @@
         <button id="libToggle" class="mode toggle on" title="Utiliser ma bibliothèque">📚 Mémoire</button>
       </div>
       <div id="attachBar" class="attach-bar hidden"></div>
-      <div class="input-row">
-        <button id="attachBtn" class="attach" aria-label="Joindre un fichier" title="Joindre des photos, une vidéo, un PDF, Word, Excel, PowerPoint ou un texte">📎</button>
-        <input id="fileInput" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xlsx,.xlsm,.pptx,.odt,.txt,.md,.csv,.json,.html,.js,.py,.java,.kt,.sql,.xml,.yaml,.yml,.log">
-        <textarea id="input" rows="1" placeholder="Écrivez votre message…" enterkeyhint="send"></textarea>
-        <button id="sendBtn" class="send" aria-label="Envoyer">➤</button>
+      <div class="cp-boite">
+        <textarea id="input" rows="1" placeholder="Posez une question…" enterkeyhint="send"></textarea>
+        <div class="cp-barre">
+          <button id="plusBtn" class="cp-rond" type="button" aria-label="Ajouter : appareil photo, image, fichier"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="cp-seg" role="group" aria-label="Modes">
+            <button id="webBtn" class="cp-seg-b" type="button" aria-label="Recherche sur le web et les encyclopédies" title="Recherche sur le web et les encyclopédies libres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+            <button id="pcBtn" class="cp-seg-b" type="button" aria-label="Faire répondre mon PC" title="Faire répondre Ivass AI sur votre PC"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 10v1.5M15 10v1.5M3 19h18"/></svg></button>
+          </div>
+          <button id="modeleBtn" class="cp-chip" type="button"><span id="modeleLib">Modèle</span></button>
+          <span class="cp-espace"></span>
+          <button id="micBtn" class="cp-rond" type="button" aria-label="Dicter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button id="vocalBtn" class="cp-vocal" type="button" aria-label="Conversation vocale"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M8.5 7v10M12 4v16M15.5 7v10M19 10v4"/></svg></button>
+          <button id="sendBtn" class="send hidden" aria-label="Envoyer">➤</button>
+        </div>
       </div>
+      <button id="attachBtn" class="hidden" type="button" aria-hidden="true" tabindex="-1"></button>
+      <input id="fileInput" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xlsx,.xlsm,.pptx,.odt,.txt,.md,.csv,.json,.html,.js,.py,.java,.kt,.sql,.xml,.yaml,.yml,.log">
+      <input id="imageInput" type="file" multiple hidden accept="image/*">
+      <input id="cameraInput" type="file" hidden accept="image/*" capture="environment">
       <div id="phase" class="phase hidden"></div>
+      <nav class="cp-nav" id="cpNav" aria-label="Navigation">
+        <div class="cp-nav-pilule">
+          <button data-nav="accueil" class="on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Accueil</span></button>
+          <button data-nav="recherche"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Recherche</span></button>
+          <button data-nav="biblio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1.2"/><rect x="10" y="4" width="4" height="16" rx="1.2"/><path d="m16 5.2 3.6-.9 3 15.2-3.6.9z"/></svg><span>Bibliothèque</span></button>
+          <button data-nav="decouvrir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4M21.5 9.5v5"/></svg><span>Découvrez</span></button>
+        </div>
+        <button class="cp-nav-rond" data-nav="nouveau" aria-label="Nouvelle discussion"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2.4" aria-hidden="true"><path d="M12 4c4.7 0 8 3 8 7s-3.3 7-8 7c-1.1 0-2.2-.2-3.1-.5L4.5 20l1.2-3.6C4.6 15 4 13.1 4 11c0-4 3.3-7 8-7z"/></svg></button>
+      </nav>
     </footer>
   </main>
 

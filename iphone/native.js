@@ -172,6 +172,31 @@
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
+  // 🎙 3.48 : dictée et voix. Android : reconnaissance vocale du téléphone (écran Google) et synthèse vocale du téléphone ;
+  // iPhone / web : API du navigateur quand elle existe. Le son n'est ni gardé ni envoyé par Ivass.
+  function dicter(langue) {
+    if (A && A.dicter) return new Promise((ok, ko) => { window.ivassDictee = (texte, erreur) => { window.ivassDictee = null; if (erreur) ko(new Error(erreur)); else ok(String(texte || '').trim()); }; A.dicter(String(langue || 'fr-FR')); });
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) return Promise.reject(new Error('La dictée n’est pas disponible dans ce navigateur : utilisez le micro du clavier du téléphone.'));
+    return new Promise((ok, ko) => {
+      const r = new R(); r.lang = String(langue || 'fr-FR'); r.interimResults = false; r.maxAlternatives = 1;
+      let fait = false;
+      r.onresult = (e) => { fait = true; ok(String((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim()); };
+      r.onerror = (e) => { if (!fait) { fait = true; e.error === 'no-speech' || e.error === 'aborted' ? ok('') : ko(new Error(e.error === 'not-allowed' ? 'Micro refusé : autorisez-le dans les réglages du navigateur.' : 'Dictée : ' + e.error)); } };
+      r.onend = () => { if (!fait) ok(''); };
+      r.start();
+    });
+  }
+  function parler(texte, langue) {
+    if (!texte) return Promise.resolve();
+    if (A && A.parler) return new Promise((ok) => { window.ivassParoleFin = () => { window.ivassParoleFin = null; ok(); }; A.parler(String(texte), String(langue || 'fr')); });
+    if (!window.speechSynthesis) return Promise.resolve();
+    return new Promise((ok) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(texte)); u.lang = String(langue || 'fr').length === 2 ? langue + '-' + String(langue).toUpperCase() : langue; u.onend = ok; u.onerror = ok; speechSynthesis.speak(u); });
+  }
+  function arreterParole() {
+    if (A && A.arreterParole) A.arreterParole(); else if (window.speechSynthesis) speechSynthesis.cancel();
+    if (window.ivassParoleFin) window.ivassParoleFin();
+  }
   window.Native = {
     isAndroid: !!A,
     isIOSApp: !!I,
@@ -201,6 +226,7 @@
     /** Lien otpauth:// (2FA) : ouvre l'application d'authentification installée (Google Authenticator, Microsoft, 2FAS…). */
     openOtp: (u) => { if (!/^otpauth:\/\/totp\//.test(u)) return; if (A && A.openOtp) A.openOtp(u); else if (I) I.call('openUrl', { url: u }).catch(() => {}); else window.location.href = u; },
     biometrieDispo, biometrie,
+    dicter, parler, arreterParole,
   };
 
   // ---------- 👆 Biométrie (empreinte, visage, Face ID / Touch ID) : vérification locale, rien n'est envoyé ----------
