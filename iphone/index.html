@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="fusion.css">
   <link rel="stylesheet" href="composer.css">
+  <link rel="stylesheet" href="visionneuse.css">
 </head>
 <body>
   <!-- ===== Accueil (premier lancement) ===== -->
@@ -71,7 +72,7 @@
       </div>
       <div id="attachBar" class="attach-bar hidden"></div>
       <div class="cp-boite">
-        <textarea id="input" rows="1" placeholder="Posez une question…" enterkeyhint="send"></textarea>
+        <textarea id="input" rows="1" spellcheck="true" autocorrect="on" lang="fr" placeholder="Posez une question…" enterkeyhint="send"></textarea>
         <div class="cp-barre">
           <button id="plusBtn" class="cp-rond" type="button" aria-label="Ajouter : appareil photo, image, fichier"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <div class="cp-seg" role="group" aria-label="Modes">
@@ -80,13 +81,14 @@
           </div>
           <button id="modeleBtn" class="cp-chip" type="button"><span id="modeleLib">Modèle</span></button>
           <span class="cp-espace"></span>
+          <button id="corrBtn" class="cp-rond hidden" type="button" aria-label="Corriger et améliorer le texte" title="Corriger l’orthographe, la grammaire et le vocabulaire">✨</button>
           <button id="micBtn" class="cp-rond" type="button" aria-label="Dicter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button id="vocalBtn" class="cp-vocal" type="button" aria-label="Conversation vocale"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M8.5 7v10M12 4v16M15.5 7v10M19 10v4"/></svg></button>
           <button id="sendBtn" class="send hidden" aria-label="Envoyer">➤</button>
         </div>
       </div>
       <button id="attachBtn" class="hidden" type="button" aria-hidden="true" tabindex="-1"></button>
-      <input id="fileInput" type="file" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xlsx,.xlsm,.pptx,.odt,.txt,.md,.csv,.json,.html,.js,.py,.java,.kt,.sql,.xml,.yaml,.yml,.log">
+      <input id="fileInput" type="file" multiple hidden>
       <input id="imageInput" type="file" multiple hidden accept="image/*">
       <input id="cameraInput" type="file" hidden accept="image/*" capture="environment">
       <div id="phase" class="phase hidden"></div>
@@ -161,6 +163,8 @@
   <script src="fusion-core.js"></script>
   <script src="fusion-ui.js"></script>
   <script src="app.js"></script>
+  <script src="visionneuse.js"></script>
+  <script src="menu-mobile.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

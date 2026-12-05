@@ -182,7 +182,7 @@ Format non précisé : document → .docx ; tableau, budget → .xlsx ; présent
   function picOf(info, redraw) {
     if (pics.has(info.name)) return pics.get(info.name);
     pics.set(info.name, null);
-    N.files.get(info.name, info.mime).then((r) => { pics.set(info.name, r ? `data:${r.mime};base64,${r.b64}` : ''); redraw(); }).catch(() => pics.set(info.name, ''));
+    N.files.get(info.name, info.mime).then((r) => { pics.set(info.name, r && /^image\/[a-z0-9.+-]{1,40}$/i.test(r.mime) && /^[A-Za-z0-9+/=]+$/.test(r.b64) ? `data:${r.mime};base64,${r.b64}` : ''); redraw(); }).catch(() => pics.set(info.name, ''));
     return null;
   }
 

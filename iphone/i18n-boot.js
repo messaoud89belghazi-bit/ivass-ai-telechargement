@@ -7,7 +7,8 @@
   if (!lang) lang = I.detect(navigator.languages || [navigator.language]);
   window.ivassBootLang = lang;
   window.ivassLocale = lang === 'ar' ? 'ar-u-nu-latn' : lang;
-  var l = I.info(lang), base = l.full ? lang : 'en';
-  if (base !== 'fr') document.write('<script src="i18n/' + base + '.js"><\/script>');
+  // 🔒 le nom du fichier chargé vient du catalogue (l.code), jamais de la valeur enregistrée telle quelle
+  var l = I.info(lang), base = l.full ? l.code : 'en';
+  if (base !== 'fr' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(base)) document.write('<script src="i18n/' + base + '.js"><\/script>');
   if (l.rtl) { document.documentElement.dir = 'rtl'; document.documentElement.lang = lang; }
 })();

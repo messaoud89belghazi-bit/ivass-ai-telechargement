@@ -1,5 +1,5 @@
 /**
- * 📎 Pièces jointes d'Ivass AI Mobile : images, vidéos, PDF, Word, Excel, PowerPoint, OpenDocument, textes et code.
+ * 📎 Pièces jointes d'Ivass AI Mobile : images, vidéos, sons, PDF, Word, Excel, PowerPoint, OpenDocument, ZIP, RTF, EPUB, e-mails, anciens Office, textes et code — et une fiche pour tout autre format.
  * Tout est lu SUR LE TÉLÉPHONE : rien ne part ailleurs qu'à l'IA choisie, avec le message.
  *   - images : réduites à 1 600 px (JPEG) pour l'IA + vignette de 240 px gardée dans la discussion ;
  *   - vidéo : envoyée telle quelle à Gemini (15 Mo au plus) ; les autres IA reçoivent une note ;
@@ -19,6 +19,7 @@
   function image(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
+      (root.IvassBlobs || (root.IvassBlobs = new Map())).set(url, file); // la visionneuse relit le fichier (CSP : pas de fetch sur blob:)
       const img = new Image();
       img.onload = () => {
         const draw = (max, q) => {
@@ -137,27 +138,112 @@
     return text;
   }
 
-  /** Lit un fichier choisi → { name, kind: 'image'|'video'|'doc', mime, size, data?, thumb?, text? } */
+  // ---------------------------------------------------------------- autres formats (lus sur le téléphone)
+  const sansBalises = (h) => ent(String(h).replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h\d|li|tr|section|article)>/gi, '\n').replace(/<[^>]+>/g, ''));
+  function rtf(t) {
+    return t.replace(/\\par[d]?/g, '\n').replace(/\\tab/g, '\t').replace(/\\'([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\u(-?\d+)\??/g, (_, n) => String.fromCharCode(+n < 0 ? +n + 65536 : +n)).replace(/\{\\\*[^{}]*\}/g, '').replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[{}]/g, '');
+  }
+  async function epub(z) {
+    const pages = Object.keys(z).filter((f) => /\.(x?html?)$/i.test(f)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const out = []; let n = 0;
+    for (const f of pages) { const t = clean(sansBalises(await z[f]())); if (t) { out.push(t); n += t.length; } if (n > MAX_TEXT) break; }
+    return out.join('\n\n');
+  }
+  function qp(t) { return t.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))); }
+  function utf8(bin) { try { return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); } catch (_) { return bin; } }
+  function eml(t) {
+    const [tete] = t.split(/\r?\n\r?\n/);
+    const h = (k) => ((tete.match(new RegExp('^' + k + ':\\s*(.*(?:\\r?\\n[ \\t].*)*)', 'mi')) || [])[1] || '').replace(/\s+/g, ' ').replace(/=\?([^?]+)\?([BQ])\?([^?]*)\?=/gi, (_, cs, e, v) => utf8(e.toUpperCase() === 'B' ? atob(v) : qp(v.replace(/_/g, ' '))));
+    const parts = [];
+    for (const m of t.matchAll(/Content-Type:\s*text\/(plain|html)[^]*?(?:Content-Transfer-Encoding:\s*([\w-]+)[^]*?)?\r?\n\r?\n([\s\S]*?)(?=\r?\n--|$)/gi)) {
+      let corps = m[3]; const enc = (m[2] || '').toLowerCase();
+      if (enc === 'base64') { try { corps = utf8(atob(corps.replace(/\s+/g, ''))); } catch (_) { /* tel quel */ } } else if (enc === 'quoted-printable') corps = utf8(qp(corps));
+      parts.push(m[1].toLowerCase() === 'html' ? sansBalises(corps) : corps);
+      if (m[1].toLowerCase() === 'plain') break;
+    }
+    const pj = [...t.matchAll(/filename="?([^"\r\n;]+)/gi)].map((m) => m[1]);
+    return `De : ${h('From')}\nÀ : ${h('To')}\nDate : ${h('Date')}\nObjet : ${h('Subject')}\n` + (pj.length ? `Pièces jointes : ${pj.join(', ')}\n` : '') + '\n' + (parts[0] || t.split(/\r?\n\r?\n/).slice(1).join('\n\n'));
+  }
+  /** Textes lisibles d'un fichier binaire (anciens .doc, .xls, .ppt, .msg…) : ASCII et UTF-16. */
+  function chaines(buf, min = 5) {
+    const u = new Uint8Array(buf); const out = []; let cur = '';
+    const pousse = () => { if (cur.trim().length >= min) out.push(cur.trim()); cur = ''; };
+    for (let i = 0; i < u.length; i++) { const c = u[i]; if ((c >= 32 && c < 127) || c >= 192 || c === 9) cur += String.fromCharCode(c); else pousse(); }
+    pousse();
+    for (const d of [0, 1]) { for (let i = d; i + 1 < u.length; i += 2) { const c = u[i] | (u[i + 1] << 8); if ((c >= 32 && c < 0x7f) || (c >= 0xc0 && c < 0x2000) || c === 9) cur += String.fromCharCode(c); else pousse(); } pousse(); }
+    const vus = new Set();
+    return out.filter((x) => /[a-zà-ÿ]{3}/i.test(x) && !vus.has(x) && vus.add(x)).join('\n').slice(0, MAX_TEXT);
+  }
+  const SIGNATURES = [[[0x25, 0x50, 0x44, 0x46], 'PDF'], [[0x50, 0x4b, 0x03, 0x04], 'archive ZIP'], [[0xd0, 0xcf, 0x11, 0xe0], 'ancien format Microsoft Office (OLE)'], [[0x52, 0x61, 0x72, 0x21], 'archive RAR'], [[0x37, 0x7a, 0xbc, 0xaf], 'archive 7-Zip'], [[0x1f, 0x8b], 'archive GZIP'], [[0x49, 0x44, 0x33], 'son MP3'], [[0xff, 0xfb], 'son MP3'], [[0x66, 0x4c, 0x61, 0x43], 'son FLAC'], [[0x4f, 0x67, 0x67, 0x53], 'son/vidéo OGG'], [[0x52, 0x49, 0x46, 0x46], 'RIFF (WAV, AVI ou WebP)'], [[0x1a, 0x45, 0xdf, 0xa3], 'vidéo MKV/WebM'], [[0x4d, 0x5a], 'programme Windows (EXE)'], [[0x7f, 0x45, 0x4c, 0x46], 'programme Linux (ELF)'], [[0x89, 0x50, 0x4e, 0x47], 'image PNG'], [[0xff, 0xd8, 0xff], 'image JPEG'], [[0x47, 0x49, 0x46], 'image GIF'], [[0x53, 0x51, 0x4c, 0x69], 'base SQLite']];
+  function signature(buf) {
+    const u = new Uint8Array(buf.slice(0, 16));
+    for (const [sig, nom] of SIGNATURES) if (sig.every((b, i) => u[i] === b)) return nom;
+    if (u[4] === 0x66 && u[5] === 0x74 && u[6] === 0x79 && u[7] === 0x70) return 'vidéo/son MP4 (ISO)';
+    return '';
+  }
+  const taille = (o) => (o > 1048576 ? (o / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko');
+  function fiche(name, file, buf, extra) {
+    const sig = signature(buf), txt = chaines(buf);
+    return `Fiche du fichier « ${name} »\nType : ${sig || file.type || 'inconnu'} · Taille : ${taille(file.size)}\n` + (extra ? extra + '\n' : '') + (txt ? `\nTexte lisible trouvé dans le fichier :\n${txt.slice(0, 60000)}` : '\n(Aucun texte lisible : contenu binaire.)');
+  }
+  const LISIBLE_ZIP = /\.(txt|md|csv|tsv|json|xml|html?|css|js|mjs|ts|py|java|kt|c|cpp|h|cs|go|rs|php|rb|sh|sql|ya?ml|ini|log|srt|vtt|docx|xlsx|pptx|odt|ods|odp|rtf)$/i;
+  async function zip(buf) {
+    const z = await unzip(buf);
+    const noms = Object.keys(z).filter((f) => !f.endsWith('/'));
+    const out = [`Archive ZIP : ${noms.length} fichier(s)`, ...noms.slice(0, 300).map((f) => '  • ' + f)];
+    if (noms.length > 300) out.push(`  … et ${noms.length - 300} autres`);
+    let budget = MAX_TEXT, lus = 0;
+    for (const f of noms) {
+      if (lus >= 40 || budget <= 0 || !LISIBLE_ZIP.test(f) || /\.(docx|xlsx|pptx|odt|ods|odp)$/i.test(f)) continue; // documents imbriqués : listés seulement
+      try { const t = clean(/\.rtf$/i.test(f) ? rtf(await z[f]()) : /\.html?$/i.test(f) ? sansBalises(await z[f]()) : await z[f]()).slice(0, 20000); if (t) { out.push(`\n--- ${f} ---\n${t}`); budget -= t.length; lus++; } } catch (_) { /* entrée chiffrée ou méthode inconnue */ }
+    }
+    return out.join('\n');
+  }
+
+  /** Lit un fichier choisi → { name, kind: 'image'|'video'|'audio'|'doc', mime, size, data?, thumb?, url?, text? }
+      Tous les formats sont acceptés : ce qui n'est pas lisible devient une fiche (type, taille, texte trouvé). */
   async function read(file) {
     const name = file.name || 'fichier';
     const type = file.type || '';
-    if (/^image\//.test(type) || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(name)) return { name, kind: 'image', size: file.size, ...(await image(file)) };
-    if (/^video\//.test(type) || /\.(mp4|mov|webm|3gp|mkv)$/i.test(name)) {
-      if (file.size > MAX_VIDEO) throw new Error(`« ${name} » est trop lourde (${(file.size / 1048576).toFixed(0)} Mo) : 15 Mo au plus. Coupez la vidéo ou envoyez une capture.`);
-      return { name, kind: 'video', size: file.size, mime: /^video\//.test(type) ? type : 'video/mp4', data: b64(await file.arrayBuffer()) };
+    const ext = (name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+    if (/^image\//.test(type) || /^(jpe?g|png|webp|gif|heic|heif|bmp|avif|ico|svg)$/.test(ext)) {
+      try { return { name, kind: 'image', size: file.size, ...(await image(file)) }; } catch (e) { if (file.size > 30 * 1048576) throw e; }
     }
+    const estVideo = /^video\//.test(type) || /^(mp4|m4v|mov|webm|3gp|mkv|avi|wmv|mpe?g|ogv|ts)$/.test(ext);
+    const estAudio = !estVideo && (/^audio\//.test(type) || /^(mp3|wav|ogg|oga|opus|m4a|aac|flac|amr|wma|aiff?)$/.test(ext));
+    if (estVideo || estAudio) {
+      const nature = estVideo ? 'vidéo' : 'son';
+      const mime = type || (estVideo ? 'video/mp4' : ({ mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', amr: 'audio/amr' }[ext] || 'audio/mpeg'));
+      const url = URL.createObjectURL(file);
+      (root.IvassBlobs || (root.IvassBlobs = new Map())).set(url, file); // la visionneuse relit le fichier (CSP : pas de fetch sur blob:)
+      if (file.size > MAX_VIDEO) return { name, kind: estVideo ? 'video' : 'audio', size: file.size, mime, url, tropLourd: true, note: `(${nature} de ${taille(file.size)} : lisible ici, mais trop lourde pour être envoyée à l'IA, 15 Mo au plus)` };
+      return { name, kind: estVideo ? 'video' : 'audio', size: file.size, mime, url, data: b64(await file.arrayBuffer()) };
+    }
+    if (file.size > 60 * 1048576) throw new Error(`« ${name} » est trop lourd (${taille(file.size)}) : 60 Mo au plus.`);
     const buf = await file.arrayBuffer();
     let text;
-    if (/\.pdf$/i.test(name) || type === 'application/pdf') text = await pdf(buf);
-    else if (/\.(docx|xlsx|xlsm|pptx|odt)$/i.test(name)) {
-      const z = await unzip(buf);
-      text = /\.docx$/i.test(name) ? await docx(z) : /\.pptx$/i.test(name) ? await pptx(z) : /\.odt$/i.test(name) ? await odt(z) : await xlsx(z);
-    } else if (TEXT_EXT.test(name) || /^text\//.test(type) || type === 'application/json') text = new TextDecoder().decode(buf);
-    else throw new Error(`« ${name} » : format non pris en charge. Images, vidéos, PDF, Word, Excel, PowerPoint, textes et code sont acceptés.`);
+    try {
+      if (ext === 'pdf' || type === 'application/pdf') text = await pdf(buf);
+      else if (/^(docx|xlsx|xlsm|pptx|odt|ods|odp)$/.test(ext)) {
+        const z = await unzip(buf);
+        text = ext === 'docx' ? await docx(z) : ext === 'pptx' ? await pptx(z) : /^od[tsp]$/.test(ext) ? await odt(z) : await xlsx(z);
+      } else if (ext === 'zip' || type === 'application/zip') text = await zip(buf);
+      else if (ext === 'epub') text = await epub(await unzip(buf));
+      else if (ext === 'rtf') text = rtf(new TextDecoder().decode(buf));
+      else if (ext === 'eml') text = eml(new TextDecoder().decode(buf));
+      else if (/^(html?|xhtml)$/.test(ext)) text = sansBalises(new TextDecoder().decode(buf));
+      else if (/^(doc|xls|ppt|msg|pub|wps)$/.test(ext)) text = `Ancien format Office « ${name} » : texte retrouvé dans le fichier (mise en forme perdue).\n\n` + chaines(buf);
+      else if (TEXT_EXT.test(name) || /^text\//.test(type) || type === 'application/json') text = new TextDecoder().decode(buf);
+      else {
+        const brut = new Uint8Array(buf.slice(0, 8192));
+        text = brut.includes(0) ? fiche(name, file, buf) : new TextDecoder().decode(buf);
+      }
+    } catch (e) { text = fiche(name, file, buf, `(Lecture complète impossible : ${e.message})`); }
     text = clean(text);
-    if (!text) throw new Error(`« ${name} » ne contient pas de texte lisible.`);
+    if (!text) text = fiche(name, file, buf);
     return { name, kind: 'doc', size: file.size, text };
   }
 
-  root.IvassFichiers = { read, unzip, MAX_VIDEO };
+  root.IvassFichiers = { read, unzip, zip, rtf, eml, chaines, signature, MAX_VIDEO };
 })(typeof self !== 'undefined' ? self : this);

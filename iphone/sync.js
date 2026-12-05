@@ -4,7 +4,8 @@
  * - Un « code de synchronisation » (choisi ou généré, 16 caractères minimum) relie vos appareils.
  * - Clé de chiffrement : PBKDF2-SHA256 (150 000 tours) à partir du code → AES-256-GCM.
  * - Le serveur ne reçoit que : l'empreinte de l'espace, une preuve d'accès, des noms d'éléments, des dates
- *   et des données chiffrées illisibles. Les clés API ne sont JAMAIS synchronisées.
+ *   et des données chiffrées illisibles. Les clés API ne sont synchronisées que si l'utilisateur active
+ *   « Partager les clés du PC » (élément k:cles, chiffré avec le code ; désactivé par défaut).
  * - Chaque discussion (c:…) et chaque fiche (l:…) est un élément séparé ; le plus récent gagne ;
  *   une suppression laisse une « pierre tombale » pour être appliquée sur les autres appareils.
  */

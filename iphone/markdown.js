@@ -5,18 +5,42 @@
     'batch', 'bat', 'cmd', 'c', 'cpp', 'c++', 'java', 'csharp', 'cs', 'c#', 'go', 'rust', 'rs', 'php', 'html'];
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  // 🔒 Les liens sont mis de côté dans des jetons dès leur création : aucune règle suivante (lien automatique,
+  // gras, citations) ne peut repasser sur leur HTML et casser l'attribut href (injection d'attributs).
+  const fmt = (s) => s
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.+?)__/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/~~(.+?)~~/g, '<del>$1</del>');
+  // L'URL arrive déjà échappée (&amp; &quot; &lt; &gt;) : on la décode pour la valider, puis on la ré-échappe.
+  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  function safeUrl(raw) {
+    try {
+      const u = new URL(unesc(raw));
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+      return esc(u.href);
+    } catch (e) { return null; }
+  }
+
   function inline(t) {
     const codes = [];
+    const links = [];
+    const keep = (html) => { links.push(html); return `\u0002${links.length - 1}\u0002`; };
     t = esc(t).replace(/`([^`\n]+)`/g, (m, c) => { codes.push(`<code>${c}</code>`); return `\u0001${codes.length - 1}\u0001`; });
     t = t
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/__(.+?)__/g, '<strong>$1</strong>')
-      .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>')
-      .replace(/~~(.+?)~~/g, '<del>$1</del>')
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" class="ext">$1</a>')
-      .replace(/(^|[\s(])(https?:\/\/[^\s<)\]]+)/g, '$1<a href="$2" class="ext">$2</a>')
-      .replace(/\[(\d{1,2})\](?!\()/g, '<sup class="cite" data-n="$1">[$1]</sup>');
-    return t.replace(/\u0001(\d+)\u0001/g, (m, i) => codes[+i]);
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, txt, url) => {
+        const u = safeUrl(url);
+        return u ? keep(`<a href="${u}" class="ext">${fmt(txt)}</a>`) : m;
+      })
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)\]\u0001\u0002]+)/g, (m, pre, url) => {
+        // ponctuation finale exclue du lien (« voir https://x.fr. »)
+        const tail = (url.match(/(?:[.,;:!?]|&quot;|&gt;)+$/) || [''])[0];
+        const core = url.slice(0, url.length - tail.length);
+        const u = safeUrl(core);
+        return u ? pre + keep(`<a href="${u}" class="ext">${core}</a>`) + tail : m;
+      });
+    t = fmt(t).replace(/\[(\d{1,2})\](?!\()/g, '<sup class="cite" data-n="$1">[$1]</sup>');
+    return t.replace(/\u0002(\d+)\u0002/g, (m, i) => links[+i]).replace(/\u0001(\d+)\u0001/g, (m, i) => codes[+i]);
   }
 
   const reList = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;

@@ -132,6 +132,8 @@
       if (I) return !!(await I.call('fileOpen', { name, mime }));
       if (N && N.fileOpen) return N.fileOpen(name, mime);
       const blob = await webGet(name); if (!blob) return false;
+      // 🔒 HTML, SVG ou XML ouverts dans l'onglet s'exécuteraient dans l'origine de l'application : téléchargés à la place.
+      if (/\.(x?html?|svg|xml|xht)$/i.test(name) || /html|svg|xml/i.test(blob.type || mime || '')) { webDownload(blob, name); return true; }
       const u = URL.createObjectURL(blob);
       if (!window.open(u, '_blank')) webDownload(blob, name);
       setTimeout(() => URL.revokeObjectURL(u), 120000);

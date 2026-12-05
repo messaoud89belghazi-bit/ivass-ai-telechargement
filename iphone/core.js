@@ -61,9 +61,9 @@
     if (i < 0) return msgs;
     const text = String(out[i].content || '');
     const imgs = att.images || [];
-    if (type === 'anthropic') out[i].content = [...imgs.map((x) => ({ type: 'image', source: { type: 'base64', media_type: x.mime, data: x.data } })), { type: 'text', text: text + (att.video ? '\n\n(Une vidéo est jointe : seule Gemini peut la regarder.)' : '') }];
+    if (type === 'anthropic') out[i].content = [...imgs.map((x) => ({ type: 'image', source: { type: 'base64', media_type: x.mime, data: x.data } })), { type: 'text', text: text + (att.video ? (/^audio\//.test(att.video.mime) ? '\n\n(Un fichier audio est joint : seule Gemini peut l’écouter.)' : '\n\n(Une vidéo est jointe : seule Gemini peut la regarder.)') : '') }];
     else if (type === 'gemini') out[i].parts = [...imgs, ...(att.video ? [att.video] : [])].map((x) => ({ inline_data: { mime_type: x.mime, data: x.data } })).concat([{ text }]);
-    else out[i].content = [{ type: 'text', text: text + (att.video ? '\n\n(Une vidéo est jointe : seule Gemini peut la regarder.)' : '') }, ...imgs.map((x) => ({ type: 'image_url', image_url: { url: `data:${x.mime};base64,${x.data}` } }))];
+    else out[i].content = [{ type: 'text', text: text + (att.video ? (/^audio\//.test(att.video.mime) ? '\n\n(Un fichier audio est joint : seule Gemini peut l’écouter.)' : '\n\n(Une vidéo est jointe : seule Gemini peut la regarder.)') : '') }, ...imgs.map((x) => ({ type: 'image_url', image_url: { url: `data:${x.mime};base64,${x.data}` } }))];
     return out;
   }
 

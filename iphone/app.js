@@ -22,6 +22,7 @@
 
   // ---------------- 🌐 Langue de l'interface (50 langues ; 11 traduites en entier, les autres par votre IA) ----------------
   const I18 = window.IvassI18n;
+  const blobsVivants = new Set(); // vidéos et sons joints : lisibles dans la discussion pendant la session
   function loadDict(code) {
     const l = I18.info(code), base = l.full ? code : 'en';
     const dicts = () => window.IvassI18nDicts || {};
@@ -199,8 +200,8 @@
   function msgEl(m, i, c) {
     const d = document.createElement('div');
     d.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
-    if (m.role === 'user') d.innerHTML = (m.thumbs && m.thumbs.length ? `<div class="thumbs">${m.thumbs.map((t) => `<img src="${esc(t)}" alt="">`).join('')}</div>` : '') +
-      (m.files && m.files.length ? `<div class="files">${m.files.map((f) => `<span>${f.kind === 'video' ? '🎬' : '📄'} ${esc(f.name)}</span>`).join('')}</div>` : '') +
+    if (m.role === 'user') d.innerHTML = (m.thumbs && m.thumbs.length ? `<div class="thumbs">${m.thumbs.map((t) => `<img src="${esc(t)}" alt="" data-nom="image.jpg">`).join('')}</div>` : '') +
+      (m.files && m.files.length ? `<div class="files">${m.files.map((f) => (f.url && blobsVivants.has(f.url) ? (f.kind === 'video' ? `<video src="${esc(f.url)}" controls playsinline preload="metadata" data-nom="${esc(f.name)}"></video>` : `<span class="files-audio">🎵 ${esc(f.name)}<audio src="${esc(f.url)}" controls preload="metadata" data-nom="${esc(f.name)}"></audio></span>`) : `<span>${f.kind === 'video' ? '🎬' : f.kind === 'audio' ? '🎵' : f.name && /\.zip$/i.test(f.name) ? '🗜' : '📄'} ${esc(f.name)}</span>`)).join('')}</div>` : '') +
       `<div class="bubble" dir="auto">${esc(m.display != null ? m.display : m.content)}</div>`;
     else {
       d.innerHTML = `<div class="who"><img src="icon.png" alt="">Ivass AI</div>` +
@@ -250,7 +251,7 @@
   }
   function sourcesHTML(m) {
     const enc = (m.enc || []).filter((r) => /^https:\/\//.test(r.url || ''));
-    return enc.length ? `<div class="enc-src">${enc.slice(0, 6).map((r, i) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">[E${i + 1}] ${r.icon || '🌍'} ${esc(r.name)}</a>`).join('')}</div>` : '';
+    return enc.length ? `<div class="enc-src">${enc.slice(0, 6).map((r, i) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">[E${i + 1}] ${esc(r.icon || '🌍')} ${esc(r.name)}</a>`).join('')}</div>` : '';
   }
 
   function renderConvList() {
@@ -299,7 +300,15 @@
 
   // ---------------- Envoi ----------------
   const input = $('#input');
-  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
+  // la barre de saisie grandit avec le texte (jusqu'à ~40 % de l'écran), en douceur
+  const grow = () => {
+    const avant = input.offsetHeight, max = Math.max(160, Math.round(window.innerHeight * 0.4));
+    input.style.height = 'auto';
+    const h = Math.min(input.scrollHeight, max);
+    input.style.height = avant + 'px'; void input.offsetHeight;
+    input.style.height = h + 'px';
+    input.style.overflowY = input.scrollHeight > max ? 'auto' : 'hidden';
+  };
   input.addEventListener('input', grow);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); send(); } });
   $('#sendBtn').onclick = () => (S.busy ? S.busy.abort() : send());
@@ -377,18 +386,19 @@
     const att = textArg != null ? [] : S.attach.filter((a) => !a.busy && !a.error);
     if (S.attach.some((a) => a.busy)) return N.toast('Lecture des fichiers en cours…');
     if ((!text && !att.length) || S.busy) return;
-    if (!text) text = att.some((a) => a.kind === 'image') ? 'Que vois-tu sur cette image ?' : att.some((a) => a.kind === 'video') ? 'Que se passe-t-il dans cette vidéo ?' : 'Résume ce document.';
+    if (!text) text = att.some((a) => a.kind === 'image') ? 'Que vois-tu sur cette image ?' : att.some((a) => a.kind === 'video') ? 'Que se passe-t-il dans cette vidéo ?' : att.some((a) => a.kind === 'audio') ? 'Transcris et résume ce fichier audio.' : 'Résume ce document.';
     let c = conv(S.cur);
     if (!c) { c = { id: uid(), title: core.titleOf(shown || text), created: Date.now(), updated: Date.now(), messages: [] }; S.convs.list.push(c); S.cur = c.id; }
     if (textArg == null) { input.value = ''; grow(); S.attach = []; drawAttach(); }
     // le texte des documents part avec le message ; images et vidéo restent en mémoire pour l'IA (vignettes dans la discussion)
     const docs = att.filter((a) => a.kind === 'doc');
-    const content = text + docs.map((a) => `\n\n--- Fichier joint : ${a.name} ---\n\`\`\`\n${a.text}\n\`\`\``).join('');
+    const content = text + docs.map((a) => `\n\n--- Fichier joint : ${a.name} ---\n\`\`\`\n${a.text}\n\`\`\``).join('') +
+      att.filter((a) => a.kind === 'video' || a.kind === 'audio').map((a) => `\n\n--- ${a.kind === 'video' ? 'Vidéo' : 'Fichier audio'} joint : ${a.name}${a.note ? ' ' + a.note : ''} ---`).join('');
     const um = { role: 'user', content, display: shown || text, ts: Date.now() };
     if (att.length) {
       um.thumbs = att.filter((a) => a.kind === 'image').map((a) => a.thumb);
-      um.files = att.filter((a) => a.kind !== 'image').map((a) => ({ name: a.name, kind: a.kind }));
-      const vid = att.find((a) => a.kind === 'video');
+      um.files = att.filter((a) => a.kind !== 'image').map((a) => (a.url ? { name: a.name, kind: a.kind, url: a.url } : { name: a.name, kind: a.kind }));
+      const vid = att.find((a) => (a.kind === 'video' || a.kind === 'audio') && a.data);
       S.sent.set(c.id, { images: att.filter((a) => a.kind === 'image').map((a) => ({ mime: a.mime, data: a.data })), video: vid ? { mime: vid.mime, data: vid.data } : null });
     } else S.sent.delete(c.id);
     c.messages.push(um);
@@ -400,23 +410,40 @@
     setTimeout(cpMaj, 0); // 3.48 : « Envoyer » apparaît dès qu'une pièce est jointe
     const bar = $('#attachBar');
     bar.classList.toggle('hidden', !S.attach.length);
-    bar.innerHTML = S.attach.map((a, i) => `<div class="chip${a.busy ? ' busy' : ''}" title="${esc(a.error || a.name)}">${a.thumb ? `<img src="${esc(a.thumb)}" alt="">` : `<span class="ic">${a.busy ? '⏳' : a.error ? '⚠️' : a.kind === 'video' ? '🎬' : '📄'}</span>`}<span class="nm">${esc(a.error ? a.error : a.name)}</span><button class="x" data-rm="${i}" aria-label="Retirer">✕</button></div>`).join('');
+    bar.innerHTML = S.attach.map((a, i) => `<div class="chip${a.busy ? ' busy' : ''}" title="${esc(a.error || a.name)}">${a.thumb ? `<img src="${esc(a.data ? 'data:' + a.mime + ';base64,' + a.data : a.thumb)}" alt="" data-nom="${esc(a.name)}">` : a.url && a.kind === 'video' ? `<video src="${esc(a.url)}" muted playsinline preload="metadata" data-nom="${esc(a.name)}"></video>` : a.url ? `<span class="ic" data-audio="${esc(a.url)}" data-nom="${esc(a.name)}">🎵</span>` : `<span class="ic">${a.busy ? '⏳' : a.error ? '⚠️' : a.kind === 'video' ? '🎬' : a.kind === 'audio' ? '🎵' : '📄'}</span>`}<span class="nm">${esc(a.error ? a.error : a.name)}</span><button class="x" data-rm="${i}" aria-label="Retirer">✕</button></div>`).join('');
   }
   $('#attachBtn').onclick = () => $('#fileInput').click();
   $('#attachBar').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) { S.attach.splice(+b.dataset.rm, 1); drawAttach(); } };
-  $('#fileInput').onchange = async (e) => {
-    const files = [...e.target.files].slice(0, 8); e.target.value = '';
+  async function joindreFichiers(liste) {
+    const files = [...liste].slice(0, 8);
     for (const f of files) {
-      const a = { name: f.name, kind: /^image\//.test(f.type) ? 'image' : /^video\//.test(f.type) ? 'video' : 'doc', busy: true };
-      if (a.kind === 'video' && S.attach.some((x) => x.kind === 'video')) { N.toast('Une seule vidéo par message'); continue; }
+      const media = /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|3gp|mkv|avi)$/i.test(f.name) ? 'video' : /^audio\//.test(f.type) || /\.(mp3|wav|ogg|opus|m4a|aac|flac|amr)$/i.test(f.name) ? 'audio' : '';
+      const a = { name: f.name, kind: /^image\//.test(f.type) ? 'image' : media || 'doc', busy: true };
+      if (media && S.attach.some((x) => x.kind === 'video' || x.kind === 'audio')) { N.toast(T('Une seule vidéo ou un seul son par message')); continue; }
       S.attach.push(a); drawAttach();
-      try { Object.assign(a, await window.IvassFichiers.read(f), { busy: false }); }
+      try { Object.assign(a, await window.IvassFichiers.read(f), { busy: false }); if (a.url) blobsVivants.add(a.url); if (a.note) N.toast(a.note); }
       catch (err) { a.busy = false; a.error = err.message; N.toast(err.message); }
       drawAttach();
     }
     S.attach = S.attach.filter((x) => !x.error);
     drawAttach();
     input.focus();
+  }
+  $('#fileInput').onchange = (e) => { const l = [...e.target.files]; e.target.value = ''; joindreFichiers(l); };
+  // 🖱 pont pour le menu du clic droit / appui long (menu-mobile.js) et la visionneuse
+  window.IvassMobile = {
+    joindre: joindreFichiers,
+    retirer: (i) => { if (i >= 0 && i < S.attach.length) { S.attach.splice(i, 1); drawAttach(); } },
+    vider: () => { S.attach = []; drawAttach(); },
+    pieces: () => S.attach.length,
+    envoyer: (t) => { input.value = t; grow(); send(); },
+    grow,
+    langue: () => { const l = (I18.info && I18.info(LANG.lang)) || { code: LANG.lang, name: LANG.lang }; return { code: l.code || LANG.lang, nom: (l.code || LANG.lang) === 'fr' ? 'français' : (l.en || l.name || LANG.lang) }; },
+    peutDemander: () => S.settings.providers.some((p) => p.enabled !== false && p.model),
+    demander: async (prompt, system, maxTokens) => (await core.chat({ providers: provsIA(S.settings.providers), messages: [{ role: 'user', content: prompt }], system, maxTokens: maxTokens || 3000 })).text,
+    toast: (t) => N.toast(t),
+    // 📱 application : dans Téléchargements › Ivass AI (Android) ou Fichiers (iPhone) ; 🌐 version web : téléchargement du navigateur
+    enregistrer: async (nom, octets, mime) => (N.files && N.files.where() !== 'Ivass AI' ? N.files.save(nom, octets, mime) : null),
   };
 
   function regenerate() {
@@ -985,7 +1012,7 @@
       ${first ? '<div class="card"><h3>👋 Bienvenue !</h3><p class="help">Pour commencer, collez une clé API. Ivass AI reconnaît la plateforme toute seule. Des clés <b>gratuites</b> existent : Google Gemini (aistudio.google.com), Groq (console.groq.com), OpenRouter (modèles « :free »), Mistral, Cerebras.</p></div>' : ''}
       ${langHTML()}
       <div class="card"><h3>🔑 Ajouter une clé API</h3>
-        <p class="help">Claude, Gemini, ChatGPT, Groq, Mistral, OpenRouter, DeepSeek, xAI, Perplexity, Hugging Face, Cerebras… Les clés restent chiffrées sur ce téléphone et ne sont jamais synchronisées (vous pouvez aussi les recevoir du PC : ☰ → 📱 Synchronisation PC).</p>
+        <p class="help">Claude, Gemini, ChatGPT, Groq, Mistral, OpenRouter, DeepSeek, xAI, Perplexity, Hugging Face, Cerebras… ${N.isWeb ? 'Dans la version web, les clés sont gardées dans le stockage de Safari réservé à Ivass AI, sans coffre-fort chiffré (vous pouvez aussi les recevoir du PC : ☰ → 📱 Synchronisation PC).' : 'Les clés restent chiffrées sur ce téléphone et ne sont jamais synchronisées (vous pouvez aussi les recevoir du PC : ☰ → 📱 Synchronisation PC).'}</p>
         <div class="row"><input class="field" id="keyF" placeholder="Collez votre clé ici" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" id="keyAdd">Ajouter</button></div>
         <div id="keyMsg" class="help"></div>
         <div class="row hidden" id="keyChoixRow"><select class="field" id="keyChoix"><option value="">— Plateforme de cette clé —</option>${(window.Platforms.PLATFORMS || []).filter((x) => x.baseUrl).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>
