@@ -113,7 +113,7 @@
     const http = deps.http;
 
     /** Liste des modèles d'un fournisseur (sert aussi à valider une clé). */
-    async function listModels(p, key) {
+    async function listModels(p, key, verifier) {
       const base = trim(p.baseUrl);
       let r, ids = [];
       if (p.type === 'anthropic') {
@@ -124,8 +124,10 @@
         if (r.ok) ids = (JSON.parse(r.body).models || []).filter((m) => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes('generateContent')).map((m) => String(m.name).replace(/^models\//, ''));
       } else {
         const pl = P.PLATFORMS.find((x) => x.id === p.platform) || (P.KEYLESS || []).find((x) => x.id === p.platform);
-        if (pl && pl.models) return P.rankModels(pl.models, pl);
+        if (pl && pl.models && !verifier) return P.rankModels(pl.models, pl);
         r = await http({ url: `${base}/models`, headers: key ? { authorization: `Bearer ${key}` } : {} });
+        // 3.51 : clé sondée (forme non certaine) → vérifiée auprès de la plateforme, même si sa liste de modèles est fixe
+        if (pl && pl.models) { if (!r.ok) throw Object.assign(new Error(fmtErr(r.status, r.body)), { status: r.status }); return P.rankModels(pl.models, pl); }
         if (r.ok) { const j = JSON.parse(r.body); ids = (j.data || j.models || []).map((m) => m.id || m.name); }
       }
       if (!r.ok) throw Object.assign(new Error(fmtErr(r.status, r.body)), { status: r.status });
@@ -144,7 +146,7 @@
       for (const pl of tries) {
         const prov = { id: pl.id + '-' + Math.random().toString(36).slice(2, 7), platform: pl.id, name: pl.name, type: pl.type, baseUrl: pl.baseUrl, priority: pl.priority || 5, enabled: true };
         try {
-          const models = await listModels(prov, d.key);
+          const models = await listModels(prov, d.key, !force && !d.sure);
           if (!models.length) throw new Error('aucun modèle de discussion disponible avec cette clé');
           prov.models = models.slice(0, 40); prov.model = models[0];
           const dup = existing.find((e) => e.platform === pl.id);
@@ -152,7 +154,8 @@
           return { provider: prov, key: d.key };
         } catch (e) { lastErr = e; }
       }
-      throw new Error((tries.length > 1 ? 'Aucune plateforme n’accepte cette clé. ' : '') + (lastErr ? lastErr.message : ''));
+      // 3.51 : clé de forme inconnue sondée sans succès → l'utilisateur peut encore choisir la plateforme
+      throw Object.assign(new Error((tries.length > 1 ? 'Aucune plateforme n’accepte cette clé. ' : '') + (lastErr ? lastErr.message : '') + (!force && !d.sure ? ' Choisissez la plateforme qui vous l’a donnée.' : '')), { choisir: !force && !d.sure });
     }
 
     /** Un appel en streaming vers UN fournisseur. Renvoie le texte complet. */

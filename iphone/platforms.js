@@ -43,6 +43,38 @@ const PLATFORMS = [
     prefer: [/Qwen.*Coder/i, /Llama-3\.3-70B/i, /DeepSeek-V3/i], keyUrl: 'https://api.together.ai/settings/api-keys' },
   { id: 'cohere', name: 'Cohere', type: 'openai', baseUrl: 'https://api.cohere.ai/compatibility/v1', probe: /^[A-Za-z0-9]{40}$/, priority: 5,
     prefer: [/command-a/, /command-r-plus/, /command/], keyUrl: 'https://dashboard.cohere.com/api-keys' },
+  // 🔑 3.51 : plateformes supplémentaires. Préfixe sûr → « key » ; forme partagée → « probe » (Ivass essaie de lister les modèles)
+  { id: 'githubmodels', name: 'GitHub Models (gratuit)', type: 'openai', baseUrl: 'https://models.github.ai/inference', key: /^(github_pat_[A-Za-z0-9_]{40,}|ghp_[A-Za-z0-9]{30,})$/, priority: 5,
+    models: ['openai/gpt-4.1', 'openai/gpt-4o', 'openai/gpt-4o-mini', 'meta/Llama-3.3-70B-Instruct', 'deepseek/DeepSeek-V3-0324', 'mistral-ai/Codestral-2501', 'microsoft/Phi-4'], prefer: [/gpt-4\.1$/, /gpt-4o$/, /DeepSeek/i, /Llama-3\.3/i],
+    free: 'Gratuit avec un compte GitHub (jeton « Models : lecture »)', keyUrl: 'https://github.com/settings/personal-access-tokens' },
+  { id: 'lambda', name: 'Lambda Inference', type: 'openai', baseUrl: 'https://api.lambda.ai/v1', probe: /^secret_[A-Za-z0-9_.-]{20,}$/, priority: 5,
+    prefer: [/deepseek-v3/i, /llama-3\.3-70b/i, /qwen.*coder/i, /hermes/i], keyUrl: 'https://cloud.lambda.ai/api-keys' },
+  { id: 'novita', name: 'Novita AI', type: 'openai', baseUrl: 'https://api.novita.ai/v3/openai', probe: /^sk_[A-Za-z0-9_-]{20,}$/, priority: 5,
+    prefer: [/deepseek-v3/i, /qwen.*coder/i, /llama-3\.3-70b/i], keyUrl: 'https://novita.ai/settings/key-management' },
+  { id: 'chutes', name: 'Chutes', type: 'openai', baseUrl: 'https://llm.chutes.ai/v1', probe: /^cpk_[A-Za-z0-9._-]{20,}$/, priority: 5,
+    prefer: [/DeepSeek-V3/i, /Qwen3.*Coder/i, /Llama/i], keyUrl: 'https://chutes.ai/app/api' },
+  { id: 'sambanova', name: 'SambaNova Cloud', type: 'openai', baseUrl: 'https://api.sambanova.ai/v1', probe: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, priority: 4,
+    prefer: [/DeepSeek-V3/i, /Llama-4/i, /Meta-Llama-3\.3-70B/i, /Qwen/i], free: 'Crédits gratuits à l’inscription', keyUrl: 'https://cloud.sambanova.ai/apis' },
+  { id: 'scaleway', name: 'Scaleway Generative APIs (Europe)', type: 'openai', baseUrl: 'https://api.scaleway.ai/v1', probe: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, priority: 5,
+    prefer: [/llama-3\.3-70b/i, /qwen.*coder/i, /mistral/i, /deepseek/i], free: 'Quota gratuit chaque mois, hébergé en France', keyUrl: 'https://console.scaleway.com/iam/api-keys' },
+  { id: 'nebius', name: 'Nebius AI Studio', type: 'openai', baseUrl: 'https://api.studio.nebius.com/v1', probe: /^eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/, priority: 5,
+    prefer: [/DeepSeek-V3/i, /Qwen3.*Coder/i, /Llama-3\.3-70B/i], keyUrl: 'https://studio.nebius.com/settings/api-keys' },
+  { id: 'hyperbolic', name: 'Hyperbolic', type: 'openai', baseUrl: 'https://api.hyperbolic.xyz/v1', probe: /^eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/, priority: 5,
+    prefer: [/DeepSeek-V3/i, /Qwen.*Coder/i, /Llama-3\.3-70B/i], keyUrl: 'https://app.hyperbolic.xyz/settings' },
+  { id: 'minimax', name: 'MiniMax', type: 'openai', baseUrl: 'https://api.minimax.io/v1', probe: /^(sk-api-|eyJ)[A-Za-z0-9._-]{40,}$/, priority: 5,
+    models: ['MiniMax-M2', 'MiniMax-Text-01'], prefer: [/MiniMax-M\d/, /MiniMax/], keyUrl: 'https://www.minimax.io/platform/user-center/basic-information/interface-key' },
+  { id: 'deepinfra', name: 'DeepInfra', type: 'openai', baseUrl: 'https://api.deepinfra.com/v1/openai', probe: /^[A-Za-z0-9]{32}$/, priority: 5,
+    prefer: [/DeepSeek-V3/i, /Qwen.*Coder/i, /Llama-3\.3-70B/i], keyUrl: 'https://deepinfra.com/dash/api_keys' },
+  { id: 'siliconflow', name: 'SiliconFlow', type: 'openai', baseUrl: 'https://api.siliconflow.com/v1', probe: /^sk-[a-z]{40,60}$/, priority: 5,
+    prefer: [/DeepSeek-V3/i, /Qwen.*Coder/i, /GLM/i], free: 'Modèles gratuits', keyUrl: 'https://cloud.siliconflow.com/account/ak' },
+  { id: 'moonshot', name: 'Moonshot (Kimi)', type: 'openai', baseUrl: 'https://api.moonshot.ai/v1', priority: 5, manual: true,
+    models: ['kimi-k2-0905-preview', 'kimi-latest', 'moonshot-v1-128k'], prefer: [/kimi-k2/, /kimi/], keyUrl: 'https://platform.moonshot.ai/console/api-keys' },
+  { id: 'ai21', name: 'AI21 (Jamba)', type: 'openai', baseUrl: 'https://api.ai21.com/studio/v1', priority: 5, manual: true,
+    models: ['jamba-large', 'jamba-mini'], prefer: [/jamba-large/, /jamba/], keyUrl: 'https://studio.ai21.com/account/api-key' },
+  { id: 'featherless', name: 'Featherless', type: 'openai', baseUrl: 'https://api.featherless.ai/v1', probe: /^rc_[A-Za-z0-9]{20,}$/, priority: 6,
+    prefer: [/Qwen.*Coder/i, /Llama-3\.3-70B/i], keyUrl: 'https://featherless.ai/account/api-keys' },
+  { id: 'requesty', name: 'Requesty (routeur)', type: 'openai', baseUrl: 'https://router.requesty.ai/v1', priority: 6, manual: true,
+    prefer: [/claude/, /gpt/, /gemini/], keyUrl: 'https://app.requesty.ai/api-keys' },
   // Gratuites avec un compte (clé à coller)
   { id: 'zai', name: 'Z.AI (GLM)', type: 'openai', baseUrl: 'https://api.z.ai/api/paas/v4', probe: /^[0-9a-f]{32}\.[A-Za-z0-9]{16}$/, priority: 5,
     models: ['glm-4.5-flash'], prefer: [/flash/, /glm/], free: 'GLM-4.5-Flash gratuit', keyUrl: 'https://z.ai/manage-apikey/apikey-list' },
@@ -86,11 +118,15 @@ function detectKey(raw) {
   const sure = PLATFORMS.find((p) => p.key && p.key.test(key));
   if (sure) return { key, sure, candidates: [sure] };
   const candidates = PLATFORMS.filter((p) => p.probe && p.probe.test(key));
-  // « sk- » générique : OpenAI d'abord, puis DeepSeek
+  const ajoute = (id) => { const p = PLATFORMS.find((x) => x.id === id); if (p && !candidates.includes(p)) candidates.push(p); };
+  // « sk- » générique : OpenAI d'abord, puis DeepSeek et les plateformes aux clés « sk-… » (3.51 : Qwen, Moonshot, Requesty)
   if (/^sk-/.test(key)) {
     const o = PLATFORMS.find((p) => p.id === 'openai');
     if (!candidates.includes(o)) candidates.unshift(o);
+    ['deepseek', 'qwen', 'moonshot', 'requesty'].forEach(ajoute);
   }
+  // 3.51 : forme inconnue mais plausible (20 à 200 caractères sans espace) → on sonde les plateformes les plus courantes
+  if (!candidates.length && /^[A-Za-z0-9._\-]{20,200}$/.test(key)) ['mistral', 'deepinfra', 'together', 'cohere', 'sambanova', 'ai21', 'moonshot', 'qwen'].forEach(ajoute);
   return { key, sure: null, candidates };
 }
 
