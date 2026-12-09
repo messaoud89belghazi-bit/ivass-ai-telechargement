@@ -13,7 +13,93 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
-### 🧭 Nouveau : assistant d’installation intelligent (3.49)
+### 🚀 Nouveau : IVASS Cloud Pilot intégré à Ivass AI (3.52.0)
+
+IVASS Cloud Pilot fonctionne maintenant **dans Ivass AI**. Il n'y a plus de programme séparé à installer, que l'antivirus pouvait bloquer ou supprimer.
+
+- **Un seul endroit** : ☁ Cloud & GPU › 🚀 Pilote GPU. La clé Scaleway suffit : le projet et l'organisation sont détectés tout seuls.
+- **Crédit en direct** : le crédit restant, le nombre d'heures qu'il couvre, sa date de fin et la dépense du mois.
+- **Votre GPU en direct** : la carte, la mémoire vidéo utilisée, le taux d'utilisation, la température, le coût de la session et le temps avant l'arrêt automatique.
+- **Allumage automatique** : quand vous lancez une image ou une vidéo, le GPU démarre tout seul. Si Scaleway n'a plus de carte, Ivass réessaie jusqu'à en obtenir une (chasse). Au premier démarrage, il prépare le serveur (programmes et modèles, une seule fois).
+- **Arrêt automatique** : le GPU s'éteint après 10 minutes sans création. Tout s'arrête aussi sous le seuil de crédit. Un bouton d'arrêt d'urgence éteint tout.
+- **Cartes disponibles** : Ivass surveille le stock et vous prévient quand une carte se libère. Créer un serveur est toujours confirmé, avec le prix.
+- **Coûts cachés** : les disques et adresses IP inutilisés sont signalés et peuvent être supprimés.
+- **Tickets des plateformes** : la passerelle reste à la même adresse (127.0.0.1:7788). La plateforme IVASS (Docker) continue de fonctionner sans rien changer, car son ticket est repris. Vous pouvez créer un ticket pour IVASS AI Développeur, et un bouton branche la plateforme IVASS.
+- **Sécurité** : la clé Scaleway et la clé SSH sont chiffrées sur votre PC, et seule l'empreinte des tickets est gardée. Ivass vérifie l'empreinte du serveur GPU. Tout ce qui coûte de l'argent ou supprime quelque chose est confirmé dans une vraie fenêtre.
+- **D'autres fournisseurs plus tard** : Scaleway est branché ; OVHcloud, RunPod, Vast.ai, AWS, Azure et Google Cloud sont prévus.
+
+Si l'ancien programme IVASS Cloud Pilot est encore ouvert, Ivass se met en veille et vous le dit. Fermez l'ancien programme, puis cliquez sur « Démarrer la passerelle d'Ivass ».
+
+### ☁ Correctif : réglé sur IVASS Cloud Pilot 2.1.1 (3.51.3)
+
+Ivass AI a été vérifié avec le code réel d'IVASS Cloud Pilot 2.1.1 (passerelle et programmes du GPU).
+
+- **Images directement sur le GPU** : Cloud Pilot 2.1.1 sait faire des images (SDXL). Ivass AI les lui demande directement, sans passer par une vidéo.
+- **Plusieurs images** : Cloud Pilot fait une image par tâche. Ivass AI envoie maintenant une tâche par image, au lieu d'en recevoir une seule.
+- **Formats 4:3 et 3:4** : la taille envoyée était refusée par le GPU. Elle est corrigée, et tous les formats d'image sont acceptés.
+- **Demandes longues** : une demande d'image de plus de 2 000 caractères était refusée. Elle est raccourcie avant l'envoi.
+- **Graine** : une graine négative ou trop grande était refusée. Elle est ramenée dans les limites du GPU.
+- **Avancement** : le studio affiche l'étape réelle (chargement du modèle, calcul, encodage, finalisation).
+
+### ☁ Nouveau : centre Cloud & GPU, images sur votre GPU Scaleway (3.51.2)
+- **Images sur votre GPU loué** : Ivass AI crée maintenant aussi des **images** avec le GPU Scaleway piloté par IVASS Cloud Pilot.
+  - Si votre Cloud Pilot propose les images, elles sont créées directement ;
+  - sinon (Cloud Pilot 2.1, vidéos seulement), Ivass tire une image nette d’une très courte vidéo LTX, sur le même GPU (FFmpeg nécessaire).
+  - Choisissez « Votre GPU Scaleway (IVASS Cloud Pilot) » dans le Studio, ou cochez « d’abord sur mon GPU » pour les images et vidéos de la discussion.
+- **☁ Centre Cloud & GPU** (Paramètres › Fonctionnement, ou tapez /cloud) :
+  - **Vue d’ensemble** : la passerelle Cloud Pilot (reliée toute seule), l’état du GPU (allumé, éteint), une image d’essai ;
+  - **Tâches** : les créations en cours sur le GPU, avec leur avancement et un bouton **Annuler** (le GPU s’arrête de calculer), et l’historique ;
+  - **Serveurs Scaleway** (facultatif, avec votre clé API) : vos serveurs GPU de toutes les zones, la carte, le prix à l’heure, **allumer / éteindre / redémarrer** avec confirmation. Jamais de suppression ;
+  - **Budget** : minutes de GPU et coût estimé par jour et par mois, **plafonds** (au-delà, rien n’est envoyé au GPU), **alerte** si un GPU reste allumé, **arrêt automatique** facultatif.
+- L’agent connaît l’état de votre GPU (outil « cloud_gpu ») et l’**Analyse du système** signale un Cloud Pilot fermé ou un plafond atteint.
+- **Sécurité** : le ticket Cloud Pilot ne va qu’à 127.0.0.1 ; la clé Scaleway reste chiffrée sur ce PC et ne va qu’à api.scaleway.com ; aucune image renvoyée n’est acceptée sans vérification de son contenu (pas de HTML ni de SVG).
+- **Aucune dépense surprise** : le GPU loué n’entre jamais dans le repli automatique des images ; il sert seulement si vous le choisissez, si vous l’avez mis en premier, ou s’il est le seul moteur vidéo.
+
+### ☁ Nouveau : IVASS Cloud Pilot, un GPU loué pour vos vidéos (3.51.1)
+- Ivass AI se relie à **IVASS Cloud Pilot** : vos vidéos sont calculées par le **GPU Scaleway que vous louez**, sans rien configurer côté GPU.
+  - Dans Cloud Pilot, **Passerelle › Créer un ticket**, puis collez le ticket dans **Paramètres › Ajout rapide** : il est reconnu tout seul.
+  - **Texte → vidéo** et **image → vidéo** (LTX-Video), avec l’attente du GPU et l’avancement affichés dans la discussion.
+  - **Annuler** dans Ivass arrête aussi le calcul chez Cloud Pilot : le GPU ne travaille pas pour rien.
+- **Aucune dépense surprise** : le moteur gratuit sur votre PC (ComfyUI) et vos moteurs déjà payés passent avant. Le GPU loué n’est utilisé que si vous le choisissez ou s’il est le seul disponible. Les garde-fous de crédit restent ceux de Cloud Pilot.
+- Le ticket reste **sur ce PC** : chiffré comme vos autres clés, jamais synchronisé avec le téléphone, jamais envoyé par un proxy.
+
+### 🛟 Nouveau : plus de fenêtre noire, analyse du système, atelier de compilation (3.51)
+- **Fini la fenêtre noire ou la fermeture pendant une discussion lourde** :
+  - l’interface qui s’arrête est **relancée toute seule** (vos discussions sont intactes) ;
+  - une interface figée propose d’attendre ou de relancer ;
+  - si la carte graphique plante, Ivass propose le **mode sans échec** (affichage sans carte graphique) ;
+  - la mémoire est surveillée : Ivass allège l’affichage avant la saturation.
+- **Navigation beaucoup plus légère** : seuls les 40 derniers messages sont affichés (« Afficher les messages précédents » pour remonter), et une longue réponse n’est plus remise en forme 60 fois par seconde.
+  - Mesuré sur une discussion de 400 messages : ouverture **10 fois plus rapide**, **10 fois moins** d’éléments à l’écran, **5 fois moins** de blocages pendant une longue réponse.
+- **🩺 Analyse du système** (Paramètres › Fonctionnement, ou tapez /diagnostic) : mémoire, carte graphique, disque, incidents de la semaine, verdict clair et **réparations en un clic**. Le rapport se copie ou s’enregistre, sans aucune clé dedans.
+- **🏗 Atelier de compilation** (Paramètres, carte d’un projet, ou /compiler) : transforme un projet en logiciel installable.
+  - **.exe** Windows, **.apk / .aab** Android, **.ipa** iPhone, Mac et Linux ;
+  - Electron, Tauri, .NET, Python, Go, Rust, Node, Android, Flutter, Capacitor, Cordova, React Native, Xcode ;
+  - vérifie les outils et dit comment installer ceux qui manquent, journal en direct, fichiers produits montrés ;
+  - **iPhone sans Mac** : Ivass écrit un workflow GitHub Actions qui compile Windows + Android + iOS dans le cloud, gratuitement ;
+  - l’agent sait aussi compiler (outil « compiler », toujours avec votre accord) et corriger les erreurs.
+- **🔎 Recherche sur tous les moteurs à la fois** : DuckDuckGo, Bing, Mojeek, Wikipédia (+ Brave et SearXNG si configurés). Les résultats sont fusionnés et classés, ceux confirmés par plusieurs moteurs passent en tête.
+- **🔑 15 nouvelles IA reconnues** : GitHub Models (gratuit), SambaNova, Nebius, Hyperbolic, Chutes, Featherless, DeepInfra, SiliconFlow, Novita, Lambda, Scaleway, MiniMax, Moonshot (Kimi), AI21, Requesty. Une clé de forme inconnue est essayée auprès des plateformes courantes avant de vous demander laquelle choisir (PC et Android).
+- **🧩 Skills** : 4 skills intégrées (rédaction française, dépannage, compilation, recherche multi-moteurs), 5 catalogues recommandés, bouton « Mettre à jour mes skills ».
+
+### 🖱 Nouveau : clic droit organisé, visionneuse, correction en français, tous les formats (3.50)
+- **Clic sur les photos et les vidéos** (discussion et champ de saisie) : ouverture en grand, zoom + / − / 100 % / ajuster, rotation, image précédente / suivante, copier, télécharger, utiliser.
+- **Clic droit propre à chaque élément** :
+  - image : ouvrir, zoom (+)(−), copier, télécharger, enregistrer, utiliser, décrire, lire le texte, retoucher ;
+  - vidéo et son : lecture, son, boucle, vitesse, plein écran, image dans l’image, capture, télécharger, transcrire ;
+  - champ de saisie et texte sélectionné : correction, réécriture, traduction, citer, expliquer, rechercher.
+- **Correction dans la langue choisie** (français par défaut) : orthographe, grammaire, vocabulaire, réécriture, traduction. Sur téléphone, bouton ✨ dans la barre de saisie.
+- **La barre de texte grandit** avec le texte, en douceur.
+- **Tous les formats** : vidéos et sons (lecture et transcription), ZIP, RTF, EPUB, e-mails, OpenDocument, anciens Word / Excel / PowerPoint, images BMP / SVG / AVIF ; une fiche descriptive pour tout autre fichier.
+- **Sécurité** : corrections de l’audit de décembre 2026 (liens, synchronisation, mises à jour Android, aperçus, agent, serveur).
+
+### 🧭 Nouveau : l’assistant d’installation accessible à tous (3.49.1)
+- Si vous utilisiez déjà Ivass, une carte **« Découvrir l’assistant d’installation »** s’affiche une fois au démarrage.
+  - Votre configuration est conservée : rien ne change sans votre accord.
+- L’assistant se relance à tout moment depuis l’**Accueil** (🧭 Assistant d’installation) et depuis **Paramètres › Réglages › Fonctionnement**.
+- Le **Centre des capacités** (modèles, modules, outils installés et disponibles) est aussi accessible depuis ces deux endroits.
+
+### 🧭 Assistant d’installation intelligent (3.49)
 Au premier démarrage, Ivass AI s’active comme une vraie plateforme d’IA personnelle, en quelques clics.
 - **Analyse automatique** de votre PC (processeur, mémoire, carte graphique, mémoire vidéo, disques) et verdict clair.
 - **Profil** : Assistant personnel, Créateur, Développeur ou Expert ; la suite s’adapte toute seule.
