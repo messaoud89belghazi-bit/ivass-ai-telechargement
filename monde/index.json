@@ -1,10 +1,10 @@
 {
  "format": "ivass-savoir",
  "version": 1,
- "at": "2026-12-09T17:59:25.374Z",
+ "at": "2026-12-10T19:49:40.758Z",
  "app": "apprentissage-quotidien",
- "count": 1845,
- "hash": "8b231cb81efa6ec782c25d0f0182f591",
+ "count": 1848,
+ "hash": "b69f8c5640fc0225764c4fbd36593cbe",
  "parts": [
   {
    "file": "base-arts.json",
@@ -85,11 +85,6 @@
    "file": "base-technique.json",
    "hash": "4d4e3a58068d0067cacb668bcf9334fd",
    "count": 19
-  },
-  {
-   "file": "jour-2026-11-08.json",
-   "hash": "2e9cf2fd4b3e7432a4f49fad3ee1189d",
-   "count": 49
   },
   {
    "file": "jour-2026-11-09.json",
@@ -235,6 +230,11 @@
    "file": "jour-2026-12-08.json",
    "hash": "fbadcf6699740d9f633785f1bc1cb67b",
    "count": 51
+  },
+  {
+   "file": "jour-2026-12-09.json",
+   "hash": "3cc3aeda3f15340fd4362d6aee7d8bc9",
+   "count": 52
   }
  ],
  "licence": "Textes issus de Wikipédia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.fr) ; source et lien conservés dans chaque fiche."
