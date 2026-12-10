@@ -13,6 +13,49 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 👤 Nouveau : comptes IVASS, serveur ivass.fr, sauvegarde automatique, variables d'environnement (3.54.0)
+
+- **Compte IVASS** (bouton 👤) :
+  - inscription avec validation de l'adresse e-mail par un code ;
+  - connexion et déconnexion, mot de passe oublié, changement de mot de passe ;
+  - **double authentification** avec Google Authenticator, Microsoft Authenticator, Aegis… ;
+  - liste des appareils connectés ;
+  - suppression du compte et de toutes ses données (RGPD).
+- **Espace personnel** : vos sauvegardes complètes y sont chiffrées sur votre PC avant l'envoi, donc le serveur ne peut pas les lire. Les 5 dernières versions sont gardées et vous pouvez restaurer depuis n'importe quel PC.
+- **Compte obligatoire** : c'est le serveur qui le décide. Si le serveur est injoignable, personne n'est bloqué. Une fois connecté, l'accès hors ligne est gardé 30 jours.
+- **Serveur IVASS** (édition Développeur, Console fondateur › 🌐 Serveur IVASS) :
+  - démarrage sur ce PC ou pour le réseau local, en un clic ;
+  - statistiques, comptes (suspendre ou réactiver) et journal des événements ;
+  - création d'un **paquet prêt à installer** sur un VPS, un NAS ou un serveur personnel : Docker, plus Caddy pour le HTTPS automatique sur ivass.fr, api, studio, developer et www ;
+  - mode d'emploi pour louer un VPS et régler le DNS du domaine.
+- **Sauvegarde automatique planifiée**, chaque jour ou chaque semaine, chiffrée avant l'envoi, avec le nombre de versions gardées au choix. Destinations :
+  - dossier : disque, SSD, HDD, clé USB, NAS, ou dossier Google Drive, Dropbox ou OneDrive ;
+  - **NextCloud / WebDAV** ;
+  - **serveur SFTP** ;
+  - votre compte IVASS.
+- **Restauration sélective** : vous choisissez ce qui revient (discussions, bibliothèque, réglages, clés…) ou vous restaurez tout. Les fichiers portent maintenant l'extension **.ivassbackup** ; les anciens fichiers .ivass restent lisibles.
+- **Fournisseurs IA** :
+  - export et import de la **configuration** sans les clés, avec un import sélectif ;
+  - **audit** par fournisseur : appels, tokens, première et dernière utilisation ;
+  - **détection des fuites** : Ivass vous prévient si une de vos clés est écrite en clair dans une discussion, et vous conseille de la remplacer.
+- **Système › Variables d'environnement** (Paramètres › Réglages) :
+  - Ivass trouve tout seul les fichiers .env, .env.local, .env.production et .env.development ;
+  - vous pouvez voir, créer, modifier et supprimer des variables, avec une copie de sécurité avant chaque modification ;
+  - les secrets sont masqués ;
+  - export et import chiffrés.
+- **Interface** : un bouton ⬆ « retour en haut » apparaît dans les longues pages, et Maj + molette fait défiler les grands tableaux à l'horizontale.
+
+### 💾 Nouveau : sauvegarde complète, restauration et clés API (3.53.0)
+
+- **Sauvegarde complète** (Paramètres › Contribution & mises à jour) : un seul fichier **.ivass** avec toutes vos données (réglages, discussions, bibliothèque, assistants, Cloud Pilot) et vos clés API. Le fichier est chiffré par votre phrase secrète (12 caractères minimum). Vous pouvez le mettre sur une clé USB, le PC, **Google Drive, Dropbox ou OneDrive** : leur dossier est détecté tout seul.
+- **Restauration après un formatage** : choisissez le fichier et tapez la phrase. Ivass vérifie le fichier, redémarre, puis remet tout en place. Les clés sont chiffrées à nouveau pour le nouveau Windows.
+- **Points de restauration** : un point est créé avant chaque restauration, et vous pouvez en créer un à tout moment. Les 5 derniers sont gardés. Un bouton permet de revenir à un point.
+- **Édition Développeur** : la sauvegarde peut inclure aussi les données d'Ivass AI (version publique).
+- **Clés API** (Paramètres › Fournisseurs IA) : nouveaux boutons pour exporter et importer vos clés. Ivass vérifie aussi l'état de vos clés : chiffrement, clés illisibles, doublons, rappel si aucune sauvegarde depuis 30 jours. Un bouton nettoie les clés illisibles et les doublons.
+- **Fichier .env de la plateforme IVASS** : un bouton le trouve et ouvre son dossier.
+- **Correction** : la fenêtre Cloud & GPU défile maintenant jusqu'en bas (avant, le bas était coupé).
+- **Signature du code** : les installateurs seront signés dès qu'un certificat sera ajouté aux secrets du dépôt GitHub.
+
 ### 🚀 Nouveau : IVASS Cloud Pilot intégré à Ivass AI (3.52.0)
 
 IVASS Cloud Pilot fonctionne maintenant **dans Ivass AI**. Il n'y a plus de programme séparé à installer, que l'antivirus pouvait bloquer ou supprimer.
