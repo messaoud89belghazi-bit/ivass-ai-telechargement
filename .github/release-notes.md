@@ -13,6 +13,57 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 📱🎨 Nouveau : la version mobile a son Labo créatif (3.58.0)
+- **🎨 Labo créatif sur le téléphone** (☰ → 🎨 Labo créatif, ou Découvrez) : 6 ateliers avec leur table des matières (image, vidéo, musique & voix, retouche, histoires, mes créations) et une recherche dans tous les outils.
+- **Vidéos créées par votre PC depuis le téléphone** : clip de 5 à 15 s, ou vidéo longue de 30 s ou 1 min (clips enchaînés puis assemblés). Le PC utilise d’abord ComfyUI et votre carte graphique (gratuit), ou le moteur que vous choisissez. Pour un service payant, le téléphone vous demande votre accord.
+- **Suivi en direct sur le téléphone** : file d’attente, avancée en %, annulation. La vidéo finie arrive dans « Mes créations », à ouvrir ou partager. Tout passe chiffré par votre code de synchronisation et s’efface du serveur dès la réception. Au-delà de 30 Mo, le fichier reste sur le PC.
+- **Images** : créées directement sur le téléphone (OpenAI ou Gemini avec vos clés, ou Pollinations gratuit), ou calculées par le PC.
+- **Recettes créatives** : prompt cinéma, découpage en plans, publicité de 30 s, paroles, prompt musical, voix off, logo, affiche, personnage, univers. Votre IA les prépare dans une discussion.
+- Sur le PC : rien à régler. Laissez Ivass AI ouvert avec « Répondre au téléphone » activé (⚙ → 📱 Téléphone).
+
+### ☁ Nouveau : Comfy Cloud dans Vidéo IA (3.57.0)
+- **Nouveau moteur « Comfy Cloud »** : vos workflows ComfyUI calculés sur les serveurs de Comfy, avec votre clé (COMFY_API_KEY). C’est utile pour les modèles trop lourds pour votre carte graphique.
+- **Workflow intégré « MiniMax H3 »** : vidéo de 5 à 15 s avec le son, à partir de 2 images de référence (personnage, créature, décor). Le ⚡ mode rapide passe à 4 étapes.
+- **Vos propres workflows** : importez un fichier `.json` (Workflow › Export (API) dans ComfyUI) ou `.py`, ou collez directement le script Python du SDK `comfy-sdk`. Ivass repère tout seul le texte, les images de référence, la durée, la graine et le mode rapide.
+- **Suivi et sécurité** : position dans la file, avancée en %, « ■ Arrêter » annule aussi sur Comfy Cloud, messages clairs (clé refusée, crédits insuffisants, service saturé). La clé est vérifiée sans rien dépenser, puis chiffrée sur ce PC. Ivass demande votre accord avant de consommer des crédits.
+- Correctif : erreur d’affichage du panneau « Sauvegarde automatique ».
+
+### 🤖 Nouveau : Agent GPU et bibliothèque de votre carte graphique (3.56.0)
+- **Création vidéo ComfyUI qui ne reste plus bloquée** : Ivass suit vraiment le calcul (position dans la file, chargement des modèles, étape 5/20 avec le temps restant, décodage). Il repère les pannes : tâche perdue, ComfyUI arrêté (souvent par manque de mémoire), aucune avancée depuis 20 min. Il les explique au lieu d’attendre une heure.
+- **« ■ Arrêter » arrête aussi ComfyUI** : la tâche est retirée de sa file et le calcul interrompu. Avant, les tâches arrêtées restaient dans ComfyUI et bloquaient les suivantes.
+- **Réglages adaptés à votre carte** : sous 20 Go de mémoire vidéo, le modèle Wan est chargé en fp8 (deux fois moins de mémoire, bien plus rapide) avec 20 étapes.
+- **🤖 Agent GPU** (Studio › 🖥 Carte graphique · ComfyUI › « Vérifier et réparer ») : il vérifie ComfyUI, la carte utilisée, la mémoire libre, la file d’attente, les modèles vidéo et image, FFmpeg, la mémoire vive et la place sur le disque. Chaque problème a son bouton de réparation : vider la file, libérer la mémoire, lancer ComfyUI, installer Wan 2.2 ou FFmpeg. Toujours avec votre accord.
+- **📚 Bibliothèque de ma carte graphique** : les modèles installés dans ComfyUI, rangés par type, avec leur taille et ce qu’ils demandent à votre carte (🟢 🟠 🔴), et les modèles conseillés pour sa mémoire.
+
+### 🎬 FFmpeg en un clic (3.55.1)
+- Plus besoin de passer par 🛠 Outils : quand une vidéo longue ou un film a besoin de FFmpeg, Vidéo IA propose de l’installer sur place (gratuit, environ 1 minute, avec l’installateur officiel de Windows), puis continue la création.
+- FFmpeg est retrouvé tout de suite après l’installation, sans redémarrer Ivass AI.
+
+### 🧪 Nouveau : le Studio devient un Labo de création (3.55.0)
+- **Vidéo bloquée corrigée** : avec le moteur « LTX-Video sur votre GPU Scaleway » sans serveur GPU choisi, la création attendait sans fin. Elle s’arrête maintenant tout de suite avec un message clair. Par défaut, Vidéo IA choisit la carte graphique de votre PC (ComfyUI), puis un service prêt. Le GPU loué n’est utilisé que si vous le choisissez.
+- **Vidéos longues : 15 s, 20 s, 30 s, 45 s et 1 min.** Ivass enchaîne plusieurs clips : chacun repart de la dernière image du précédent (mêmes personnages, même lieu), puis tout est assemblé.
+- **🧪 Labo** : nouvel onglet d’accueil du Studio avec 7 ateliers (Image, Fusion, Retouche, Vidéo, Son & Musique, Montage, 3D), 55 outils classés en chapitres, une recherche et des recettes complètes (court-métrage de 1 min, Reel vertical, affiche HD, podcast illustré).
+- **📚 Sommaire** dans chaque atelier : sa table des matières détaillée. Un clic ouvre l’outil, déplie sa section et le met en évidence.
+
+### 🧩 Correctif : ComfyUI installé mais introuvable (3.54.3)
+- Ivass repère maintenant ComfyUI **pendant qu’il tourne**, même sur un port inhabituel : il regarde les processus ComfyUI ouverts et leur vraie adresse.
+- Recherche bien plus large de l’installation : tous les disques, dossiers imbriqués (ex. ComfyUI_windows_portable_nvidia\ComfyUI_windows_portable), installation manuelle (main.py + venv), application Desktop et son dossier de modèles.
+- Nouveaux boutons **« 📁 Indiquer où est ComfyUI »** et **« 📂 Choisir son dossier »** : Ivass retient l’emplacement et lance ComfyUI ensuite tout seul.
+- Le champ d’adresse accepte aussi « 127.0.0.1:8188 » ou l’adresse affichée par ComfyUI. Le détail « Ce qu’Ivass a vérifié » aide à comprendre ce qui bloque.
+
+### 🧩 ComfyUI : reconnexion et images avec votre carte graphique (3.54.2)
+- **Reconnexion automatique** : Ivass trouve ComfyUI aussi bien dans l’application ComfyUI Desktop (port 8000) que dans la version portable (port 8188), ou sur un autre PC du réseau local. Avant, seul le port 8188 était vérifié.
+- **Studio › 🖥 Carte graphique · ComfyUI** : état de la connexion, carte graphique utilisée, modèles installés, boutons « ▶ Lancer ComfyUI », « 🔄 Rechercher », « ⬇ Installer ComfyUI » et champ d’adresse.
+- **Nouveau générateur d’images « ComfyUI sur ce PC »** : gratuit, rien ne quitte votre PC. Ivass choisit le meilleur modèle installé (FLUX, SDXL, SD 1.5) et les réglages adaptés.
+- Message clair si la mémoire de la carte graphique ne suffit pas.
+
+### 🎨 Correctif : images quand Gemini refuse (3.54.1)
+
+- Ivass n'affiche plus le message technique « REPLI::{…} » quand un générateur d'images refuse. Vous voyez une phrase claire avec les générateurs que vous pouvez utiliser à la place.
+- **Gemini / Imagen** ne crée pas d'images avec l'offre gratuite de Google. Quand Gemini refuse, Ivass propose de passer à un autre générateur prêt : **Pollinations.ai** (gratuit, sans clé), Hugging Face ou OpenAI. Il essaie ces générateurs l'un après l'autre jusqu'à ce qu'un réussisse.
+- Votre accord pour un service est **retenu** : la question n'est posée qu'une fois.
+- Gemini est marqué 🟠 « images payantes chez ce service » et n'est plus choisi par défaut pendant 7 jours. Si vous activez la facturation chez Google, il redevient normal dès qu'une image réussit.
+
 ### 👤 Nouveau : comptes IVASS, serveur ivass.fr, sauvegarde automatique, variables d'environnement (3.54.0)
 
 - **Compte IVASS** (bouton 👤) :
