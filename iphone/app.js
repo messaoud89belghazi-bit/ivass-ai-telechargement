@@ -359,6 +359,16 @@
   }
 
   // ----- 🪄 Fusion photo (1.10) : insérer une personne ou un objet dans la photo d'un lieu, sur le téléphone -----
+  // ----- 🎨 Labo créatif (images, vidéos via le PC, musique, retouche, histoires) -----
+  function openLabo() {
+    if (!window.LaboUI || !window.LaboCore) return N.toast('Labo indisponible.');
+    window.LaboUI.ouvrir({
+      N, openPanel, openFusion, mailbox, pcPresence,
+      pcRelie: () => !!(syncServer() && syncCode()),
+      providers: () => S.settings.providers || [], getKey,
+      discuter: (texte) => { if (S.busy) return N.toast(T('Une réponse est en cours : attendez qu’elle se termine.')); closePanel(); newConv(); send(texte); },
+    });
+  }
   function openFusion() {
     if (!window.FusionUI || !window.FusionCore) return N.toast('Fusion indisponible.');
     openPanel('🪄 Fusion photo', window.FusionUI.html(), (r) => {
@@ -911,9 +921,9 @@
     });
   }
   function openDecouvrir() {
-    const T2 = [['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
+    const T2 = [['labo', '🎨', 'Labo créatif', 'Images, vidéos via votre PC, musique, histoires'], ['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
     openPanel('🎓 Découvrez', `<div class="cp-decouvrir">${T2.map(([k, i, n, d]) => `<button class="cp-tuile" data-k="${k}"><span class="cp-tuile-i">${i}</span><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`, (r) => {
-      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.k](); }; });
+      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.k](); }; });
     });
   }
   $$('#cpNav [data-nav]').forEach((b) => { b.onclick = () => {
@@ -930,7 +940,7 @@
   input.addEventListener('focus', () => document.body.classList.add('cp-saisie'));
   input.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('cp-saisie'), 150));
   cpMaj();
-  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.open](); }; });
+  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.open](); }; });
 
   // ---------------- Panneaux ----------------
   let panelRefresh = null;

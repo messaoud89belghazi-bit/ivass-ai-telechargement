@@ -1,0 +1,18 @@
+/* 🎨 Labo créatif mobile */
+.lb-outil { display: flex; gap: 10px; width: 100%; text-align: left; padding: 10px 4px; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; }
+.lb-outil:first-of-type { border-top: 0; }
+.lb-outil small { color: var(--muted); }
+.lb-i { font-size: 24px; line-height: 1; padding-top: 2px; }
+.lb-t { flex: 1; }
+.lb-toc { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; }
+.lb-toc a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.lb-barre { height: 8px; border-radius: 6px; background: var(--border); overflow: hidden; margin: 6px 0; }
+.lb-barre i { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+.lb-job { padding: 8px 0; border-top: 1px solid var(--border); }
+.lb-job:first-of-type { border-top: 0; }
+.lb-err { color: var(--danger); }
+.lb-crea b { display: block; margin-top: 6px; }
+.lb-img { width: 100%; border-radius: 12px; display: block; }
+.lb-vid { height: 120px; border-radius: 12px; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 42px; }
+#lbRes .card { margin-top: 10px; }
+.lb-pc { margin-top: 12px; }
