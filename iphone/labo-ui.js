@@ -79,6 +79,8 @@
     if (act === 'imageTel') return formImageTel(o);
     if (act === 'imagePC') return formPC(o, 'image');
     if (act === 'videoPC') return formPC(o, 'video', Number(arg) || 5);
+    if (act === 'musiquePC') return formAudio(o, 'musique');
+    if (act === 'bruitagePC') return formAudio(o, 'bruitage');
   }
   const retourAtelier = (o) => `<button class="btn sm" data-retour="${o.atelier}">← ${esc(o.atelierNom)}</button>`;
   const brancherRetour = (r) => { const b = r.querySelector('[data-retour]'); if (b) b.onclick = () => atelier(b.dataset.retour); };
@@ -154,6 +156,34 @@
     });
   }
 
+  // ---------- musique ou bruitage créé par le PC (ACE-Step, Stable Audio 3) ----------
+  function formAudio(o, type) {
+    const mu = type === 'musique';
+    const durees = mu ? L.DUREES_MUSIQUE : L.DUREES_SON;
+    H.openPanel(o.icone + ' ' + o.nom, `${retourAtelier(o)}<div class="card">
+      <textarea class="field" id="lbP" rows="3" placeholder="${mu ? 'Style en anglais : genre, instruments, ambiance, tempo (ex. cinematic orchestral, warm strings, emotional)' : 'Le son en anglais (ex. waves crashing on rocks, seagulls, light wind)'}"></textarea>
+      ${mu ? '<textarea class="field" id="lbParoles" rows="4" style="margin-top:8px" placeholder="Paroles (vide = instrumental) : [Verse] … [Chorus] …"></textarea>' : ''}
+      <div class="row" style="margin-top:8px;gap:8px"><select class="field" id="lbD">${durees.map((d) => `<option value="${d}" ${d === (mu ? 30 : 10) ? 'selected' : ''}>${d < 60 ? d + ' s' : d / 60 + ' min'}</option>`).join('')}</select>
+      ${mu ? '<select class="field" id="lbL"><option value="fr">français</option><option value="en">anglais</option><option value="ar">arabe</option><option value="es">espagnol</option></select>' : ''}</div>
+      <p class="help" id="lbInfo">🖥 Lecture de l’état du PC…</p>
+      <button class="btn primary big" id="lbGo">${mu ? '🎼 Envoyer au PC' : '🔊 Envoyer au PC'}</button></div><div id="lbOut"></div>`, async (r) => {
+      brancherRetour(r);
+      const p = H.pcRelie() ? await lirePresence(true) : null;
+      const pret = ((p && p.creations && p.creations.audio) || []).includes(type);
+      $('#lbInfo', r).innerHTML = textePc(p).replace(/^<p class="help">|<\/p>$/g, '') + (p && pcEnLigne(p) ? (pret ? ` ${mu ? 'ACE-Step' : 'Stable Audio 3'} est prêt sur le PC (≈ ${mu ? '30' : '15'} s de calcul).` : ` ${mu ? 'ACE-Step' : 'Stable Audio 3'} n’est pas vu dans ComfyUI : ouvrez Comfy Desktop sur le PC.`) : '');
+      $('#lbGo', r).onclick = async () => {
+        const d = { type, prompt: $('#lbP', r).value, duree: Number($('#lbD', r).value), paroles: mu ? $('#lbParoles', r).value : undefined, langue: mu ? $('#lbL', r).value : undefined };
+        try {
+          const id = await L.client(H.mailbox()).demander(d);
+          const e = etat(); e.encours.unshift({ id, type, titre: L.demandeValide(d).prompt.slice(0, 120), at: Date.now() }); garder(e);
+          suivre(id);
+          H.N.toast('Demande envoyée au PC ✓');
+          dessinerEncours($('#lbOut', r));
+        } catch (err) { H.N.toast(err.message); }
+      };
+    });
+  }
+
   // ---------- suivi des créations confiées au PC (continue panneau fermé) ----------
   function reprendre() { for (const j of etat().encours) if (!SUIVIS.has(j.id)) suivre(j.id); }
   function suivre(id) {
@@ -166,7 +196,7 @@
       .then(async (fin) => {
         if (fin.b64) {
           const it = await ranger({ type: j.type, titre: fin.titre || j.titre, modele: fin.modele, mime: fin.mime, b64: fin.b64, secondes: fin.secondes, ou: 'pc' });
-          H.N.toast(`${j.type === 'video' ? '🎬 Vidéo' : '🖼 Image'} reçue du PC ✓ (${it.nom})`);
+          H.N.toast(`${({ video: '🎬 Vidéo', image: '🖼 Image', musique: '🎼 Musique', bruitage: '🔊 Son' })[j.type] || 'Création'} reçue du PC ✓ (${it.nom})`);
         } else if (fin.surPC) H.N.toast(fin.texte || 'Fichier resté sur le PC.');
         s.etat = { etat: 'fini', texte: fin.surPC ? fin.texte : '✓ Reçu dans Mes créations', pct: 100 };
       })
@@ -179,7 +209,7 @@
     const e = etat();
     const items = [...SUIVIS.entries()].map(([id, s]) => ({ id, s, j: e.encours.find((x) => x.id === id) || {} }));
     z.innerHTML = items.length ? `<div class="card lb-encours"><h3>⏳ Créations en cours</h3>${items.map(({ id, s, j }) => `
-      <div class="lb-job"><b>${j.type === 'image' ? '🖼' : '🎬'} ${esc((j.titre || '').slice(0, 60))}</b>
+      <div class="lb-job"><b>${({ image: '🖼', video: '🎬', musique: '🎼', bruitage: '🔊' })[j.type] || '🎬'} ${esc((j.titre || '').slice(0, 60))}</b>
       <div class="lb-barre"><i style="width:${s.etat.pct == null ? 8 : Math.max(3, s.etat.pct)}%"></i></div>
       <small class="${s.etat.etat === 'erreur' ? 'lb-err' : 'muted'}">${esc(s.etat.texte || s.etat.etat)}</small>
       ${['fini', 'erreur'].includes(s.etat.etat) ? '' : `<button class="btn sm" data-annul="${esc(id)}">Annuler</button>`}</div>`).join('')}</div>` : '';
@@ -196,7 +226,7 @@
     return it;
   }
   function carteCreation(it, b64) {
-    const media = it.type === 'image' && b64 ? `<img class="lb-img" src="data:${esc(it.mime)};base64,${b64}" alt="">` : `<div class="lb-vid">${it.type === 'video' ? '🎬' : '🖼'}</div>`;
+    const media = it.type === 'image' && b64 ? `<img class="lb-img" src="data:${esc(it.mime)};base64,${b64}" alt="">` : `<div class="lb-vid">${({ video: '🎬', image: '🖼', musique: '🎼', bruitage: '🔊' })[it.type] || '📄'}</div>`;
     return `<div class="card lb-crea">${media}<b>${esc(it.titre.slice(0, 90))}</b><small class="muted">${esc(it.modele)}${it.secondes ? ' · ' + Math.round(it.secondes) + ' s' : ''} · ${it.ou === 'pc' ? '🖥 PC' : '📱'} · ${new Date(it.at).toLocaleString(window.ivassLocale || 'fr-FR')}</small>
       <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-ouvrir="${esc(it.nom)}" data-mime="${esc(it.mime)}">▶ Ouvrir</button><button class="btn sm" data-partager="${esc(it.nom)}" data-mime="${esc(it.mime)}">📤 Partager</button><button class="btn sm" data-retirer="${esc(it.nom)}">Retirer</button></div></div>`;
   }

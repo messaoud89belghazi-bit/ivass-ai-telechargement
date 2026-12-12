@@ -27,7 +27,7 @@
     { id: 'video', icone: '🎬', nom: 'Atelier vidéo', resume: 'Clips, vidéos longues (30 s, 1 min) et scénarios', sections: [
       { titre: '1. Créer avec mon PC', outils: [
         { id: 'vid-clip', icone: '🎞', nom: 'Clip vidéo (5 à 15 s)', texte: 'Le PC choisit son moteur prêt : ComfyUI (gratuit, votre carte graphique) d’abord.', ou: 'pc', action: 'videoPC' },
-        { id: 'vid-longue', icone: '⏱', nom: 'Vidéo longue (30 s, 1 min)', texte: 'Clips enchaînés depuis la dernière image puis assemblés (FFmpeg sur le PC).', ou: 'pc', action: 'videoPC:30' },
+        { id: 'vid-longue', icone: '⏱', nom: 'Vidéo longue (30 s, 1 min)', texte: 'Plans de 5 s en 1080p : image clé Z-Image, vidéo LTX 720p, RelayVSR ×2, musique, montage (méthode testée sur le PC).', ou: 'pc', action: 'videoPC:30' },
       ] },
       { titre: '2. Préparer', outils: [
         { id: 'vid-prompt', icone: '🎥', nom: 'Prompt vidéo cinéma', texte: 'Plan, mouvement de caméra, lumière, ambiance sonore : un prompt prêt à créer.', ou: 'tel', action: 'recette:promptVideo' },
@@ -41,7 +41,11 @@
         { id: 'au-prompt', icone: '🎼', nom: 'Prompt musical', texte: 'Genre, instruments, BPM, ambiance : pour Suno, Udio ou le Studio du PC.', ou: 'tel', action: 'recette:musique' },
         { id: 'au-voixoff', icone: '🗣', nom: 'Texte de voix off', texte: 'Un texte rythmé, minuté pour une vidéo de 30 s ou 1 min.', ou: 'tel', action: 'recette:voixoff' },
       ] },
-      { titre: '2. Produire', outils: [
+      { titre: '2. Créer avec mon PC (ComfyUI)', outils: [
+        { id: 'au-musique-pc', icone: '🎼', nom: 'Musique ou chanson créée par mon PC', texte: 'ACE-Step 1.5 sur votre carte graphique : style, paroles (ou instrumental), 15 s à 3 min.', ou: 'pc', action: 'musiquePC' },
+        { id: 'au-bruitage-pc', icone: '🔊', nom: 'Bruitage ou ambiance créé par mon PC', texte: 'Stable Audio 3 : vagues, pluie, ville, porte qui grince… en quelques secondes.', ou: 'pc', action: 'bruitagePC' },
+      ] },
+      { titre: '3. Produire', outils: [
         { id: 'au-pc', icone: '🖥', nom: 'Musique et voix sur le PC', texte: 'Studio du PC › Atelier audio (ElevenLabs, voix, bruitages) : préparez ici, produisez là-bas.', ou: 'pc', action: 'recette:audioPC' },
       ] },
     ] },
@@ -105,16 +109,20 @@
   // ---------- créations confiées au PC ----------
   const DUREES = [5, 10, 15, 30, 60];
   const FORMATS = ['16:9', '9:16', '1:1'];
+  const DUREES_MUSIQUE = [15, 30, 60, 120, 180];
+  const DUREES_SON = [3, 5, 10, 20, 30];
   const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '0');
   /** Vérifie et normalise une demande avant de l'envoyer (seules des DONNÉES partent : type, texte, durée, format, moteur). */
   function demandeValide(d) {
-    const type = d && d.type === 'video' ? 'video' : d && d.type === 'image' ? 'image' : '';
-    if (!type) throw new Error('Choisissez image ou vidéo.');
+    const type = d && ['video', 'image', 'musique', 'bruitage'].includes(d.type) ? d.type : '';
+    if (!type) throw new Error('Choisissez image, vidéo, musique ou bruitage.');
     const prompt = String(d.prompt || '').trim();
     if (prompt.length < 3) throw new Error('Décrivez ce que vous voulez créer.');
     if (prompt.length > 4000) throw new Error('Description trop longue (4000 caractères au plus).');
     const out = { type, prompt, ratio: FORMATS.includes(d.ratio) ? d.ratio : (type === 'image' ? '1:1' : '16:9') };
     if (type === 'video') out.duree = DUREES.includes(Number(d.duree)) ? Number(d.duree) : 5;
+    if (type === 'musique') { out.duree = DUREES_MUSIQUE.includes(Number(d.duree)) ? Number(d.duree) : 30; out.paroles = String(d.paroles || '').slice(0, 4000); if (/^(fr|en|ar|es)$/.test(d.langue || '')) out.langue = d.langue; delete out.ratio; }
+    if (type === 'bruitage') { out.duree = DUREES_SON.includes(Number(d.duree)) ? Number(d.duree) : 10; delete out.ratio; }
     if (d.moteur && /^[a-z0-9_-]{2,30}$/.test(d.moteur)) out.moteur = d.moteur;
     return out;
   }
@@ -124,7 +132,8 @@
       async demander(d) {
         const v = demandeValide(d);
         const id = nouvelId();
-        await mb.write('q:cr-' + id, { ...v, at: Date.now() });
+        try { await mb.write('q:cr-' + id, { ...v, at: Date.now() }); }
+        catch (e) { if (/HTTP 507/.test(e.message)) throw new Error('Espace de synchronisation plein. Ouvrez Ivass AI sur le PC (version 3.59 ou plus) et lancez « Synchroniser » : il libère tout seul la place des anciens éléments (ils restent sur vos appareils). Puis réessayez.'); throw e; }
         return id;
       },
       async etat(id) { const r = await mb.read('r:cr-' + id); return r && r.value; },
@@ -230,11 +239,11 @@
     if (r.status === 402 || r.status === 429) return 'quota ou crédits épuisés (' + r.status + ')' + (m ? ' : ' + String(m).slice(0, 160) : '');
     return 'HTTP ' + r.status + (m ? ' : ' + String(m).slice(0, 200) : '');
   }
-  const extension = (mime) => (/png/.test(mime) ? 'png' : /webp/.test(mime) ? 'webp' : /jpe?g/.test(mime) ? 'jpg' : /mp4/.test(mime) ? 'mp4' : /webm/.test(mime) ? 'webm' : 'bin');
+  const extension = (mime) => (/flac/.test(mime) ? 'flac' : /mpeg|mp3/.test(mime) ? 'mp3' : /wav/.test(mime) ? 'wav' : /png/.test(mime) ? 'png' : /webp/.test(mime) ? 'webp' : /jpe?g/.test(mime) ? 'jpg' : /mp4/.test(mime) ? 'mp4' : /webm/.test(mime) ? 'webm' : 'bin');
   function nomFichier(type, titre, mime, quand = new Date()) {
     const slug = sansAccent(titre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || type;
     return `labo-${quand.toISOString().slice(0, 16).replace(/[:T]/g, '-')}-${slug}.${extension(mime)}`;
   }
 
-  return { ATELIERS, RECETTES, DUREES, FORMATS, recette, tousOutils, chercher, demandeValide, client, generateurs, imageTelephone, nomFichier, extension };
+  return { ATELIERS, RECETTES, DUREES, DUREES_MUSIQUE, DUREES_SON, FORMATS, recette, tousOutils, chercher, demandeValide, client, generateurs, imageTelephone, nomFichier, extension };
 });

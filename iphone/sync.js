@@ -61,6 +61,8 @@
    *   onStep(text)
    * } → { pulled, pushed, removed }
    */
+  /** Taille approximative d'une valeur une fois en JSON (sans la chiffrer). */
+  function estimer(v) { try { return new TextEncoder().encode(JSON.stringify(v)).length; } catch (_) { return 0; } }
   async function run(opts) {
     const sp = await open(opts.code);
     const base = String(opts.server || '').replace(/\/+$/, '');
@@ -79,9 +81,28 @@
     for (const [name, it] of opts.local.items) local.set(name, it.updated || 0);
     for (const [name, ts] of Object.entries(opts.local.deleted || {})) if ((local.get(name) || 0) < ts) local.set(name, ts);
 
-    const toPull = [...remote].filter(([n, u]) => u > (local.get(n) || 0)).map(([n]) => n);
-    const toPush = [...local].filter(([n, u]) => u > (remote.get(n) || 0)).map(([n]) => n);
-    let pulled = 0, pushed = 0, removed = 0;
+    // Budget de place (3.59) : l'espace du serveur est limité (150 Mo, 20 000 éléments) et doit garder de la place pour la
+    // boîte aux lettres (questions, créations). On garde les éléments les plus récents dans le budget ; les plus anciens
+    // restent sur chaque appareil mais ne passent plus par le serveur (et y sont effacés s'ils y étaient).
+    const B = Object.assign({ octets: 100 * 1024 * 1024, elements: 12000, tombesJours: 60 }, opts.budget || {});
+    const horsBudget = new Set();
+    let octets = 0, nb = 0;
+    for (const [name, it] of [...opts.local.items].sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0))) {
+      const taille = Math.ceil((estimer(it.value) + 28) * 4 / 3);
+      if (taille > 900 * 1024 || octets + taille > B.octets || nb + 1 > B.elements) { horsBudget.add(name); continue; }
+      octets += taille; nb++;
+    }
+    let recent = 0; for (const u of local.values()) if (u > recent) recent = u; // date la plus récente connue (pas l'horloge : robuste aux appareils mal réglés)
+    const vieilleTombe = recent - B.tombesJours * 86400e3;
+    for (const [name, ts] of Object.entries(opts.local.deleted || {})) {
+      if (opts.local.items.has(name)) continue;
+      if (ts < vieilleTombe || nb + 1 > B.elements) horsBudget.add(name); else nb++;
+    }
+    const toPull = [...remote].filter(([n, u]) => u > (local.get(n) || 0) && !horsBudget.has(n)).map(([n]) => n);
+    const toPush = [...local].filter(([n, u]) => u > (remote.get(n) || 0) && !horsBudget.has(n)).sort((a, b) => b[1] - a[1]).map(([n]) => n);
+    const toFree = [...remote.keys()].filter((n) => horsBudget.has(n));
+    let pulled = 0, pushed = 0, removed = 0, liberes = 0, plein = false;
+    for (const n of toFree) { try { await call('/element/' + encodeURIComponent(n), 'DELETE'); liberes++; } catch (_) { /* on réessaiera */ } }
     for (let i = 0; i < toPull.length; i += 50) {
       step(`Réception ${Math.min(i + 50, toPull.length)}/${toPull.length}…`);
       for (const it of (await call('/lire', 'POST', { names: toPull.slice(i, i + 50) })).items || []) {
@@ -98,11 +119,15 @@
       const updated = it ? it.updated : opts.local.deleted[n];
       const data = await seal(sp, value);
       if (data.length > 900 * 1024) continue; // trop gros pour être synchronisé (très longue discussion)
-      await call('/element/' + encodeURIComponent(n), 'PUT', { updated, data });
+      try { await call('/element/' + encodeURIComponent(n), 'PUT', { updated, data }); }
+      catch (e) { if (/HTTP 507/.test(e.message)) { plein = true; break; } throw e; } // espace plein : on garde ce qui est passé
       pushed++;
     }
     step('');
-    return { pulled, pushed, removed };
+    const r = { pulled, pushed, removed };
+    if (liberes) r.liberes = liberes;
+    if (plein) r.plein = true;
+    return r;
   }
   /**
    * Boîte aux lettres chiffrée entre le téléphone et le PC (questions q:, réponses r:, clés k:).
@@ -117,7 +142,7 @@
       const s = await sp();
       const r = await http({ url: base + '/v1/espace/' + s.space + path, method, headers: { 'content-type': 'application/json', 'x-ivass-proof': s.proof }, body: body == null ? undefined : JSON.stringify(body), timeout: 30000 });
       if (r.status === 403) throw new Error('Code de synchronisation incorrect pour cet espace.');
-      if (!r.ok) throw new Error('Serveur de synchronisation : HTTP ' + r.status);
+      if (!r.ok) throw new Error('Serveur de synchronisation : HTTP ' + r.status + (r.status === 507 ? ' (espace plein : Ivass AI 3.59 sur le PC libère la place à sa prochaine synchronisation)' : ''));
       return JSON.parse(r.body || '{}');
     };
     let horloge = 0;
