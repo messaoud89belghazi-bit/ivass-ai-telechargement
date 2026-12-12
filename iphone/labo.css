@@ -16,3 +16,8 @@
 .lb-vid { height: 120px; border-radius: 12px; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 42px; }
 #lbRes .card { margin-top: 10px; }
 .lb-pc { margin-top: 12px; }
+/* 1.10.54 : séries d'images, puces de styles et de collections */
+.lb-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-top: 8px; }
+.lb-grille .lb-img { aspect-ratio: 1; object-fit: cover; }
+.px-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.px-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line, #3334); border-radius: 22px; font-size: 14px; }

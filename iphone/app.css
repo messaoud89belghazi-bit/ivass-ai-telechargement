@@ -416,3 +416,7 @@ a.tag, button.tag { display: inline-flex; align-items: center; min-height: 44px;
 /* 1.10 : police de l'interface Times New Roman, comme sur le PC (le code reste en chasse fixe) */
 body, button, input, textarea, select { font-family: "Times New Roman", Times, "Liberation Serif", "Noto Serif", serif; }
 .code pre code, .bubble code, .dv-code, .code-box { font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; }
+
+/* 1.10.54 (audit accessibilité) : animations réduites sur demande du système, boutons de message plus faciles à toucher */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+.msg .meta button { min-width: 40px; min-height: 40px; }

@@ -208,7 +208,7 @@
         (m.notice ? `<div class="notice">${esc(m.notice)}</div>` : '') +
         `<div class="bubble${m.setup || m.error ? '' : ' no-i18n'}"${m.setup || m.error ? '' : ' dir="auto"'}>${m.setup ? setupHTML() : m.error ? `<div class="err">${esc(m.error)}</div>` : mdMsg(m, false)}</div>` +
         sourcesHTML(m) + (m.content || m.error ? backstageHTML(m) : '') +
-        `<div class="meta">${S.settings.showRoute && m.model ? `<span>${esc(m.model)}</span>` : ''}${m.content && !m.setup ? `<button data-act="up" style="${m.vote === 1 ? 'opacity:1;color:var(--ok)' : ''}">👍</button><button data-act="down" style="${m.vote === -1 ? 'opacity:1;color:var(--danger)' : ''}">👎</button>` : ''}<button data-act="copy">📋</button><button data-act="share">↗</button><button data-act="save" title="Garder dans la bibliothèque">📚</button>` +
+        `<div class="meta">${S.settings.showRoute && m.model ? `<span>${esc(m.model)}</span>` : ''}${m.content && !m.setup ? `<button data-act="up" aria-label="Bonne réponse" title="Bonne réponse" aria-pressed="${m.vote === 1 ? 'true' : 'false'}" style="${m.vote === 1 ? 'opacity:1;color:var(--ok)' : ''}">👍</button><button data-act="down" aria-label="Mauvaise réponse" title="Mauvaise réponse" aria-pressed="${m.vote === -1 ? 'true' : 'false'}" style="${m.vote === -1 ? 'opacity:1;color:var(--danger)' : ''}">👎</button>` : ''}<button data-act="copy" aria-label="Copier" title="Copier">📋</button><button data-act="share" aria-label="Partager" title="Partager">↗</button><button data-act="save" title="Garder dans la bibliothèque">📚</button>` +
         (m.content || m.error ? `<button data-act="bs" title="Coulisses : quelle IA a répondu, bascules, sources">ⓘ</button>` : '') +
         (c && i === c.messages.length - 1 ? `<button data-act="regen" title="Régénérer">↻</button>` : '') + `</div>`;
       if (LV && m.liv) LV.warm(m);
@@ -507,8 +507,10 @@
     };
     const last = c.messages[c.messages.length - 1].content;
     let ctx = '', libTop = 0;
-    if (S.settings.useLib && (S.lib.list.length || S.savoir.entries.length || S.monde.entries.length)) {
-      const lc = window.IvassLib.contextForMany(knowledge(), last);
+    // 🌍 1.10.54 : les encyclopédies téléchargées sur ce téléphone (jusqu'à 100 000 fiches) aident aussi à répondre
+    const encLoc = PX && S.settings.useLib ? await PX.fichesPour(last) : [];
+    if (S.settings.useLib && (S.lib.list.length || S.savoir.entries.length || S.monde.entries.length || encLoc.length)) {
+      const lc = window.IvassLib.contextForMany([...knowledge(), encLoc], last);
       ctx = lc.text; libTop = lc.top; m.libHits = lc.hits.length;
     }
     const mode = S.settings.mode;
@@ -567,6 +569,21 @@
         }
       }
       if (!r) r = mode === 'deep' ? await core.deep(opts) : await core.chat(opts);
+      // 🚦 1.10.54 : une IA refuse → journal, essai avec une autre IA, puis Ivass répond lui-même avec ses connaissances
+      if (mode !== 'pc' && window.IvassPlus && window.IvassPlus.estRefus(r.text) && !ctrl.signal.aborted) {
+        // 🛡 demande interdite (mineurs, contenu sexuel) : le refus de l'IA est respecté, aucun repli
+        const gq = window.IvassGarde ? window.IvassGarde.verifier(last) : { ok: true };
+        const autres = gq.ok ? opts.providers.filter((p) => p.name !== r.provider) : [];
+        PX && PX.noterRefus({ source: r.provider, modele: r.model, question: last, message: r.text, repli: autres.length ? 'autre IA' : 'Ivass seul' });
+        let r2 = null;
+        if (autres.length) {
+          m.content = ''; paint();
+          try { r2 = await core.chat({ ...opts, providers: autres }); } catch (_) { r2 = null; }
+          if (r2 && window.IvassPlus.estRefus(r2.text)) { PX && PX.noterRefus({ source: r2.provider, modele: r2.model, question: last, message: r2.text, repli: 'Ivass seul' }); r2 = null; }
+        }
+        if (r2) { r = r2; m.notice = `🚦 Une IA a refusé : réponse par ${r2.provider}`; }
+        else if (gq.ok) r = { ...r, text: r.text + '\n\n---\n**📚 Ce qu’Ivass a trouvé lui-même**\n\n' + soloAnswer(last, encDocs) };
+      }
       m.content = r.text; m.model = r.model; m.provider = r.provider;
       if (r.switches.length) m.switches.push(`${r.switches.join(' → ')} → ${r.provider}`);
       if (r.incomplete) m.notice = (m.notice ? m.notice + ' · ' : '') + 'réponse incomplète';
@@ -631,6 +648,8 @@
   }
   const encGet = async (u) => JSON.parse(await encFetch(u));
   const encGetText = (u) => encFetch(u);
+  const PX = window.IvassPlusUI || null;
+  if (PX) PX.init({ N, openPanel, encGet });
   /** Ivass apprend : chaque source utile devient une fiche de la bibliothèque (jamais la météo ni les taux). */
   function learnFromEncyclo(docs) {
     let added = 0;
@@ -810,8 +829,10 @@
   }
 
   // ---------------- Tiroir ----------------
-  const openDrawer = () => { $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); renderConvList(); };
-  const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#scrim').classList.add('hidden'); };
+  // 1.10.54 (audit accessibilité) : menu fermé = hors de portée du clavier et des lecteurs d'écran
+  const openDrawer = () => { $('#drawer').inert = false; $('#drawer').classList.add('open'); $('#scrim').classList.remove('hidden'); renderConvList(); };
+  const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#drawer').inert = true; $('#scrim').classList.add('hidden'); };
+  $('#drawer').inert = true;
   $('#menuBtn').onclick = openDrawer;
   $('#scrim').onclick = closeDrawer;
   $('#newBtn').onclick = newConv;
@@ -1166,9 +1187,10 @@
       $('#libList', r).innerHTML = items.map((x) => `<div class="lib-item" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><span class="tag">${esc(window.IvassLib.KINDS[x.kind] || x.kind)}</span>${x.from === 'pc' ? '<span class="tag">💻 PC</span>' : ''}<p>${esc(String(x.text).slice(0, 220))}</p></div>`).join('') ||
         '<p class="help">Rien ici pour l’instant. Ajoutez des notes, méthodes ou compétences : l’IA s’en servira comme mémoire quand « 📚 Mémoire » est activé. Les fiches créées sur le PC arrivent avec la synchronisation.</p>';
     };
-    openPanel('Bibliothèque', `<div class="row" style="margin-bottom:12px"><input class="field search" id="libQ" type="search" placeholder="Rechercher…"><button class="btn primary" id="libNew">＋ Fiche</button></div><div class="card" id="libList"></div>`, (r) => {
+    openPanel('Bibliothèque', `<div class="row" style="margin-bottom:12px"><input class="field search" id="libQ" type="search" placeholder="Rechercher…"><button class="btn primary" id="libNew">＋ Fiche</button></div>${PX ? '<div class="row" style="margin-bottom:12px;gap:8px"><button class="btn sm" id="libEnc">🌍 Encyclopédies libres</button><button class="btn sm" id="libRefus">🚦 Refus des IA</button></div>' : ''}<div class="card" id="libList"></div>`, (r) => {
       $('#libQ', r).oninput = () => draw(r);
       $('#libNew', r).onclick = () => editEntry({ kind: 'note' });
+      if (PX) { $('#libEnc', r).onclick = () => PX.openEncyclo(); $('#libRefus', r).onclick = () => PX.openRefus(); }
       $('#libList', r).onclick = (e) => { const it = e.target.closest('.lib-item'); if (it) editEntry(S.lib.list.find((x) => x.id === it.dataset.id)); };
       draw(r);
       panelRefresh = () => draw(r);

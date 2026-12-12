@@ -45,7 +45,10 @@
         { id: 'au-musique-pc', icone: '🎼', nom: 'Musique ou chanson créée par mon PC', texte: 'ACE-Step 1.5 sur votre carte graphique : style, paroles (ou instrumental), 15 s à 3 min.', ou: 'pc', action: 'musiquePC' },
         { id: 'au-bruitage-pc', icone: '🔊', nom: 'Bruitage ou ambiance créé par mon PC', texte: 'Stable Audio 3 : vagues, pluie, ville, porte qui grince… en quelques secondes.', ou: 'pc', action: 'bruitagePC' },
       ] },
-      { titre: '3. Produire', outils: [
+      { titre: '3. Sons libres', outils: [
+        { id: 'au-sono', icone: '🎧', nom: 'Sonothèque libre', texte: 'Musique kabyle et orientale, chaâbi, raï, gnawa, instruments, effets sonores, ambiances (Wikimedia Commons, licences libres).', ou: 'tel', action: 'sonotheque' },
+      ] },
+      { titre: '4. Produire', outils: [
         { id: 'au-pc', icone: '🖥', nom: 'Musique et voix sur le PC', texte: 'Studio du PC › Atelier audio (ElevenLabs, voix, bruitages) : préparez ici, produisez là-bas.', ou: 'pc', action: 'recette:audioPC' },
       ] },
     ] },

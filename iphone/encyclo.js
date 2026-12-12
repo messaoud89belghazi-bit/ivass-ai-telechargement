@@ -298,52 +298,163 @@
   };
   const domainsList = () => Object.entries(DOMAINS).map(([id, d]) => ({ id, label: d.label, icon: d.icon, count: d.titles.length }));
 
+  /** Requête de recherche d'un domaine (« Santé et médecine » → « Santé OR médecine »). */
+  const requeteDomaine = (d) => d.label.split(/\s+et\s+|,\s*/).map((x) => x.trim()).filter(Boolean).join(' OR ');
   /**
-   * Télécharge les résumés Wikipédia des domaines choisis (20 articles par requête).
-   * o = { get, domains:[ids], onProgress(done,total) } → [{entry...}] prêtes pour la bibliothèque
+   * Savoir de base : les résumés Wikipédia essentiels des domaines choisis (20 articles par requête), puis, si
+   * `parDomaine` est donné (3.62), jusqu'à ce nombre d'articles de plus par domaine (100 000 au total au plus).
+   * o = { get, domains:[ids], parDomaine, parallele, onProgress(done,total), onBatch(fiches), signal } → fiches (ou [] avec onBatch)
    */
   async function starterPack(o = {}) {
     const ids = (o.domains && o.domains.length ? o.domains : Object.keys(DOMAINS)).filter((id) => DOMAINS[id]);
+    const parDomaine = Math.max(0, Math.min(Math.floor(DEEPEN_MAX / ids.length), Number(o.parDomaine) || 0));
     const jobs = [];
     for (const id of ids) for (let i = 0; i < DOMAINS[id].titles.length; i += 20) jobs.push({ id, titles: DOMAINS[id].titles.slice(i, i + 20) });
     const out = [];
+    const livrer = async (lot) => { if (o.onBatch) await o.onBatch(lot); else out.push(...lot); };
+    const totalPrevu = jobs.length * 20 + parDomaine * ids.length;
     let done = 0;
     for (const job of jobs) {
+      if (o.signal && o.signal.aborted) break;
       try {
-        const j = await o.get(`https://fr.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exlimit=20&redirects=1&titles=${enc(job.titles.join('|'))}&format=json&origin=*`);
-        for (const p of Object.values((j.query && j.query.pages) || {})) {
+        const pages = {};
+        let suite = '';
+        for (let k = 0; k < 6; k++) { // 3.62 : Wikipédia rend parfois les résumés en plusieurs fois (excontinue)
+          const j = await o.get(`https://fr.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exlimit=20&redirects=1&titles=${enc(job.titles.join('|'))}&format=json&origin=*${suite}`);
+          for (const [k2, p] of Object.entries((j.query && j.query.pages) || {})) if (!pages[k2] || p.extract) pages[k2] = p;
+          const ex = j.continue && j.continue.excontinue;
+          if (ex === undefined) break;
+          suite = `&excontinue=${ex}`;
+        }
+        const lot = [];
+        for (const p of Object.values(pages)) {
           const text = clean(p.extract);
           if (p.missing !== undefined || text.length < 80) continue;
           const url = p.fullurl || `https://fr.wikipedia.org/wiki/${enc(p.title.replace(/ /g, '_'))}`;
-          out.push({ type: 'knowledge', title: p.title, url, source: 'Wikipédia (savoir de base)', tags: ['encyclopedie', 'wikipedia', 'savoir-de-base', job.id], content: `${cut(text, 3500)}\n\nSource : Wikipédia — ${url} — licence ${CC}` });
+          lot.push({ type: 'knowledge', title: p.title, url, source: 'Wikipédia (savoir de base)', tags: ['encyclopedie', 'wikipedia', 'savoir-de-base', job.id], content: `${cut(text, 3500)}\n\nSource : Wikipédia — ${url} — licence ${CC}` });
         }
+        await livrer(lot);
       } catch (_) { /* domaine suivant */ }
-      done++;
-      if (o.onProgress) o.onProgress(done, jobs.length);
+      done += 20;
+      if (o.onProgress) o.onProgress(parDomaine ? done : done / 20, parDomaine ? totalPrevu : jobs.length);
+    }
+    if (parDomaine) {
+      for (const id of ids) {
+        if (o.signal && o.signal.aborted) break;
+        const base = done;
+        await deepen(requeteDomaine(DOMAINS[id]), { get: o.get, n: parDomaine, parallele: o.parallele, signal: o.signal, pause: o.pause,
+          tags: ['encyclopedie', 'wikipedia', 'savoir-de-base', id], source: 'Wikipédia (savoir de base)',
+          onBatch: livrer, onProgress: (d) => { if (o.onProgress) o.onProgress(base + d, totalPrevu); } }).catch(() => {});
+        done = base + parDomaine;
+      }
     }
     return out;
   }
 
-  /** Approfondir un domaine : les articles Wikipédia les plus pertinents d'un sujet libre (jusqu'à `n`). */
-  async function deepen(topic, o = {}) {
-    const n = Math.min(60, o.n || 40);
-    const out = [];
-    for (let offset = 0; offset < n; offset += 20) {
-      const j = await o.get(`https://fr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${enc(topic)}&gsrlimit=20&gsroffset=${offset}&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exlimit=20&format=json&origin=*`);
-      const pages = Object.values((j.query && j.query.pages) || {});
-      for (const p of pages) {
-        const text = clean(p.extract);
-        if (text.length < 80) continue;
-        const url = p.fullurl || `https://fr.wikipedia.org/wiki/${enc(p.title.replace(/ /g, '_'))}`;
-        out.push({ type: 'knowledge', title: p.title, url, source: 'Wikipédia (approfondissement)', tags: ['encyclopedie', 'wikipedia', 'approfondi'], content: `${cut(text, 3500)}\n\nSource : Wikipédia — ${url} — licence ${CC}` });
-      }
-      if (o.onProgress) o.onProgress(Math.min(n, offset + 20), n);
-      if (pages.length < 20) break;
+  /**
+   * 3.62 : jusqu'à 100 000 articles par sujet. Une recherche Wikipédia s'arrête à 10 000 résultats : au-delà, Ivass
+   * relance la même recherche dans d'autres ordres (liens entrants, dates de création, de modification…) et garde les
+   * nouveaux articles seulement. Les numéros d'articles arrivent par 500, les résumés par 20, plusieurs à la fois.
+   */
+  const DEEPEN_MAX = 100000;
+  const FENETRE = 10000; // plafond d'une recherche Wikipédia
+  const TRIS = ['relevance', 'incoming_links_desc', 'create_timestamp_desc', 'create_timestamp_asc', 'last_edit_desc', 'last_edit_asc', 'incoming_links_asc', 'random', 'random', 'random'];
+  const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+  const WAPI = 'https://fr.wikipedia.org/w/api.php';
+  /** Appel avec nouvelles tentatives (3) ; « maxlag » de Wikipédia = serveurs chargés : on patiente. */
+  async function appel(o, url) {
+    let e0;
+    for (let k = 0; k < 3; k++) {
+      if (o.signal && o.signal.aborted) throw new Error('arrêté');
+      try {
+        const j = await o.get(url);
+        if (j && j.error) throw new Error(j.error.code || 'erreur Wikipédia');
+        return j;
+      } catch (e) { e0 = e; if (o.pause !== 0) await attendre(1500 * (k + 1)); }
     }
+    throw e0;
+  }
+  /** Résumés de 20 pages au plus. Suit « excontinue » : Wikipédia rend parfois les résumés en plusieurs fois. */
+  async function resumes(o, ids, tags, source) {
+    const textes = {};
+    let suite = '';
+    for (let k = 0; k < 6; k++) {
+      const j = await appel(o, `${WAPI}?action=query&pageids=${ids.join('|')}&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exlimit=20&maxlag=5&format=json&origin=*${suite}`);
+      for (const p of Object.values((j.query && j.query.pages) || {})) if (p.extract) textes[p.pageid] = { ...p };
+      else if (!textes[p.pageid]) textes[p.pageid] = { ...p, extract: '' };
+      const ex = j.continue && j.continue.excontinue;
+      if (ex === undefined) break;
+      suite = `&excontinue=${ex}`;
+    }
+    const lot = [];
+    for (const id of ids) {
+      const p = textes[id];
+      const text = p && clean(p.extract);
+      if (!text || text.length < 80) continue;
+      const url = p.fullurl || `https://fr.wikipedia.org/wiki/${enc(p.title.replace(/ /g, '_'))}`;
+      lot.push({ type: 'knowledge', title: p.title, url, source, tags: [...tags], content: `${cut(text, 3500)}\n\nSource : Wikipédia — ${url} — licence ${CC}` });
+    }
+    return lot;
+  }
+  /**
+   * Approfondir un sujet : les articles Wikipédia qui s'y rapportent (jusqu'à `n`, 100 000 au plus).
+   * o = { get, n, parallele (requêtes simultanées), onProgress(done, total, recus), onBatch(fiches), signal, pause, tags, source }
+   * → fiches (ou [] si onBatch les a déjà prises). S'arrête proprement : sujet épuisé, annulation, ou réseau coupé.
+   */
+  async function deepen(topic, o = {}) {
+    const n = Math.max(20, Math.min(DEEPEN_MAX, Number(o.n) || 40));
+    const par = Math.max(1, Math.min(12, Number(o.parallele) || 6));
+    const tags = o.tags || ['encyclopedie', 'wikipedia', 'approfondi'];
+    const source = o.source || 'Wikipédia (approfondissement)';
+    const out = [];
+    const vus = new Set();
+    let total = n, recus = 0, traites = 0, hits = null, echecs = 0;
+    const livrer = async (lot) => { recus += lot.length; if (o.onBatch) await o.onBatch(lot); else out.push(...lot); };
+    const resumerTous = async (ids) => {
+      const paquets = [];
+      for (let i = 0; i < ids.length; i += 20) paquets.push(ids.slice(i, i + 20));
+      let i = 0;
+      const ouvrier = async () => {
+        while (i < paquets.length && !(o.signal && o.signal.aborted)) {
+          const pq = paquets[i++];
+          try { await livrer(await resumes(o, pq, tags, source)); echecs = 0; } catch (e) { if (++echecs >= 3 && !recus) throw e; }
+          traites += pq.length;
+          if (o.onProgress) o.onProgress(Math.min(total, traites), total, recus);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(par, paquets.length) }, ouvrier));
+    };
+    for (const tri of TRIS) {
+      if (vus.size >= n || (o.signal && o.signal.aborted)) break;
+      if (tri !== 'relevance' && hits !== null && hits <= FENETRE) break; // tout le sujet tient dans une recherche : déjà vu
+      let off = 0, neufs = 0;
+      while (off < FENETRE && vus.size < n) {
+        if (o.signal && o.signal.aborted) break;
+        const lim = Math.min(500, FENETRE - off, n - vus.size + 50);
+        let j;
+        try { j = await appel(o, `${WAPI}?action=query&list=search&srsearch=${enc(topic)}&srlimit=${lim}&sroffset=${off}&srsort=${tri}&srprop=&srinfo=totalhits&srnamespace=0&maxlag=5&format=json&origin=*`); }
+        catch (e) { if (!recus && !vus.size) throw e; break; } // réseau coupé : on garde ce qui est déjà appris
+        const h = j.query && j.query.searchinfo && j.query.searchinfo.totalhits;
+        if (typeof h === 'number' && hits === null) { hits = h; total = Math.max(1, Math.min(n, h)); }
+        const ids = [];
+        for (const r of (j.query && j.query.search) || []) {
+          if (vus.has(r.pageid) || vus.size >= n) continue;
+          vus.add(r.pageid); ids.push(r.pageid);
+        }
+        neufs += ids.length;
+        if (ids.length) await resumerTous(ids);
+        const suite = j.continue && j.continue.sroffset;
+        if (!suite || !((j.query && j.query.search) || []).length) break;
+        off = suite;
+        if (o.pause) await attendre(o.pause);
+      }
+      if (tri.startsWith('random') && !neufs) break;
+    }
+    if (o.onProgress) o.onProgress(total, total, recus);
     return out;
   }
 
   const catalog = () => Object.entries(SOURCES).map(([id, s]) => ({ id, name: s.name, icon: s.icon, domain: s.domain, volatile: !!s.volatile }));
 
-  return { SOURCES, DOMAINS, pick, worth, lookup, contextText, toEntry, starterPack, deepen, catalog, domainsList, placeOf, currencies, clean };
+  return { SOURCES, DOMAINS, pick, worth, lookup, contextText, toEntry, starterPack, deepen, DEEPEN_MAX, catalog, domainsList, placeOf, currencies, clean };
 });

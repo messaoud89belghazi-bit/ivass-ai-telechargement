@@ -45,6 +45,8 @@ Format non précisé : document → .docx ; tableau, budget → .xlsx ; présent
   const NAKED = W(String.raw`nue?s?|torse\s+nu`);
   const INNOCENT_NU = /(pieds?|t[êe]te|mains?|bras|jambes?)\s+nue?s?|[àa]\s+l['’]?\s*[œo]e?il\s+nu|nu-pieds|nu-t[êe]te/giu;
   function guard(text) {
+    const g = window.IvassGarde && window.IvassGarde.verifier(text); // 1.10.54 : garde renforcée
+    if (g && !g.ok) throw new Error(g.raison);
     const t = String(text || '');
     if ((MINOR.test(t) && NAKED.test(t.replace(INNOCENT_NU, ' '))) || (SEXUAL.test(t) && MINOR.test(t))) throw new Error('Demande refusée : contenu impliquant des mineurs.');
     if (SEXUAL.test(t)) throw new Error('Ivass ne génère pas de contenu sexuel ou de nudité (conditions d’utilisation).');

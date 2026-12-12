@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const L = window.LaboCore;
+  const PL = window.IvassPlus || null; // séries, garde, styles (plus-core.js, 1.10.54)
   let H = null; // hôte fourni par app.js
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -81,6 +82,17 @@
     if (act === 'videoPC') return formPC(o, 'video', Number(arg) || 5);
     if (act === 'musiquePC') return formAudio(o, 'musique');
     if (act === 'bruitagePC') return formAudio(o, 'bruitage');
+    if (act === 'sonotheque') return formSono(o);
+  }
+  // ---------- 🎧 sonothèque libre (1.10.54) ----------
+  function formSono(o) {
+    if (!window.IvassPlusUI) return H.N.toast('Sonothèque indisponible.');
+    H.openPanel(o.icone + ' ' + o.nom, `${retourAtelier(o)}<div class="card"><p class="help">Choisissez une collection ou cherchez un son. ▶ écoute sur le téléphone, 💾 enregistre dans ${esc(H.N.files.where())}.</p>
+      <div class="px-chips" id="snCols"></div>
+      <div class="row" style="gap:8px;margin-top:8px"><input class="field" id="snQ" placeholder="Ex. : bendir, derbouka, pluie, mandole…"><button class="btn primary" id="snGo" aria-label="Chercher">🔎</button></div></div><div class="card" id="snRes"></div>`, (r) => {
+      brancherRetour(r);
+      window.IvassPlusUI.sonotheque(r);
+    });
   }
   const retourAtelier = (o) => `<button class="btn sm" data-retour="${o.atelier}">← ${esc(o.atelierNom)}</button>`;
   const brancherRetour = (r) => { const b = r.querySelector('[data-retour]'); if (b) b.onclick = () => atelier(b.dataset.retour); };
@@ -103,14 +115,38 @@
       <textarea class="field" id="lbP" rows="4" placeholder="Décrivez l’image (le français marche, l’anglais est souvent plus précis)…"></textarea>
       <div class="row" style="margin-top:8px;gap:8px"><select class="field" id="lbF">${formats('1:1')}</select>
       <select class="field" id="lbG">${gens.map((g) => `<option value="${g.id}">${esc(g.nom)}</option>`).join('')}</select></div>
+      ${PL ? `<div class="row" style="margin-top:8px;gap:8px"><select class="field" id="lbNb">${PL.SERIES.map((n) => `<option value="${n}">${n === 1 ? '1 image' : 'Série de ' + n + ' images'}</option>`).join('')}</select>
+      <label class="check"><input type="checkbox" id="lbVar" checked><span>Varier cadrages et lumières</span></label></div>` : ''}
       <p class="help">${gens.length > 1 ? 'Avec la clé de votre IA du téléphone (son coût éventuel est facturé par ce service).' : 'Ajoutez une IA OpenAI ou Gemini dans ⚙ Réglages pour plus de qualité ; Pollinations est gratuit.'} Pollinations reçoit votre texte.</p>
       <button class="btn primary big" id="lbGo">🖼 Créer l’image</button></div><div id="lbOut"></div>`, (r) => {
       brancherRetour(r);
       const go = $('#lbGo', r);
+      let serieCtrl = null;
       go.onclick = async () => {
+        if (serieCtrl) { serieCtrl.abort(); return; }
         const prompt = $('#lbP', r).value.trim();
         if (prompt.length < 3) return H.N.toast('Décrivez l’image.');
         const gen = gens.find((g) => g.id === $('#lbG', r).value);
+        if (PL) { const g = PL.garde(prompt); if (!g.ok) return H.N.toast(g.raison); }
+        const nb = PL ? Number(($('#lbNb', r) || {}).value) || 1 : 1;
+        if (nb > 1) {
+          if (gen.id !== 'pollinations' && !confirm(`${nb} images avec ${gen.nom} : chaque image est facturée par ce service. Continuer ?`)) return;
+          serieCtrl = new AbortController();
+          const pf = window.IvassPlusUI ? window.IvassPlusUI.profil() : { imagesSimultanees: 1 };
+          go.textContent = '■ Arrêter la série';
+          $('#lbOut', r).innerHTML = `<div class="card"><div class="lb-barre"><i id="lbSb" style="width:2%"></i></div><p class="help" id="lbSt">Série : 0 / ${nb}…</p></div><div class="lb-grille" id="lbGr"></div>`;
+          let ok = 0, ko = 0;
+          const maj = () => { $('#lbSb', r).style.width = Math.max(2, Math.round(100 * (ok + ko) / nb)) + '%'; $('#lbSt', r).textContent = `Série : ${ok} / ${nb} image(s)${ko ? ' · ' + ko + ' échec(s)' : ''}…`; };
+          try {
+            await PL.serie({ prompt, nombre: nb, varier: $('#lbVar', r).checked, simultanees: gen.id === 'pollinations' ? 1 : pf.imagesSimultanees, signal: serieCtrl.signal,
+              creer: async (p) => { const im = await L.imageTelephone({ http: H.N.http, gen, prompt: p, ratio: $('#lbF', r).value, signal: serieCtrl.signal }); const it = await ranger({ type: 'image', titre: p, modele: im.modele, mime: im.mime, b64: im.b64, ou: 'tel' }); return { it, im }; },
+              onImage: ({ im }) => { ok++; maj(); const d = document.createElement('img'); d.className = 'lb-img'; d.alt = 'Image ' + ok + ' de la série'; d.src = `data:${im.mime};base64,${im.b64}`; $('#lbGr', r).appendChild(d); },
+              onErreur: () => { ko++; maj(); } });
+          } catch (e) { H.N.toast(e.message); }
+          $('#lbSt', r).textContent = `✓ Série terminée : ${ok} image(s) dans 🗃 Mes créations${ko ? ', ' + ko + ' échec(s)' : ''}${serieCtrl.signal.aborted ? ' (arrêtée)' : ''}.`;
+          serieCtrl = null; go.textContent = '🖼 Créer une autre série';
+          return;
+        }
         go.disabled = true; go.textContent = '⏳ Création…';
         $('#lbOut', r).innerHTML = '<div class="card"><div class="lb-barre"><i style="width:35%"></i></div><p class="help">Création en cours (10 à 60 s)…</p></div>';
         try {
@@ -162,12 +198,15 @@
     const durees = mu ? L.DUREES_MUSIQUE : L.DUREES_SON;
     H.openPanel(o.icone + ' ' + o.nom, `${retourAtelier(o)}<div class="card">
       <textarea class="field" id="lbP" rows="3" placeholder="${mu ? 'Style en anglais : genre, instruments, ambiance, tempo (ex. cinematic orchestral, warm strings, emotional)' : 'Le son en anglais (ex. waves crashing on rocks, seagulls, light wind)'}"></textarea>
+      ${mu && PL ? `<p class="help" style="margin-top:8px">Styles prêts :</p><div class="px-chips" id="lbStyles">${PL.STYLES.map((s) => `<button class="btn sm" data-style="${esc(s.id)}">${esc(s.nom)}</button>`).join('')}</div>` : ''}
       ${mu ? '<textarea class="field" id="lbParoles" rows="4" style="margin-top:8px" placeholder="Paroles (vide = instrumental) : [Verse] … [Chorus] …"></textarea>' : ''}
       <div class="row" style="margin-top:8px;gap:8px"><select class="field" id="lbD">${durees.map((d) => `<option value="${d}" ${d === (mu ? 30 : 10) ? 'selected' : ''}>${d < 60 ? d + ' s' : d / 60 + ' min'}</option>`).join('')}</select>
       ${mu ? '<select class="field" id="lbL"><option value="fr">français</option><option value="en">anglais</option><option value="ar">arabe</option><option value="es">espagnol</option></select>' : ''}</div>
       <p class="help" id="lbInfo">🖥 Lecture de l’état du PC…</p>
       <button class="btn primary big" id="lbGo">${mu ? '🎼 Envoyer au PC' : '🔊 Envoyer au PC'}</button></div><div id="lbOut"></div>`, async (r) => {
       brancherRetour(r);
+      const st = $('#lbStyles', r);
+      if (st) st.onclick = (e) => { const b = e.target.closest('[data-style]'); const s = b && PL.STYLES.find((x) => x.id === b.dataset.style); if (!s) return; $('#lbP', r).value = PL.promptStyle(s); H.N.toast(s.nom + (/kabyle|achewiq/.test(s.id) ? ' — ACE-Step ne connaît pas le kabyle : des paroles kabyles seront chantées approximativement.' : '')); };
       const p = H.pcRelie() ? await lirePresence(true) : null;
       const pret = ((p && p.creations && p.creations.audio) || []).includes(type);
       $('#lbInfo', r).innerHTML = textePc(p).replace(/^<p class="help">|<\/p>$/g, '') + (p && pcEnLigne(p) ? (pret ? ` ${mu ? 'ACE-Step' : 'Stable Audio 3'} est prêt sur le PC (≈ ${mu ? '30' : '15'} s de calcul).` : ` ${mu ? 'ACE-Step' : 'Stable Audio 3'} n’est pas vu dans ComfyUI : ouvrez Comfy Desktop sur le PC.`) : '');
