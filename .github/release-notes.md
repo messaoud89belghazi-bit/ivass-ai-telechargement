@@ -13,6 +13,97 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🔧 Validation de publication réparée (3.63.1)
+- **Tests PC** : l'essai de montage vidéo réel est ignoré proprement quand FFmpeg n'est pas installé sur la machine de compilation (il bloquait toute la suite sous Windows).
+- **Dépendances** : la bibliothèque de lecture ZIP utilisée par l'export Excel passe en version corrigée (faille « zip-slip » de gravité élevée supprimée).
+- **Serveur de synchronisation** : un déploiement demandé sans les accès Cloudflare est désormais signalé en échec au lieu de passer en silence ; outil de déploiement figé sur une version précise.
+
+### 📱 Téléphone et 🛡 audit complet (3.63.0 · Android 1.10.54)
+
+**Sur le téléphone, les nouveautés de la 3.62 :**
+- 🌍 **Encyclopédies libres** (Bibliothèque › 🌍) : savoir de base et « Approfondir » un sujet, jusqu'à 100 000 fiches selon la puissance du téléphone. Les fiches restent sur le téléphone, hors synchronisation, et servent à répondre même sans IA.
+- 🚦 **Refus des IA** (Bibliothèque › 🚦) : un refus est noté ; Ivass essaie une autre de vos IA, puis répond avec ses propres connaissances.
+- 🖼 **Séries d'images** (Labo › Image) : 4 à 200 images d'un seul prompt, cadrages et lumières variés, bouton Arrêter.
+- 🎼 **12 styles de musique** prêts (kabyle festif, chanson kabyle, achewiq, chaâbi, raï, andalou, oriental, tarab, danse orientale, khaliji, gnawa, blues du désert).
+- 🎧 **Sonothèque libre** (Labo › Musique & voix) : musique kabyle et orientale, instruments, effets, ambiances ; écouter et enregistrer, licence et auteur indiqués.
+- 📱 **Profil du téléphone** : téléchargements et plafonds adaptés à sa mémoire et à sa connexion.
+
+**Corrections issues de l'audit complet :**
+- 🛡 Protection des mineurs renforcée (PC et téléphone) : plusieurs langues, fautes volontaires, lettres séparées, âges écrits en lettres. Elle couvre aussi les images du téléphone et les séries.
+- 🚦 Quand une demande est interdite, Ivass respecte le refus de l'IA et ne la renvoie ni à une autre IA ni à ses encyclopédies. Un blocage par le filtre d'un fournisseur ne déclenche plus de bascule.
+- 🔑 Import d'une configuration de fournisseurs : si l'adresse d'un fournisseur change, vos clés ne la suivent pas (alerte affichée).
+- 🔒 Réglages sensibles (licence, dossier de travail, ComfyUI, restrictions) protégés ; journal des refus sans secrets ; modèles « pickle » acceptés seulement depuis le dépôt officiel Comfy-Org.
+- ⚡ Sauvegarde du jour plus rapide (l'application ne gèle plus) ; tout ce qui tourne s'arrête quand vous quittez Ivass ; une seule fenêtre d'erreur par minute.
+- 📱 Android : la taille de police du téléphone est respectée ; l'application se relance si son moteur de page plante ; plus de fichier tronqué après un téléchargement coupé ; boutons mieux nommés pour les lecteurs d'écran.
+- ☁ Serveur de synchronisation : recherches plus économes (à redéployer).
+
+### 🎨 Nouveau : Ivass s'installe, s'adapte à votre PC et crée sans dépendre des autres IA (3.62.0)
+
+- **Installation créative automatique** : au premier lancement, Ivass analyse votre PC et propose les meilleurs outils de création pour lui :
+  - FFmpeg et ComfyUI Desktop ;
+  - images Z-Image Turbo ;
+  - vidéo avec le son LTX-2.3 et agrandissement RelayVSR ×2, ou Wan 2.2 5B pour les cartes de 8 à 12 Go ;
+  - musique ACE-Step 1.5, bruitages Stable Audio 3 et sonothèque.
+
+  Vous cochez ce que vous acceptez. Ivass installe alors tout, télécharge les modèles depuis les workflows officiels de ComfyUI (adresses vérifiées, place disque contrôlée, reprise en cas de coupure) et se règle pour les utiliser en premier. Rien n'est installé sans votre accord. L'installation se retrouve à tout moment dans Studios › Moteurs de ce PC.
+- **Profil matériel** : Ivass détecte le processeur, la mémoire, la carte graphique (vraie mémoire vue par ComfyUI), les disques et l'écran. Il règle tout seul :
+  - le nombre de téléchargements simultanés ;
+  - les moteurs d'images, de vidéo et de musique ;
+  - l'interface, allégée sans animations sur un petit PC.
+- **Encyclopédies libres** :
+  - **« Approfondir » corrigé** : Wikipédia rend souvent les résumés en plusieurs fois, et Ivass s'arrêtait après une vingtaine d'articles. Il suit maintenant toute la suite.
+  - **Jusqu'à 100 000 articles** par sujet. Au-delà du plafond de 10 000 de Wikipédia, Ivass relance la recherche dans d'autres ordres, sans doublon.
+  - **Savoir de base jusqu'à 100 000 fiches**, réparties entre les domaines choisis.
+  - **Beaucoup plus rapide** : les articles arrivent par 500 et les résumés par 20, plusieurs téléchargements à la fois selon votre PC, avec un bouton Arrêter qui garde ce qui est appris.
+- **Séries d'images** : un seul prompt détaillé donne 20, 50, 100, 200, 500 ou 1 000 images, en un clic. Chaque image a sa propre graine, donc jamais deux fois la même. Une option fait varier les cadrages et les lumières. Le tout passe par les campagnes, avec pause et reprise.
+- **🎧 Sonothèque** : des sons et musiques libres (Wikimedia Commons) gardés sur votre PC, avec la licence et l'auteur notés pour chaque son. Collections : musique kabyle et amazighe, orientale et arabe, chaâbi, raï, andalou, gnawa, instruments (mandole, bendir, derbouka, ghaïta, oud, qanun…), effets sonores, ambiances, voix et chants. On peut chercher dans les sons déjà sur le PC.
+- **Styles musicaux du Maghreb et d'Orient** prêts pour ACE-Step : kabyle festif, chanson kabyle, achewiq, chaâbi, raï, andalou, oriental, tarab, danse orientale, khaliji, gnawa et blues du désert.
+- **🚦 Restrictions et refus** (Console fondateur, édition Développeur) :
+  - chaque règle d'Ivass a son interrupteur activer/désactiver ;
+  - deux règles sont verrouillées : la protection des mineurs, et les règles des IA externes, appliquées sur leurs serveurs ;
+  - un journal des refus note qui a refusé, quand, quoi et avec quel message ;
+  - quand une IA refuse, Ivass essaie une autre IA, puis répond lui-même avec sa bibliothèque et les encyclopédies libres, en citant les sources.
+
+### 🛠 Édition Développeur : accès complet pour le fondateur (3.61.0)
+
+- **Plus d'écran des conditions d'utilisation** dans Ivass AI Développeur, ni de confirmation des conditions de REA. L'édition publique les garde.
+- **Toutes les fonctions débloquées** dans l'édition Développeur, sans compte ni abonnement.
+- **Filtre de génération** : la règle de l'édition publique sur le contenu adulte ne s'applique plus au fondateur. La protection des mineurs reste active dans toutes les éditions.
+- Les règles propres à chaque IA (OpenAI, Google, Anthropic, Alibaba…) restent les leurs : Ivass transmet les demandes telles quelles et affiche leurs refus.
+
+### 🎬 Nouveau : Ivass a appris la méthode testée sur votre PC (3.60.0)
+
+- **Choisie en premier, sur PC comme sur téléphone** : pour une vidéo en 1080p, Ivass fait l'image clé avec Z-Image, la vidéo en 720p avec LTX-2.3 (avec le son), l'agrandissement RelayVSR ×2, puis la conversion en 1080p. Jamais de 1080p native (elle sature la carte graphique).
+- **Vidéos de 30 s et de 1 min, plan par plan** : 6 ou 12 plans de 5 secondes. L'IA écrit le découpage : des personnages décrits une fois et répétés à l'identique, une action et un mouvement de caméra par plan, le son de chaque scène. La même graine est utilisée pour toutes les images clés, pour que les personnages restent les mêmes.
+- **Musique du film** composée par ACE-Step à la bonne durée, puis montage : fondus de 0,5 s, son d'ambiance à 45 %, musique à 85 %.
+- **Suivi pas à pas** : plan en cours, étape (image clé, animation, agrandissement) et temps restant estimé (environ 3 min par plan, donc environ 20 min pour 30 s et 40 min pour 1 min).
+- **Savoir intégré** : 4 fiches « Méthode » ajoutées à la bibliothèque d'Ivass (méthode 1080p, film par plans, écriture des prompts LTX, pannes connues de ComfyUI). L'assistant s'en sert pour répondre et écrire les découpages.
+- **Téléphone** : Labo › Vidéo longue (30 s, 1 min) utilise cette méthode quand le PC a LTX-2.3.
+- **Serveur de synchronisation redéployé** avec la correction de l'erreur « HTTP 507 » de la 3.59.
+
+### 🎛 Nouveau : Ivass AI branché en permanence sur ComfyUI Desktop (3.59.0)
+- **Vos modèles ComfyUI utilisés automatiquement** dès que Comfy Desktop est ouvert, rien à régler :
+  - **Vidéo avec le son — LTX-2.3** : nouveau moteur choisi en premier dans Vidéo IA et depuis le téléphone ;
+  - **Images — Z-Image Turbo** : la carte graphique passe avant les services en ligne ;
+  - **Agrandissement — RelayVSR ×2** ;
+  - **Musique et chansons — ACE-Step 1.5** et **bruitages — Stable Audio 3**.
+- **Qualité 1080p, avec la méthode testée sur votre PC** : image clé Z-Image 1280×720, animation LTX-2.3 en 720p avec le son, agrandissement ×2, puis 1080p. Le 1080p natif, qui dépasse les 16 Go de la carte, est évité. Vidéos de 30 s et 1 min par plans de 5 s enchaînés.
+- **Workflows officiels de ComfyUI** : Ivass les prépare lui-même au format API, avec l’interface de ComfyUI dans une fenêtre cachée, puis garde le résultat en mémoire. Seuls les workflows connus sont préparés.
+- **🎛 Studios, la nouvelle page d’accueil du Studio** :
+  - « Moteurs de ce PC » : ComfyUI, carte graphique et mémoire libre, file d’attente, modèles prêts ou manquants, temps estimés ;
+  - les 8 studios (Vidéo, Image, Retouche, Musique, Voix, Montage, Fusion, 3D) et la recherche dans tous les outils.
+- **🎵 Nouveau Studio Musique & Bruitages** :
+  - 8 styles prêts, paroles en français, anglais ou arabe, durée, BPM et tonalité ;
+  - 6 ambiances prêtes ;
+  - suivi en %, écoute directe, fichiers rangés dans Documents › Ivass AI Studio.
+- **Avant chaque création** : vérification du texte, temps estimé, alerte si un modèle manque.
+- **ComfyUI bloqué après un manque de mémoire** : Ivass le repère au bout de 3 minutes et vous dit comment redémarrer Comfy Desktop, au lieu d’attendre sans fin.
+- **📱 Téléphone** : musique et bruitages créés par votre PC depuis le Labo. Les vidéos passent par LTX-2.3, avec le son.
+- **Correctif de la synchronisation (erreur HTTP 507, « espace plein »)** :
+  - le téléphone et le PC gardent les éléments les plus récents dans la limite de place du serveur et y libèrent la place des plus anciens, qui restent sur vos appareils ;
+  - un espace plein ne bloque plus la synchronisation ;
+  - le serveur recalcule sa place et garde une réserve pour les créations envoyées au téléphone ; cette partie n’agit qu’après le redéploiement du serveur.
+
 ### 📱🎨 Nouveau : la version mobile a son Labo créatif (3.58.0)
 - **🎨 Labo créatif sur le téléphone** (☰ → 🎨 Labo créatif, ou Découvrez) : 6 ateliers avec leur table des matières (image, vidéo, musique & voix, retouche, histoires, mes créations) et une recherche dans tous les outils.
 - **Vidéos créées par votre PC depuis le téléphone** : clip de 5 à 15 s, ou vidéo longue de 30 s ou 1 min (clips enchaînés puis assemblés). Le PC utilise d’abord ComfyUI et votre carte graphique (gratuit), ou le moteur que vous choisissez. Pour un service payant, le téléphone vous demande votre accord.
