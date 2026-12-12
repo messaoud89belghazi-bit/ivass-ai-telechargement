@@ -1,6 +1,6 @@
 {
- "version": "1.10.54",
+ "version": "1.10.56",
  "date": "2026-12-12",
  "apk": "https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/Ivass-AI-Mobile.apk",
- "notes": "3.63.0 · Android 1.10.54 : version mobile (encyclopédies 100 000, refus, séries d'images, styles kabyle et oriental, sonothèque) et corrections de l'audit complet"
+ "notes": "3.63.1 : validation de publication réparée (tests sans FFmpeg, unzipper corrigé), déploiement serveur en échec visible si secrets absents"
 }
