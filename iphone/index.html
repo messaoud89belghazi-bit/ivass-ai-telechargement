@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#08090b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -117,6 +117,7 @@
     <nav class="drawer-nav">
       <button data-open="library">📚 Bibliothèque</button>
       <button data-open="labo">🎨 Labo créatif</button>
+      <button data-open="kabyle">ⵣ Centre kabyle</button>
       <button data-open="fusion">🪄 Fusion photo</button>
       <button data-open="dev">🧑‍💻 Ivass Dev</button>
       <button data-open="rattach">🔗 Rattachements</button>
@@ -169,6 +170,10 @@
   <script src="labo-core.js"></script>
   <script src="labo-ui.js"></script>
   <script src="plus-ui.js"></script>
+  <script src="directeur-crea.js"></script>
+  <script src="kabyle-core.js"></script>
+  <script src="voix-kab-core.js"></script>
+  <script src="kabyle-mobile.js"></script>
   <script src="app.js"></script>
   <script src="visionneuse.js"></script>
   <script src="menu-mobile.js"></script>

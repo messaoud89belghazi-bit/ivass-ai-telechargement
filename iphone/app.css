@@ -420,3 +420,11 @@ body, button, input, textarea, select { font-family: "Times New Roman", Times, "
 /* 1.10.54 (audit accessibilité) : animations réduites sur demande du système, boutons de message plus faciles à toucher */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 .msg .meta button { min-width: 40px; min-height: 40px; }
+
+/* ⵣ Centre kabyle (1.11) */
+.kb-modele { padding: 10px 0; border-bottom: 1px solid rgba(127,127,127,.2); }
+.kb-modele:last-child { border-bottom: 0; }
+.kb-barre { height: 6px; border-radius: 3px; background: rgba(127,127,127,.25); overflow: hidden; margin-top: 8px; }
+.kb-barre i { display: block; height: 100%; background: var(--accent, #c9a227); transition: width .3s; }
+.kb-rec { animation: kbPulse 1.2s infinite; }
+@keyframes kbPulse { 50% { box-shadow: 0 0 0 6px rgba(220,60,60,.35); } }

@@ -199,6 +199,63 @@
     if (A && A.arreterParole) A.arreterParole(); else if (window.speechSynthesis) speechSynthesis.cancel();
     if (window.ivassParoleFin) window.ivassParoleFin();
   }
+  // ---------- 🗣 1.11 : modèles d'IA sur l'appareil (voix et dictée kabyles) ----------
+  // Android / iPhone : téléchargés par l'application (taille + SHA-256 vérifiées), puis lus par la page à /modeles/….
+  // Version web : Cache du navigateur (seulement les sources qui l'autorisent, comme Hugging Face).
+  const suivisModeles = new Map();
+  window.__modele = {
+    progres(id, recu, total) { const s = suivisModeles.get(id); if (s && s.progres) s.progres(recu, total); },
+    fin(id, ok, msg) { const s = suivisModeles.get(id); if (!s) return; suivisModeles.delete(id); ok ? s.ok() : s.ko(new Error(msg || 'échec')); },
+  };
+  const CACHE_MODELES = 'ivass-modeles-1';
+  const cleWeb = (nom) => new URL('modeles/' + nom, location.href).href;
+  const modeles = {
+    natif: !!((A && A.modeleTelecharger) || I),
+    async taille(nom) {
+      if (A && A.modeleTaille) return Number(A.modeleTaille(String(nom))) || 0;
+      if (I) { try { return Number(await I.call('modeleTaille', { nom: String(nom) })) || 0; } catch (_) { return 0; } }
+      if (!self.caches) return 0;
+      const r = await (await caches.open(CACHE_MODELES)).match(cleWeb(nom)); if (!r) return 0;
+      return Number(r.headers.get('x-taille')) || 0;
+    },
+    /** m = { id, url, fichier, taille, sha256 } ; progres(recu, total) */
+    telecharger(m, progres, signal) {
+      const id = 'mdl_' + m.id + '_' + Date.now();
+      if ((A && A.modeleTelecharger) || I) {
+        return new Promise((ok, ko) => {
+          suivisModeles.set(id, { ok, ko, progres });
+          if (signal) signal.addEventListener('abort', () => { if (A) A.abort(id); else fire('abort', { id }); }, { once: true });
+          if (A) A.modeleTelecharger(id, m.url, m.fichier, m.taille, m.sha256);
+          else I.call('modeleTelecharger', { id, url: m.url, nom: m.fichier, taille: m.taille, sha: m.sha256 }).catch((e) => window.__modele.fin(id, false, String(e && e.message || e)));
+        });
+      }
+      return (async () => {
+        if (!self.caches) throw new Error('Ce navigateur ne peut pas garder de gros fichiers.');
+        let r;
+        try { r = await fetch(m.url, { signal }); } catch (_) { throw new Error('Téléchargement impossible depuis la version web : utilisez l’application Android ou iPhone.'); }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const lect = r.body.getReader(), parts = []; let recu = 0;
+        for (;;) { const { done, value } = await lect.read(); if (done) break; parts.push(value); recu += value.length; if (progres) progres(recu, m.taille); }
+        const b = new Blob(parts);
+        if (b.size !== m.taille) throw new Error('Fichier incomplet : réessayez.');
+        const V = window.IvassVoixKab;
+        if (V && !(await V.verifier(await b.arrayBuffer(), m.id))) throw new Error('Fichier abîmé (empreinte différente) : réessayez.');
+        await (await caches.open(CACHE_MODELES)).put(cleWeb(m.fichier), new Response(b, { headers: { 'content-type': 'application/octet-stream', 'x-taille': String(b.size) } }));
+      })();
+    },
+    async supprimer(nom) {
+      if (A && A.modeleSupprimer) return A.modeleSupprimer(String(nom));
+      if (I) return I.call('modeleSupprimer', { nom: String(nom) }).catch(() => false);
+      return self.caches ? (await caches.open(CACHE_MODELES)).delete(cleWeb(nom)) : false;
+    },
+    async octets(nom) {
+      if ((A && A.modeleTelecharger) || I) { const r = await fetch('/modeles/' + encodeURIComponent(nom)); if (!r.ok) throw new Error('Modèle absent : téléchargez-le.'); return new Uint8Array(await r.arrayBuffer()); }
+      const r = self.caches && await (await caches.open(CACHE_MODELES)).match(cleWeb(nom));
+      if (!r) throw new Error('Modèle absent : téléchargez-le.');
+      return new Uint8Array(await r.arrayBuffer());
+    },
+  };
+
   window.Native = {
     isAndroid: !!A,
     isIOSApp: !!I,
@@ -228,7 +285,7 @@
     /** Lien otpauth:// (2FA) : ouvre l'application d'authentification installée (Google Authenticator, Microsoft, 2FAS…). */
     openOtp: (u) => { if (!/^otpauth:\/\/totp\//.test(u)) return; if (A && A.openOtp) A.openOtp(u); else if (I) I.call('openUrl', { url: u }).catch(() => {}); else window.location.href = u; },
     biometrieDispo, biometrie,
-    dicter, parler, arreterParole,
+    dicter, parler, arreterParole, modeles,
   };
 
   // ---------- 👆 Biométrie (empreinte, visage, Face ID / Touch ID) : vérification locale, rien n'est envoyé ----------

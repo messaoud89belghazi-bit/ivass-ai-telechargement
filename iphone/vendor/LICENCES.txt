@@ -6,3 +6,4 @@ Bibliothèques utilisées par Ivass AI Mobile pour créer les fichiers (toutes s
 - Police Roboto (vfs_fonts.js) — licence Apache 2.0 — https://fonts.google.com/specimen/Roboto
 
 pdf.js (vendor/pdfjs) — Mozilla Foundation — Apache License 2.0 (voir vendor/pdfjs/LICENSE.txt). Lecture des PDF joints.
+- onnxruntime-web 1.31.1 (vendor/ort : voix et dictée kabyles sur l'appareil) — Microsoft — licence MIT — https://github.com/microsoft/onnxruntime

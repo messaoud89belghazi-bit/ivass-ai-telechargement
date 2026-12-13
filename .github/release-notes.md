@@ -13,6 +13,29 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🗣 Voix et dictée kabyles, aussi sur téléphone (3.67.0)
+- **Voix kabyle naturelle** : Ivass lit le kabyle à voix haute (🔊 Écouter, vitesse réglable, 💾 enregistrement WAV), sur votre appareil et **sans Internet** une fois le modèle téléchargé (114 Mo, modèle libre MMS de Meta, usage non commercial).
+- **Dictée kabyle** : 🎙 parlez en kabyle, le texte s'écrit (modèle libre entraîné sur Common Voice kabyle, 317 Mo). Environ 1 mot sur 3 à corriger : relisez avant d'envoyer.
+- **Rien n'est envoyé** : le son et le texte restent sur l'appareil. Les modèles sont téléchargés une seule fois, **avec votre accord**, et vérifiés (empreinte SHA-256). Suppression en un clic.
+- **Téléphone (Android et iPhone)** : nouveau menu **ⵣ Centre kabyle** (traduction, tifinagh, écriture, correction, glossaire, voix et dictée), réponses en kabyle dans la discussion, micro kabyle et réponses lues en kabyle en conversation vocale.
+
+### ⵣ Centre kabyle et amazigh (3.66.0)
+- **Nouvelle page ⵣ Centre kabyle** : Taqbaylit dans tout Ivass AI.
+- **Discussion en kabyle** : Ivass répond en kabyle dès que vous écrivez en kabyle (ou toujours, au choix), niveau simple, courant ou soutenu.
+- **Traduction** kabyle ↔ français, anglais, arabe, espagnol, allemand, italien, tamazight et **tifinagh** (conversion exacte sur votre PC, sans IA).
+- **Écrire en kabyle** : article, histoire, conte, roman, dialogue, script vidéo, chanson, poème (asefru), réseaux sociaux, document pro, cours — aussi en tifinagh.
+- **Correcteur** d'orthographe usuelle (ɛ ɣ ḥ č ǧ ṭ ẓ…) avec explications ; clavier des lettres kabyles et clavier tifinagh.
+- **Créer à partir d'une idée en kabyle** : image et vidéo (Directeur ComfyUI), musique (Studio), chanson kabyle → paroles dans le Studio.
+- **Mon glossaire** : vos mots et variantes, imposés à toutes les IA ; lexique de base. Tout reste sur votre PC.
+- Voix kabyle : état expliqué honnêtement (dictée et voix naturelles kabyles : prochaine étape, avec téléchargement soumis à votre accord).
+
+### 🌐 Réseau communautaire sans clé API (3.65.0)
+- **Nouvelle page 🌐 Réseau communautaire** : ce qui marche sur votre PC **sans aucune clé** (discussion, recherche, images, vidéo, musique, sons, voix, mixage) et activation en un clic des **IA publiques gratuites sans clé** (avec l'avertissement : ce que vous leur écrivez part chez ces services).
+- **Bibliothèque de prompts de la communauté** : meilleurs prompts par type (image, vidéo, musique, bruitages, voix, texte), recherche, votes 👍 / 👎, copie, **modèles les mieux notés**.
+- **👍 Partager le prompt** sous vos images, musiques et bruitages ; suggestions de la communauté dans les Directeurs ComfyUI et musical.
+- **Vie privée** : partage uniquement avec votre accord, révocable ; aucun compte, e-mail ni adresse IP ; clés, e-mails, téléphones, chemins retirés sur votre PC avant l'envoi ; **🗑 effacement complet en un clic** ; rien n'est utilisé pour entraîner une IA. Pas de contenu adulte ni rien visant des mineurs dans la bibliothèque publique.
+- Le partage demande la mise à jour du serveur de contributions (deployer-serveur.bat).
+
 ### 🛡 Fin des faux refus « mineurs » (3.64.1)
 - Le bouclier examinait tout le texte d'un bloc : un mot comme « enfants » au début d'une chanson et « nue » (une montagne nue) à la fin suffisaient à tout bloquer ; des mots ambigus (« kind », « string », « il y a 5 ans ») déclenchaient aussi des refus. Il examine maintenant phrase par phrase : les créations entre adultes passent, la protection des mineurs reste entière (PC et téléphone).
 

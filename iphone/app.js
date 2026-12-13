@@ -548,7 +548,7 @@
       attach: att,
       onModelFix: (p) => { const real = S.settings.providers.find((x) => x.id === p.id); if (real) { real.model = p.model; saveSettings(); } },
       messages: trimHistory(c.messages.filter((x) => !x.setup).map((x) => ({ role: x.role, content: x.content })).filter((x) => x.content)),
-      system: core.systemPrompt({ extra: S.settings.instructions, context: ctx, mode, langRule: window.IvassI18n.answerRule(LANG.lang) }) + (LENGTH[S.settings.answerLength || 'equilibre'] ? '\n\n' + LENGTH[S.settings.answerLength || 'equilibre'] : '') + (LV ? '\n\n' + LV.RULES : ''),
+      system: core.systemPrompt({ extra: S.settings.instructions, context: ctx, mode, langRule: window.IvassI18n.answerRule(LANG.lang) }) + (LENGTH[S.settings.answerLength || 'equilibre'] ? '\n\n' + LENGTH[S.settings.answerLength || 'equilibre'] : '') + (LV ? '\n\n' + LV.RULES : '') + ((kab) => (kab ? '\n\n' + kab : ''))(KM ? KM.consignePour(String(([...c.messages].reverse().find((x) => x.role === 'user') || {}).content || '')) : ''),
       signal: ctrl.signal,
       onText: (t) => { m.content += t; paint(); },
       onStatus: (s) => {
@@ -650,6 +650,10 @@
   const encGetText = (u) => encFetch(u);
   const PX = window.IvassPlusUI || null;
   if (PX) PX.init({ N, openPanel, encGet });
+  // ⵣ Centre kabyle (1.11) : réponses, voix et dictée kabyles sur le téléphone
+  const KM = window.IvassKabyleMobile || null;
+  if (KM) KM.init({ N, openPanel, chat: async ({ system, messages, maxTokens }) => (await core.chat({ providers: provsIA(S.settings.providers), messages, system, maxTokens: maxTokens || 3000 })).text });
+  function openKabyle() { if (!KM) return N.toast('Centre kabyle indisponible.'); KM.ouvrir({ N, openPanel, chat: async ({ system, messages, maxTokens }) => (await core.chat({ providers: provsIA(S.settings.providers), messages, system, maxTokens: maxTokens || 3000 })).text }); }
   /** Ivass apprend : chaque source utile devient une fiche de la bibliothèque (jamais la météo ni les taux). */
   function learnFromEncyclo(docs) {
     let added = 0;
@@ -889,15 +893,19 @@
     const lang = (LANG.lang || 'fr') === 'fr' ? 'fr-FR' : LANG.lang;
     return window.Native.dicter ? window.Native.dicter(lang) : Promise.reject(new Error('Dictée indisponible sur cet appareil.'));
   }
+  let micKab = null; // dictée kabyle sur l'appareil : 1er appui = écoute, 2e appui = fin
   $('#micBtn').onclick = async () => {
-    const b = $('#micBtn'); b.classList.add('on');
+    const b = $('#micBtn');
+    if (micKab) { const s = micKab; micKab = null; try { const t = await s.fin(); if (t) { input.value = (input.value.trim() ? input.value.trimEnd() + ' ' : '') + t; grow(); cpMaj(); input.focus(); } } catch (e) { N.toast(e.message); } b.classList.remove('on'); return; }
+    if (KM && KM.dicteeActive()) { try { micKab = await KM.enregistrer(); b.classList.add('on'); N.toast('🎙 Parlez en kabyle, puis touchez à nouveau le micro.'); } catch (e) { N.toast(e.message); } return; }
+    b.classList.add('on');
     try { const t = await dicter(); if (t) { input.value = (input.value.trim() ? input.value.trimEnd() + ' ' : '') + t; grow(); cpMaj(); input.focus(); } }
     catch (e) { N.toast(e.message); } finally { b.classList.remove('on'); }
   };
   // 〰 Conversation vocale : écoute → envoi → réponse lue à voix haute → écoute… (« stop » pour terminer)
   const V = { actif: false };
   const parlable = (t) => String(t || '').replace(/```[\s\S]*?```/g, ' (voir le code à l’écran) ').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#{1,6}\s*/gm, '').replace(/[*_>`|~]/g, '').replace(/\[(B|E|W)\d+\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 2500);
-  function vocalFin() { V.actif = false; if (window.Native.arreterParole) window.Native.arreterParole(); $('#vocalBtn').classList.remove('on'); const p = $('#cpVocal'); if (p) p.remove(); }
+  function vocalFin() { V.actif = false; if (window.Native.arreterParole) window.Native.arreterParole(); if (KM) KM.arreter(); $('#vocalBtn').classList.remove('on'); const p = $('#cpVocal'); if (p) p.remove(); }
   async function vocalBoucle() {
     const etat = (t, c) => { const p = $('#cpVocal'); if (p) { p.className = 'cp-vx ' + (c || ''); $('.cp-vx-etat', p).textContent = t; } };
     while (V.actif) {
@@ -911,7 +919,7 @@
       await send(t);
       if (!V.actif) break;
       const c = conv(S.cur), der = c && c.messages[c.messages.length - 1];
-      if (der && der.role === 'assistant' && der.content) { etat('Je vous réponds…', 'parle'); await (window.Native.parler ? window.Native.parler(parlable(der.content), (LANG.lang || 'fr')) : Promise.resolve()); }
+      if (der && der.role === 'assistant' && der.content) { etat('Je vous réponds…', 'parle'); await (KM && KM.voixPour(der.content) ? KM.parler(parlable(der.content)).catch(() => {}) : window.Native.parler ? window.Native.parler(parlable(der.content), (LANG.lang || 'fr')) : Promise.resolve()); }
     }
     vocalFin();
   }
@@ -942,9 +950,9 @@
     });
   }
   function openDecouvrir() {
-    const T2 = [['labo', '🎨', 'Labo créatif', 'Images, vidéos via votre PC, musique, histoires'], ['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
+    const T2 = [['labo', '🎨', 'Labo créatif', 'Images, vidéos via votre PC, musique, histoires'], ['kabyle', 'ⵣ', 'Centre kabyle', 'Traduire, écrire, écouter et dicter en kabyle'], ['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
     openPanel('🎓 Découvrez', `<div class="cp-decouvrir">${T2.map(([k, i, n, d]) => `<button class="cp-tuile" data-k="${k}"><span class="cp-tuile-i">${i}</span><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`, (r) => {
-      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.k](); }; });
+      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle })[b.dataset.k](); }; });
     });
   }
   $$('#cpNav [data-nav]').forEach((b) => { b.onclick = () => {
@@ -961,7 +969,7 @@
   input.addEventListener('focus', () => document.body.classList.add('cp-saisie'));
   input.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('cp-saisie'), 150));
   cpMaj();
-  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews })[b.dataset.open](); }; });
+  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle })[b.dataset.open](); }; });
 
   // ---------------- Panneaux ----------------
   let panelRefresh = null;
