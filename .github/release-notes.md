@@ -13,6 +13,23 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🛡 Fin des faux refus « mineurs » (3.64.1)
+- Le bouclier examinait tout le texte d'un bloc : un mot comme « enfants » au début d'une chanson et « nue » (une montagne nue) à la fin suffisaient à tout bloquer ; des mots ambigus (« kind », « string », « il y a 5 ans ») déclenchaient aussi des refus. Il examine maintenant phrase par phrase : les créations entre adultes passent, la protection des mineurs reste entière (PC et téléphone).
+
+### 🎚 Studio audio, 🔑 clés partout et 🎬 directeur ComfyUI (3.64.0)
+- **🎧 Sonothèque réparée** : les sons ne se lisaient pas (le lecteur recevait une adresse bloquée par la sécurité de la page) ; ils passent maintenant par le canal média interne d'Ivass.
+- **🎧 Sound Hub** : recherche en français naturel (« pluie intense dans une forêt », « foule dans un stade »…), catégories professionnelles (effets, ambiances, musiques, voix), recherche en ligne de sons libres (Wikimedia Commons, licence notée), ajout en un clic, favoris ⭐.
+- **🎚 Table de mixage** (Studio Musique) : importer des morceaux, 🎙 enregistrer sa voix, pistes avec volume, panoramique, muet/solo, égaliseur, compresseur, réverbération, écho, porte de bruit, 🧹 nettoyage de la voix et réduction du bruit, mixage automatique, cibles Spotify / YouTube / TikTok / cinéma / podcast, export WAV.
+- **🔍 Analyse musicale** : durée, tempo (BPM), tonalité, énergie, niveau sonore de chaque piste.
+- **🔑 Menu des clés sur tous les écrans** (bouton en bas à droite) : tester, remplacer, supprimer, renommer, utiliser en premier, déconnecter / reconnecter, et supprimer d'un coup les clés refusées ou expirées — pour les IA de discussion et les services de création.
+- **🎬 Directeur ComfyUI** : votre idée en français devient des plans avec prompts positifs, négatifs et réglages adaptés au modèle (LTX-2.3, Wan 2.2, Z-Image, FLUX, SDXL), mouvements de caméra, transitions et personnages identiques d'un plan à l'autre ; ✨ affinage par votre IA.
+- **🎼 Directeur musical** : genre, instruments, tempo, tonalité, structure (intro, couplets, refrains, pont), squelette de paroles (dont kabyle), 3 directions artistiques et la cible de diffusion.
+- **ⵣ Tifinagh** : conversion kabyle latin ↔ Tifinagh.
+- **🧩 Pinokio** : un ComfyUI installé avec Pinokio est maintenant reconnu.
+
+### 🎮 Carte graphique : la vraie mémoire vidéo (3.63.2)
+- Windows annonce au plus **4 Go** pour les cartes graphiques (limite ancienne de Windows). Ivass lit maintenant la vraie taille dans le pilote : une Radeon RX 9070 XT affiche bien **16 Go**, et les créations locales (images, vidéo, musique) sont proposées en conséquence.
+
 ### 🔧 Validation de publication réparée (3.63.1)
 - **Tests PC** : l'essai de montage vidéo réel est ignoré proprement quand FFmpeg n'est pas installé sur la machine de compilation (il bloquait toute la suite sous Windows).
 - **Dépendances** : la bibliothèque de lecture ZIP utilisée par l'export Excel passe en version corrigée (faille « zip-slip » de gravité élevée supprimée).

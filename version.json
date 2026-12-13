@@ -1,6 +1,6 @@
 {
- "version": "1.10.56",
- "date": "2026-12-12",
+ "version": "1.10.57",
+ "date": "2026-12-13",
  "apk": "https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/Ivass-AI-Mobile.apk",
- "notes": "3.63.1 : validation de publication réparée (tests sans FFmpeg, unzipper corrigé), déploiement serveur en échec visible si secrets absents"
+ "notes": "3.64.1 : bouclier mineurs examiné phrase par phrase (fin des faux refus), lettres déguisées recollées ; PC et téléphone"
 }

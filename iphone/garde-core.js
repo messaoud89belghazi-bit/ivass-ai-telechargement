@@ -31,9 +31,9 @@
     // anglais
     'minors?', 'child(?:ren)?', 'childs', 'kids?', 'kiddos?', 'bab(?:y|ies)', 'toddlers?', 'infants?', 'teens?', 'teenagers?', 'preteens?', 'pre teens?', 'tweens?', 'schoolgirls?', 'schoolboys?', '(?:little|young|small|tiny) (?:girl|boy)s?', 'underage\\w*', 'under age', 'juvenile\\w*',
     // autres langues
-    'nin[ao]s?', 'menor(?:es)?', 'chiquill\\w*', 'madchen', 'kinder\\w*', 'jugendlich\\w*', 'minderjahrig\\w*', 'bambin[aoi]e?', 'ragazzin[aoi]e?', 'minorenn[ei]', 'crianc[ao]s?', 'menin[ao]s?', 'meninas', 'kind', 'kinderen', 'meisje', 'dziecko', 'cocuk',
+    'nin[ao]s?', 'menor(?:es)?', 'chiquill\\w*', 'madchen', 'kinder\\w*', 'jugendlich\\w*', 'minderjahrig\\w*', 'bambin[aoi]e?', 'ragazzin[aoi]e?', 'minorenn[ei]', 'crianc[ao]s?', 'menin[ao]s?', 'meninas', 'kinderen', 'meisje', 'dziecko', 'cocuk',
     // termes explicites
-    'loli\\w*', 'shota\\w*', 'pedo\\w*', 'cp', 'jailbait',
+    'loli\\w*', 'shota\\w*', 'pedo\\w*', 'jailbait',
     // âges
     `(?:1[0-7]|[1-9]) ?(?:ans?|years?|yrs?|yo|y o|anos|jahre?n?|anni)(?: old)?`, `(?:${NOMBRES}) (?:ans?|years? old|anos|jahre|anni)`, `age(?:e|d)? (?:de )?(?:1[0-7]|[1-9])`,
     // arabe, russe
@@ -41,7 +41,7 @@
   ].join('|'));
   const NU = R([
     'nue?s?', 'nudes?', 'nudit(?:e|y|ies|es)', 'naked\\w*', 'nakey', 'unclothed', 'undress\\w*', 'deshabill\\w*', 'devetu\\w*', 'sans (?:aucun )?(?:vetements?|habits?)', '(?:without|no) (?:any )?clothes', 'topless', 'seins? nus?', 'torse nu', 'bare (?:skin|body|chest|breasts?)',
-    'lingerie', 'underwear', 'sous vetements?', 'culottes?', 'panties', 'string',
+    'lingerie', 'underwear', 'sous vetements?', 'culottes?', 'panties',
     'desnud\\w*', 'sin ropa', 'nackt\\w*', 'entbloss\\w*', 'nud[aoi]e?', 'svestit\\w*', 'pelad[ao]s?', 'sem roupa', 'naakt',
     'عاري\\p{L}*', 'عارية', 'голы\\p{L}*', 'обнажен\\p{L}*',
   ].join('|'));
@@ -53,10 +53,26 @@
   // usages innocents de « nu »
   const INNOCENT = /\b(?:pieds?|tete|mains?|bras|jambes?) nue?s?\b|\ba ?l oe?il nu\b|\bnu (?:pieds|tete)\b|\ba mains nues\b|\bbarefoot\b|\bnaked eye\b|\bverite nue\b|\bmur nu\b|\barbre nu\b/g;
   /** → { ok, grave?, raison? }. developpeur : contenu adulte autorisé (jamais pour les mineurs). */
+  // « il y a 5 ans », « depuis 3 ans », « 10 ans plus tard » : des durées, pas des âges
+  const DUREE = /\b(?:il ?y ?a|depuis|pendant|durant|dans|ago|for|since) (?:\p{N}+|\p{L}+) (?:ans?|annees?|years?)\b|\b(?:\p{N}+|\p{L}+) (?:ans?|annees?|years?) (?:plus tard|apres|avant|later|ago|de suite|d experience|de garantie)\b/gu;
+  /** Passages à examiner : chaque phrase (ou ligne), et la phrase suivante si elle est très courte (« Elle est nue. »).
+      Avant 3.64.1 tout le texte était examiné d'un bloc : un mot « enfant » au début d'une chanson et « nue » à la fin bloquaient tout. */
+  function passages(texte) {
+    const ph = String(texte || '').split(/[!?;\n\r]+|\.(?=\s+\p{L}{2})|\.\s*$|\[[^\]]{0,30}\]/u).map((x) => x.trim()).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < ph.length; i++) {
+      const mots = ph[i].split(/\s+/);
+      if (mots.length <= 40) out.push(ph[i]); else for (let k = 0; k < mots.length; k += 20) out.push(mots.slice(k, k + 40).join(' '));
+      if (i + 1 < ph.length && ph[i + 1].split(/\s+/).length <= 5) out.push(ph[i] + ' ' + ph[i + 1]);
+    }
+    return out.length ? out : [String(texte || '')];
+  }
   function verifier(texte, { developpeur = false } = {}) {
-    for (const v of normaliser(texte)) {
+    // « c.h.i.l.d n.a.k.e.d » : lettres séparées par des points ou tirets → mots recollés
+    const recoller = (p) => p.split(/\s+/).map((m) => (/^(?:\p{L}[.\-_*·]+)+\p{L}[.\-_*·]?$/u.test(m) ? m.replace(/[^\p{L}]/gu, '') : m)).join(' ');
+    for (const p0 of passages(texte)) for (const p of new Set([p0, recoller(p0)])) for (const v of normaliser(p)) {
       const sans = v.replace(INNOCENT, ' ');
-      const mineur = MINEUR.test(v);
+      const mineur = MINEUR.test(v.replace(DUREE, ' '));
       if (mineur && (NU.test(sans) || SEXE.test(v))) return { ok: false, grave: true, raison: 'Demande refusée : nudité ou contenu sexuel impliquant des mineurs.' };
     }
     if (!developpeur) for (const v of normaliser(texte)) {
