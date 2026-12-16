@@ -1,10 +1,10 @@
 {
  "format": "ivass-savoir",
  "version": 1,
- "at": "2026-12-16T00:29:20.196Z",
+ "at": "2026-12-16T15:27:51.329Z",
  "app": "apprentissage-quotidien",
  "count": 1803,
- "hash": "df1a37ebc7f74478ff7a1151b4237160",
+ "hash": "b15abe66bf40d32080e42e71bd52b2a9",
  "parts": [
   {
    "file": "base-arts.json",
@@ -228,7 +228,7 @@
   },
   {
    "file": "jour-2026-12-15.json",
-   "hash": "552e45947b2aa90a68193ad88a0dd69b",
+   "hash": "74dc381389a39d39a4cede7c920b916b",
    "count": 51
   }
  ],
