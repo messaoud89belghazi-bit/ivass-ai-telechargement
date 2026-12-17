@@ -13,6 +13,15 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🧹 PC plus léger après Ivass (3.80)
+Audit « mon PC est lent depuis Ivass » : Ivass ne se lance pas avec Windows, n'installe aucun service et ne laisse rien tourner après sa fermeture (mesure : environ 1 % d'un cœur au repos). Mais ComfyUI, lancé ou utilisé par Ivass, gardait ses modèles en mémoire après la fermeture.
+- Quand vous fermez Ivass, la mémoire de la carte graphique gardée par ComfyUI est libérée, seulement si aucun calcul ne tourne. Aucun programme n'est arrêté. Réglage : Studio › 🖥 Carte graphique · ComfyUI.
+- Avant de télécharger un modèle d'IA (Ollama), Ivass vérifie qu'il reste au moins 10 Go sur le disque, pour ne pas remplir le disque du PC.
+- Rapport complet : AUDIT-PERFORMANCE-2026-12-17.md.
+
+### 🤖 Agent GPU accessible depuis la Musique (3.79.1)
+- Quand ComfyUI bloque une musique ou un bruitage, un bouton « 🤖 Ouvrir l’Agent GPU (vérifier et réparer) » apparaît sous le message : il ouvre Studio › 🖥 Carte graphique · ComfyUI et lance le diagnostic tout seul.
+
 ### 🎞 Films qui s'enchaînent sans rupture (3.79)
 Avant, chaque plan d'un film repartait d'une nouvelle image : le personnage « sautait » d'une action à l'autre, et une demande de suite (« montre-la courir ») recommençait une vidéo à zéro.
 - **Scénario continu** : chaque plan commence exactement là où le précédent s'arrête. Ivass écrit lui-même les gestes de transition. Exemple : elle tourne la tête vers le village, voit les camions, serre le sac, se retourne, puis court.

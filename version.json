@@ -1,6 +1,6 @@
 {
- "version": "1.10.72",
+ "version": "1.10.73",
  "date": "2026-12-17",
  "apk": "https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/Ivass-AI-Mobile.apk",
- "notes": "3.79.0 : films qui s'enchaînent sans rupture (continuité, plans raccordés, Continuer ce film)"
+ "notes": "3.80.0 : audit PC lent — mémoire de ComfyUI libérée à la fermeture, place disque avant un modèle"
 }
