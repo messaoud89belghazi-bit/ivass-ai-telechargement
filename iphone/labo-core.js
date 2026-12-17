@@ -10,6 +10,16 @@
   /* Chaque outil : id, nom, icône, texte (ce qu'il fait), où (tel = sur le téléphone, pc = calculé par le PC),
      action : imageTel | imagePC | videoPC | recette:<id> | fusion | galerie */
   const ATELIERS = [
+    { id: 'projet', icone: '🚀', nom: 'Créer mon projet', resume: 'Une phrase : film, clip, dessin animé, chanson… le PC fait tout', sections: [
+      { titre: '1. Créer', outils: [
+        { id: 'projet-pc', icone: '🚀', nom: 'Créer mon projet', texte: 'Le PC détecte le type, la durée, la langue et le style, écrit le scénario, crée les plans, les voix, la musique, monte et vérifie.', ou: 'pc', action: 'projetPC' },
+      ] },
+    ] },
+    { id: 'hub', icone: '📚', nom: 'Hub de connaissances', resume: 'Envoyez un site, un PDF, une vidéo ou une note au hub du PC', sections: [
+      { titre: '1. Ajouter', outils: [
+        { id: 'hub-pc', icone: '📚', nom: 'Ajouter au hub du PC', texte: 'Le PC lit la source, la classe tout seul (IA, musique, vidéo, kabyle…), la surveille et s’en sert pour répondre.', ou: 'pc', action: 'hubPC' },
+      ] },
+    ] },
     { id: 'image', icone: '🖼', nom: 'Atelier image', resume: 'Créer, varier et préparer des images', sections: [
       { titre: '1. Créer', outils: [
         { id: 'img-tel', icone: '📱', nom: 'Image créée sur le téléphone', texte: 'Avec votre IA du téléphone (OpenAI, Gemini) ou le service gratuit Pollinations.', ou: 'tel', action: 'imageTel' },
@@ -117,14 +127,44 @@
   const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '0');
   /** Vérifie et normalise une demande avant de l'envoyer (seules des DONNÉES partent : type, texte, durée, format, moteur). */
   function demandeValide(d) {
-    const type = d && ['video', 'image', 'musique', 'bruitage'].includes(d.type) ? d.type : '';
+    if (d && d.type === 'refaire') { // 🎞 1.14 : refaire les plans signalés d'un projet du PC
+      if (!/^[a-z0-9-]{6,60}$/.test(String(d.projet || ''))) throw new Error('Projet introuvable.');
+      return { type: 'refaire', projet: d.projet, prompt: 'refaire' };
+    }
+    if (d && d.type === 'hub') { // 📚 1.16 : lien ou note pour le Hub de connaissances du PC
+      let adresse = '';
+      if (d.adresse) { try { const u = new URL(String(d.adresse).trim()); if (!/^https?:$/.test(u.protocol)) throw new Error(); adresse = u.href; } catch (_) { throw new Error('Adresse invalide : elle doit commencer par https://'); } }
+      const note = String(d.note || '').trim().slice(0, 1000);
+      const texte = String(d.prompt || '').trim();
+      if (!adresse && texte.length < 3) throw new Error('Collez une adresse ou écrivez une note.');
+      if (texte.length > 4000) throw new Error('Note trop longue (4000 caractères au plus).');
+      const out = { type: 'hub', prompt: adresse || texte };
+      if (adresse) { out.adresse = adresse; if (note) out.note = note; }
+      if (d.titre && !adresse) out.titre = String(d.titre).trim().slice(0, 200);
+      if (/^[a-z0-9-]{2,30}$/.test(d.cat || '') && /^[a-z0-9-]{2,30}$/.test(d.sous || '')) { out.cat = d.cat; out.sous = d.sous; }
+      return out;
+    }
+    const type = d && ['video', 'image', 'musique', 'bruitage', 'projet'].includes(d.type) ? d.type : '';
     if (!type) throw new Error('Choisissez image, vidéo, musique ou bruitage.');
     const prompt = String(d.prompt || '').trim();
     if (prompt.length < 3) throw new Error('Décrivez ce que vous voulez créer.');
     if (prompt.length > 4000) throw new Error('Description trop longue (4000 caractères au plus).');
     const out = { type, prompt, ratio: FORMATS.includes(d.ratio) ? d.ratio : (type === 'image' ? '1:1' : '16:9') };
     if (type === 'video') out.duree = DUREES.includes(Number(d.duree)) ? Number(d.duree) : 5;
+    if (type === 'musique') { // 🎵 1.15 : tempo, tonalité, style et voix du Centre musique
+      if (Number(d.bpm) >= 40 && Number(d.bpm) <= 220) out.bpm = Math.round(Number(d.bpm));
+      if (/^[A-G](#| flat)? (major|minor)$/.test(d.tonalite || '')) out.tonalite = d.tonalite;
+      if (/^[a-z0-9-]{2,30}$/.test(d.sous || '')) out.sous = d.sous;
+      if (/^[a-z0-9-]{2,30}$/.test(d.voix || '')) out.voix = d.voix;
+    }
     if (type === 'musique') { out.duree = DUREES_MUSIQUE.includes(Number(d.duree)) ? Number(d.duree) : 30; out.paroles = String(d.paroles || '').slice(0, 4000); if (/^(fr|en|ar|es)$/.test(d.langue || '')) out.langue = d.langue; delete out.ratio; }
+    if (type === 'projet') { // 🚀 1.12 : durée en secondes (0 = détectée dans la phrase), 6 h au plus
+      const s = Math.round(Number(d.duree) || 0); if (s > 0) out.duree = Math.max(5, Math.min(21600, s));
+      if (/^(fr|kab|ar|en|es)$/.test(d.langue || '')) out.langue = d.langue;
+      if (d.qualite === 'rapide') out.qualite = 'rapide';
+      const ps = (Array.isArray(d.personnages) ? d.personnages : []).filter((x) => /^p[a-f0-9]{12}$/.test(String(x))).slice(0, 6);
+      if (ps.length) out.personnages = ps; // 🧑 1.13 : personnages de la bibliothèque du PC
+    }
     if (type === 'bruitage') { out.duree = DUREES_SON.includes(Number(d.duree)) ? Number(d.duree) : 10; delete out.ratio; }
     if (d.moteur && /^[a-z0-9_-]{2,30}$/.test(d.moteur)) out.moteur = d.moteur;
     return out;
@@ -135,6 +175,7 @@
       async demander(d) {
         const v = demandeValide(d);
         const id = nouvelId();
+        try { const J = typeof self !== 'undefined' && self.IvassJournalMobile; if (J) J.noter({ cat: 'generation', libelle: 'Demande au PC · ' + v.type }); } catch (_) { /* journal facultatif */ }
         try { await mb.write('q:cr-' + id, { ...v, at: Date.now() }); }
         catch (e) { if (/HTTP 507/.test(e.message)) throw new Error('Espace de synchronisation plein. Ouvrez Ivass AI sur le PC (version 3.59 ou plus) et lancez « Synchroniser » : il libère tout seul la place des anciens éléments (ils restent sur vos appareils). Puis réessayez.'); throw e; }
         return id;

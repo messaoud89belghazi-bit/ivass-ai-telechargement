@@ -114,10 +114,10 @@
         <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-ecouter="${i}">▶ Écouter</button><button class="btn sm" data-garder="${i}">💾 Enregistrer</button></div><div data-lecteur="${i}"></div></div>`).join('');
       $('#snRes', r).onclick = async (e) => {
         const b = e.target.closest('[data-ecouter],[data-garder]'); if (!b) return;
-        const s = sons[Number(b.dataset.ecouter ?? b.dataset.garder)]; if (!s || !P.hoteCommons(s.url)) return;
+        const s = sons[Number(b.dataset.ecouter ?? b.dataset.garder)]; if (!s || !P.sonSur(s)) return;
         b.disabled = true; const avant = b.textContent; b.textContent = '⏳';
         try {
-          if (b.dataset.garder != null) { const f = await H.N.files.download(s.url, {}, s.url.split('/').pop(), s.mime); H.N.toast(`Enregistré : ${f.name} (${H.N.files.where()})`); }
+          if (b.dataset.garder != null) { const f = await H.N.files.download(s.url, {}, s.source === 'openverse' ? (s.titre.replace(/[^\w.-]+/g, '_').slice(0, 60) || 'son') + s.ext : s.url.split('/').pop(), s.mime); H.N.toast(`Enregistré : ${f.name} (${H.N.files.where()})`); }
           else {
             const x = await H.N.http({ url: s.url, binary: true, timeout: 300000, headers: { 'Api-User-Agent': 'IvassAI-Mobile' } });
             if (!x.ok) throw new Error('HTTP ' + x.status);
@@ -129,7 +129,7 @@
         b.disabled = false; b.textContent = avant;
       };
     };
-    const attente = () => { $('#snRes', r).innerHTML = '<p class="help">Recherche dans Wikimedia Commons…</p>'; };
+    const attente = () => { $('#snRes', r).innerHTML = '<p class="help">Recherche de sons libres (Wikimedia Commons, sinon Openverse)…</p>'; };
     $('#snCols', r).onclick = async (e) => {
       const b = e.target.closest('[data-sn]'); if (!b) return;
       attente();
@@ -138,7 +138,7 @@
     $('#snGo', r).onclick = async () => {
       const q = $('#snQ', r).value.trim(); if (q.length < 2) return;
       attente();
-      try { montrer((await P.chercherSons(q, { get, limite: 40 })).sons, '« ' + q + ' »'); } catch (err) { $('#snRes', r).innerHTML = `<p class="help">${esc(err.message)}</p>`; }
+      try { const rr = await P.chercherPartout(q, { get, limite: 40 }); montrer(rr.sons, '« ' + q + ' »' + (rr.source === 'openverse' ? ' (source : Openverse)' : '')); } catch (err) { $('#snRes', r).innerHTML = `<p class="help">${esc(err.message)}</p>`; }
     };
   }
 

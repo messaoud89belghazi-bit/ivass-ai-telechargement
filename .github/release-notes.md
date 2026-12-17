@@ -13,6 +13,123 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🛡 Grande tournée de contrôle (3.78)
+Ivass AI a été vérifié de A à Z : les 28 menus du PC et les 14 panneaux du téléphone ont été ouverts un par un (aucune erreur), avec un contrôle des certificats, des dépendances et de la sécurité. Ce qui a été corrigé :
+- **Profils (contrôle des utilisateurs)** : une commande qui n'est classée nulle part est maintenant **refusée par défaut** (réservée aux administrateurs). Un profil limité ne peut plus envoyer une sauvegarde de vos clés vers un autre serveur, restaurer une sauvegarde, changer le compte IVASS, couper la biométrie ni lancer une installation depuis l'écran verrouillé.
+- **Contrôle protégé** : une copie du contrôle est gardée avec vos clés. Si son fichier est supprimé ou abîmé, Ivass reste verrouillé au lieu de s'ouvrir avec tous les droits.
+- **Restaurer une sauvegarde** : réservé aux administrateurs (cela remplace aussi les profils).
+- **Hub et Sonothèque** : une page ou un fichier piégé ne peut plus geler Ivass ni saturer la mémoire (lectures plafonnées). Les téléchargements de sons ne peuvent plus être redirigés vers votre réseau local.
+- **E-mails** : un message piégé ne gèle plus Ivass et ne bloque plus la relève. Sur le port 143, le chiffrement est désormais obligatoire.
+- **Téléphone** : les nombres venus du PC sont vérifiés avant affichage. Les mises à jour Android vérifient chaque redirection. Le nom d'un modèle est validé avant tout fichier (Android et iPhone).
+- **Serveur de synchronisation** : taille des envois plafonnée dans tous les cas. Il n'est jamais mis en ligne si ses tests échouent.
+- **Dépendances** : semver corrigé.
+- **Certificats** : serveurs de synchronisation et de contributions valides (Let's Encrypt, renouvelés automatiquement). Signature Android conforme, valable jusqu'en 2126.
+
+### 🗂 Homogénéité : « Mes travaux », menu réorganisé, composants communs (3.77.0)
+- **Nouveau menu « 🗂 Mes travaux »** : tout ce qu'Ivass AI fabrique pour vous, au même endroit.
+  - Ce qui est suivi : films, projets orchestrés, vidéos IA et films LTX, musiques, créations audio, voix et livres audio, recherches autonomes, Centre IA (hub, Arena, équipes d'agents), compilations, demandes du téléphone.
+  - En cours d'abord, puis les derniers terminés, avec les mêmes états partout : En attente, En cours, Arrêté, Terminé, Terminé en partie, Erreur.
+  - Mêmes boutons : **⏸ Arrêter**, **▶ Reprendre** (films et projets), **📂 Dossier**, **↗ Ouvrir** le menu concerné.
+  - Filtres par type, état et texte ; suivi en direct ; **pastille** dans le menu avec le nombre de travaux en cours ; historique des 60 derniers, que l'on peut vider (les fichiers ne sont pas touchés).
+- **Menu réorganisé en 5 groupes clairs** : Travailler, Créer, Connaissances, Développer, Protéger. Emails et Compagnon sont dans « Travailler », le Centre kabyle dans « Créer », le Hub dans « Connaissances », les connecteurs dans « Développer ».
+- **Composants communs** : pastille d'état, barre de progression, message « rien ici », en-tête de menu et ligne de travail identiques. « Créer mon projet » et les projets orchestrés les utilisent déjà ; les autres menus suivront.
+- **Corrigé (important)** : depuis la 3.73, deux commandes portaient le même nom (« arrêter » du Hub de connaissances et du Centre IA). Le PC s'arrêtait alors en cours de démarrage, et plusieurs fonctions ne répondaient plus : sauvegardes, santé des clés, assistant d'installation, une partie du Centre IA.
+  - Tout se charge de nouveau.
+  - Un contrôle automatique empêche désormais les commandes, noms et identifiants en double.
+- **Corrigé** : le Centre musique et le Studio partageaient des champs du même nom, de même que le Hub et le Centre IA. Un bouton pouvait lire les réglages de l'autre menu ; chacun a maintenant les siens.
+- **Sur téléphone** : tiroir › **🗂 Mes travaux** montre les travaux du PC relié et les demandes envoyées depuis ce téléphone, au même format que sur le PC.
+
+### 🧠 Orchestrateur central : « Créer mon projet » pour tous les livrables (3.76.0)
+- **Le cerveau d'Ivass AI** : dans **🚀 Créer mon projet**, une seule phrase et un seul bouton. Ivass **comprend** la demande, la **découpe en tâches**, **choisit le meilleur moteur** pour chacune, **lance** les tâches dans l'ordre, **vérifie** chaque résultat, **corrige tout seul**, **assemble** le dossier et **livre** le projet final.
+- **Plusieurs livrables d'une phrase** : film, clip, dessin animé, musique ou chanson, images et affiches (jusqu'à 12), documents **Word** et **PDF**, **présentations PowerPoint**, **tableurs Excel**, **pages web**, textes. Exemple : « un dessin animé kabyle avec sa musique, 2 affiches et un dossier de presse en PDF ».
+- **Comprendre** : des règles sûres, affinées par l'IA quand elle est disponible ; sa réponse est filtrée (types permis seulement). Bouton **🔎 Analyser** : vous voyez ce qui a été compris et vous décochez ce que vous ne voulez pas.
+- **Cohérence** : une **note d'intention commune** (public, ton, couleurs, personnages) est écrite d'abord ; tous les livrables la suivent.
+- **Choisir le meilleur moteur** :
+  - d'abord **gratuit sur votre PC**, si la carte graphique a assez de mémoire ;
+  - puis **gratuit en ligne**, puis les services **avec clé** ;
+  - les moteurs bloqués (facturation) sont écartés ;
+  - la raison du choix et les moteurs de secours sont affichés.
+- **Vérifier et corriger** :
+  - textes trop courts, refus de l'IA, présentation sans diapositives, tableur sans tableau, page web avec ressources externes ;
+  - fichiers vides ou illisibles (Word, PowerPoint, Excel, PDF, PNG, JPEG).
+  - En cas de défaut, l'IA reçoit les raisons et recommence ; si un moteur tombe en panne, le **moteur de secours** prend le relais. Le rapport dit ce qui a été corrigé.
+- **Le film** passe par le pipeline vidéo de la 3.68 : scénario, personnages, plans, voix, musique, montage et contrôle qualité. L'exemple « film manga kabyle de 2 heures avec musique et voix kabyles » reste un seul film complet.
+- **Livraison** : un dossier par projet dans *Documents › Ivass AI Studio › Mes projets Ivass*, avec tous les fichiers et un **LISEZ-MOI** (rapport). Le projet se reprend où il en était ; **🔁 Refaire les échecs** relance seulement ce qui a raté.
+- **Sur téléphone** : Labo › 🚀 Créer mon projet montre ce que le PC va produire pendant que vous écrivez. Une demande à plusieurs livrables part vers le cerveau du PC, et les **projets orchestrés** se suivent (tâches, pourcentage, état de chaque livrable).
+- **Sécurité** : permission « Projets » de la 3.75, et chaque création est notée au journal. La protection des mineurs contrôle la demande et chaque texte écrit. Aucune clé n'est enregistrée dans les dossiers des projets.
+
+### 🛡 Sécurité et administration : utilisateurs, journal, Centre Ressources (3.75.0)
+- **Nouveau menu « 🛡 Sécurité et administration »**, en 3 onglets.
+- **👥 Contrôle des utilisateurs** (à activer d'un clic, désactivé par défaut : rien ne change tant que vous ne l'activez pas) : un **profil** par personne (famille, équipe, élèves) avec son **rôle** (👑 Administrateur, 🎨 Créateur, 🙂 Utilisateur, 👀 Invité), ses **groupes** (ex. « Studio vidéo ») et ses **permissions** (17 : discuter, images, vidéos, musique, kabyle, projets, bibliothèque, académies, emails, téléchargements, code, cloud payant, réglages et clés, téléphones, sauvegardes, suppressions, administration), avec des exceptions par profil (l'interdiction gagne toujours).
+- Ivass s'ouvre sur le **choix du profil et un code** (jamais gardé en clair) ; Windows Hello possible pour l'administrateur ; 5 essais puis attente croissante ; **verrouillage automatique** après inactivité (15 min par défaut) ; bouton 🔒 pour changer d'utilisateur ; **code de secours** donné une seule fois. Chaque profil a **ses propres discussions** ; les menus non permis sont masqués et **chaque commande est vérifiée** dans le cœur d'Ivass (bureau et onglet Ivass Navigateur).
+- **📜 Journal d'activité** : **connexions** (codes faux compris), **actions**, **téléchargements**, **générations**, avec le profil, le résultat (réussi, erreur, refusé) et la durée ; **jamais le contenu** (ni prompts, ni textes, ni clés). Filtres, recherche, résumé des 24 dernières heures, **export CSV** (Excel), **vérification d'intégrité** (entrées chaînées : une modification se voit), durée de conservation réglable.
+- **📊 Centre Ressources en temps réel** : processeur (charge, température), carte graphique (utilisation, température), **VRAM utilisée et disponible**, mémoire vive, disques (SSD), **cache** et **base de données** d'Ivass, avec alertes et conseils (VRAM pleine, disque presque plein, surchauffe) et 🧹 Vider le cache. Mesures de Windows (toutes langues), nvidia-smi, ComfyUI ; températures AMD/Intel précises avec LibreHardwareMonitor ouvert. Une mesure introuvable est dite « non disponible », jamais inventée.
+- **Téléphones liés** : l'administrateur choisit ce que l'application mobile peut demander au PC (images, vidéos, musique, projets, hub) ; chaque demande est notée au journal.
+- **Sur téléphone** : tiroir › **🛡 Sécurité** : ressources du PC (processeur, carte graphique, VRAM, mémoire, disque, alertes), activité des 24 h du PC (connexions, générations, refus, codes faux), ce que le PC permet au téléphone, et le **journal du téléphone** (ouvertures, demandes au PC, refus), gardé sur le téléphone.
+- **À savoir** : ce contrôle protège l'usage d'Ivass sur ce PC ; pour protéger les fichiers eux-mêmes, donnez à chacun son compte Windows.
+
+### 📧 Centre Email : OVHcloud, Gmail, Outlook (3.74.0)
+- **Nouveau menu « 📧 Emails »** : ajoutez vos boîtes **OVHcloud** (MX Plan, E-mail Pro), **Gmail** (mot de passe d'application), **Outlook / Hotmail** (connexion Microsoft sécurisée par code) ou tout autre serveur IMAP/SMTP. La connexion est testée avant l'enregistrement ; le mot de passe et le cache des messages sont **chiffrés** sur ce PC.
+- **Lecture** : relève (manuelle ou automatique toutes les 15 min), dossiers, recherche, filtres Non lus / Urgents / catégories ; les messages HTML sont affichés **en texte seul** (aucune image espion, aucun script).
+- **IA Email** : chaque message reçoit une **urgence**, une **importance** et une **catégorie** (Sécurité et codes, Factures, Administratif, Travail, Rendez-vous, Commandes, Personnel, Réseaux, Newsletters) avec le « pourquoi » ; la liste se trie **par priorité**. **⚠ Détection d'hameçonnage** : faux expéditeurs de marques (paypa1…), liens trompeurs ou vers une adresse IP, demande de mot de passe avec menace, pièces jointes exécutables.
+- **🧠 Résumer** et **🎯 Analyse IA** (résumé, actions à faire, échéance) à la demande : le contenu d'un email n'est envoyé à l'IA **que si vous cliquez**.
+- **✍ Réponse proposée** : brouillon dans le ton choisi (formel, amical, bref, refus poli, acceptation) et suivant votre consigne ; l'IA n'invente rien et met **[à compléter]** quand une info manque (l'envoi est bloqué tant qu'il en reste). **Rien n'est jamais envoyé sans votre clic et votre confirmation** ; la réponse garde le fil de discussion et une copie va dans « Envoyés ».
+- **📂 Classement** : vers vos dossiers ou un dossier « Ivass/<Catégorie> » créé au besoin.
+- **Sur téléphone** : tiroir › **📧 Emails** : collez un email pour l'analyser (urgence, catégorie, hameçonnage), le résumer et obtenir une réponse proposée, puis copiez-la ou ouvrez votre application mail ; les compteurs du PC (non lus, urgents, suspects) s'affichent.
+- **À savoir** : Outlook demande une fois l'identifiant d'application Microsoft (⚙ dans le Centre Email) ; Gmail demande la validation en 2 étapes et un mot de passe d'application (comptes Google Workspace non pris en charge) ; les pièces jointes sont listées mais pas ouvertes ; la relève fonctionne quand Ivass est ouvert.
+
+### 📚 Hub de connaissances (3.73.0)
+- **Nouveau menu « 📚 Hub de connaissances »** : ajoutez des **sites**, des **pages de documentation**, des **PDF** (en ligne ou sur le PC), des **vidéos** (YouTube, Vimeo, Dailymotion : titre, auteur et description ; fichiers vidéo : fiche), des **images**, des **livres** (EPUB, PDF, Word…) et vos **notes**.
+- **Classement intelligent** : chaque source est rangée toute seule dans **IA** (LLM, agents, GPU, image IA), **Musique** (composition, mixage, instruments), **Vidéo** (animation, cinéma, vidéo IA), **Kabyle** (langue, culture), **Développement** (code, documentation) ou Autre, avec le degré de confiance et les mots repérés ; vous pouvez la reclasser d'un clic.
+- **Utilisé par l'IA** : le contenu de chaque source entre dans la bibliothèque d'apprentissage, donc les réponses s'appuient dessus ; 🔎 recherche dans tout le contenu du hub.
+- **Contrôle automatique** : Ivass relit les sources suivies (sites et docs chaque jour, le reste chaque semaine) et signale **✏ contenu modifié** (lignes ajoutées et retirées), **⬆ nouvelle version** (ex. v0.5.7 → v0.6.0), **🗑 page supprimée ou déplacée** (la copie gardée reste consultable) et **⚠ site injoignable** ; journal des changements, alertes, contrôle manuel ou désactivable. Les petites retouches (publicité, compteur) ne déclenchent pas d'alerte.
+- **Sûr** : réseau local refusé, robots.txt respecté, ordres cachés aux IA neutralisés, pages anti-robot jamais gardées comme contenu, tailles bornées. Tout reste sur ce PC.
+- **Sur téléphone** : Labo › **📚 Hub de connaissances** envoie un lien ou une note au hub du PC (type détecté, catégorie au choix) et affiche le résumé du hub (sources, catégories, alertes).
+
+### 🎓 Centre kabyle pro : Mode Enseignement et prononciation (3.72.0)
+- **Nouvelle carte « 🎓 Mode Enseignement »** dans ⵣ Centre kabyle : **9 leçons, 107 mots et phrases** en trois niveaux (débutant : saluer, essentiels, famille, nombres, couleurs ; intermédiaire : corps, maison et nourriture, nature et temps ; avancé : verbes courants).
+- **Prononciation notée** : 🔊 écoutez chaque mot avec la voix kabyle, 🎙 répétez-le : Ivass le transcrit avec la dictée kabyle du PC et donne un **score**, les mots justes en vert et ceux à reprendre en rouge, et des **conseils** (emphatiques ṭ ḍ ṣ ẓ, ɣ, ɛ, consonnes doubles…).
+- **🔤 Guide des sons** : chaque lettre propre au kabyle, comment la dire, avec un exemple à écouter et à répéter.
+- **Exercices** : choix kabyle → français et français → kabyle, écriture (avec les lettres ɛ ɣ ḥ č ǧ ṭ ẓ ṣ ḍ ṛ en boutons ; une lettre spéciale oubliée compte « presque juste » et montre la bonne écriture), écoute, prononciation.
+- **Révisions espacées** : chaque mot revient au bon moment (1, 2, 4, 8… jours) ; bilan des mots acquis, jours d'affilée et mots à réviser. La progression reste sur ce PC.
+- **🤖 Leçons créées par l'IA** sur le thème de votre choix (au marché, la météo, les métiers…), marquées **« à vérifier »** : l'IA peut se tromper en kabyle.
+- **Sur téléphone** : la même carte dans ⵣ Centre kabyle, avec la voix et la dictée kabyles du téléphone ; progression gardée sur l'appareil.
+- À savoir : le vocabulaire est celui d'usage courant ; les variantes régionales existent (ajoutez les vôtres au glossaire). La note de prononciation dépend de la dictée kabyle : téléchargez-la (carte 🗣 Voix et dictée) pour l'activer.
+
+### 🎵 Centre musique (3.71.0)
+- **Nouveau menu « 🎵 Centre musique »** (groupe Créer) : **8 catégories et 41 styles** — kabyle et amazigh (urar, chanson moderne, achewiq, chanson engagée, chaoui, touareg), Maghreb (chaâbi, raï, andalou, gnawa, malouf), Orient (tarab, khaliji, turc…), pop et urbain, musiques du monde, rock-folk-jazz, film et classique, enfants-pub-événements. Chaque style a son tempo et sa tonalité.
+- **Sélecteur de voix** : 13 voix (homme doux, puissant, grave, rauque ; femme douce, puissante, aérienne ; enfant, duo, chœur, rap…) et **vos propres profils de voix** ; **10 ambiances** ; tonalité, tempo, durée (jusqu'à 4 min), instruments ajoutés. Le prompt envoyé à ACE-Step est affiché avant de créer.
+- **Paroles** : ✍ écrites par votre IA (sujet, langue dont le kabyle, genre), 🧩 structurées automatiquement ([Verse], [Chorus] : la strophe répétée devient le refrain), 🔍 analysées (langue, sections, syllabes par vers, rimes, durée chantée, conseils).
+- **Bibliothèque analysée sur ce PC** (sans IA ni Internet) : 📥 importez vos morceaux (MP3, WAV, FLAC, OGG, M4A…) ou gardez vos créations ; chaque morceau reçoit **tempo (BPM), tonalité, volume perçu (LUFS), crête, humeur et usages suggérés**. Filtres par catégorie, recherche, ♻ « reprendre ce style ».
+- **Sur téléphone** : Labo › Musique propose les mêmes catégories, styles, voix et ambiances, l'analyse et la structure des paroles ; tempo et tonalité sont envoyés au PC, et la musique créée est aussi rangée dans le Centre musique du PC.
+
+### 🎞 Film Composer : contrôle qualité et plans refaits tout seuls (3.70.0)
+- **Chaque plan est contrôlé dès qu'il est créé** (FFmpeg, sur votre PC) : **écran noir**, **image figée** (le moteur n'a pas animé), **plan trop court ou illisible**, **changement de plan brutal** au milieu, **saut de continuité** avec le plan précédent (début du plan trop différent de la fin du précédent).
+- **Défaut grave → plan refait automatiquement** avec une autre graine (2 fois au plus, puis moteur suivant) ; avant que le plan suivant parte de lui. S'il reste défectueux, il est **gardé et signalé** plutôt que perdu.
+- **🔍 Rapport qualité** sur chaque projet : plans contrôlés, refaits, signalés (scène, plan, défaut). Boutons **🔁 Refaire ce plan** et **🔁 Refaire les plans signalés** : seuls ces plans sont refaits, puis le film est remonté.
+- **💬 Sous-titres** des répliques, calés sur le montage (fondus compris) : fichiers .srt et .vtt à côté du film, affichés dans le lecteur.
+- Les projets 3.68-3.69 déjà faits peuvent être contrôlés : « Refaire » ajoute l'étape de contrôle.
+- **Sur téléphone** : Labo › 🚀 Créer mon projet montre vos projets du PC (avancement, plans refaits, signalés) avec « 🔁 Refaire les plans signalés ».
+
+### 🧑 Personnages et continuité vidéo (3.69.0)
+- **Bibliothèque « 🧑 Mes personnages »** (dans 🚀 Créer mon projet) : nom, rôle, âge, voix, style et **apparence fixe**. Chaque personnage a une **graine fixe** et un **portrait de référence** : 🎨 créé par Ivass (ComfyUI Z-Image gratuit d'abord, sinon votre générateur d'images) ou 📥 importé (votre photo, votre dessin).
+- **Vos personnages dans vos projets** : cochez-les avant de créer ; le scénario les garde avec leur nom et leur apparence exacts. Les personnages inventés par un projet s'ajoutent tout seuls à la bibliothèque, réutilisables ensuite.
+- **🔗 Continuité des plans** : chaque plan part de la **dernière image du plan précédent** (même décor, mêmes vêtements, même lumière) ; nouvelle image clé tous les 4 plans pour éviter que l'image dérive. Les portraits sont aussi envoyés aux moteurs qui acceptent des images de référence (Comfy Cloud). Un moteur sans « image de départ » fait le plan sans elle.
+- Si un portrait ne peut pas être créé, le projet continue avec la description seule (noté au rapport).
+- **Sur téléphone** : Labo › 🚀 Créer mon projet affiche vos personnages du PC à cocher.
+
+### 🚀 Créer mon projet : une phrase, Ivass fait tout (3.68.0)
+- **Nouveau menu « 🚀 Créer mon projet »** (groupe Créer) : écrivez par exemple « Crée un dessin animé kabyle de 5 minutes sur un petit berger, avec musique ». Ivass détecte le **type** (film, clip, documentaire, pub, histoire, chanson, musique), la **durée** (jusqu'à 6 h), la **langue** (français, kabyle, arabe, anglais, espagnol) et le **style** (dessin animé, manga, réaliste, historique, fantastique, science-fiction).
+- **🔎 Analyser** montre avant de lancer : nombre de plans et de scènes, temps de calcul estimé, place disque, moteurs prêts (vidéo, voix, musique, FFmpeg) et ce qui manque.
+- Ivass enchaîne tout seul : **scénario → personnages (apparence fixe répétée à chaque plan) → plans vidéo → voix → musique → montage scène par scène → film final → vérification**. Un plan raté est réessayé, puis confié au moteur suivant ; un refus de contenu n'est pas répété.
+- **Reprise** : le projet est enregistré après chaque étape. ⏸ Arrêter, éteindre le PC, ▶ Reprendre : rien n'est refait. Le film se regarde directement dans la liste « Mes projets ».
+- **Sur téléphone** : Labo › 🚀 Créer mon projet envoie la phrase au PC, qui lance le projet.
+- Limites honnêtes : un film long demande beaucoup de calcul (un film de 2 h = 1 440 plans, souvent plus de 24 h de carte graphique) ; la musique dure 10 min au plus ; les images de référence des personnages arrivent à l'étape suivante.
+
+### 🔧 Sonothèque et vidéos de film réparées (3.67.1)
+- **Sonothèque** : les boutons « ⬇ Ajouter » ajoutaient 0 son. Cause : Wikimedia Commons refuse en ce moment beaucoup de demandes (« trop de demandes », « recherche trop occupée ») et Ivass ne le disait pas. Maintenant : reprises espacées, **seconde source de sons libres Openverse** (Freesound, Jamendo, ccMixter… licences Creative Commons, licence et auteur notés), et un message clair si aucune source ne répond. Aussi sur téléphone.
+- **Vidéo d'un film (« Téléchargement de la vidéo impossible : HTTP 404 »)** : avec ComfyUI, Ivass prend désormais le vrai fichier vidéo (et plus un aperçu ou l'image de départ), essaie les autres fichiers produits si le premier est introuvable, et indique où il a cherché.
+
 ### 🗣 Voix et dictée kabyles, aussi sur téléphone (3.67.0)
 - **Voix kabyle naturelle** : Ivass lit le kabyle à voix haute (🔊 Écouter, vitesse réglable, 💾 enregistrement WAV), sur votre appareil et **sans Internet** une fois le modèle téléchargé (114 Mo, modèle libre MMS de Meta, usage non commercial).
 - **Dictée kabyle** : 🎙 parlez en kabyle, le texte s'écrit (modèle libre entraîné sur Common Voice kabyle, 317 Mo). Environ 1 mot sur 3 à corriger : relisez avant d'envoyer.

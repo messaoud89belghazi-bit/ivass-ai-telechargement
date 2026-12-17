@@ -428,3 +428,26 @@ body, button, input, textarea, select { font-family: "Times New Roman", Times, "
 .kb-barre i { display: block; height: 100%; background: var(--accent, #c9a227); transition: width .3s; }
 .kb-rec { animation: kbPulse 1.2s infinite; }
 @keyframes kbPulse { 50% { box-shadow: 0 0 0 6px rgba(220,60,60,.35); } }
+
+/* 🛡 1.18 : Sécurité */
+.am-l{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}.am-barre{height:7px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:3px}
+.am-barre i{display:block;height:100%;background:#2e9d5b}.am-barre.am-attention i{background:#e69500}.am-barre.am-critique i{background:#c62828}
+b.am-attention{color:#e69500}b.am-critique{color:#c62828}b.am-inconnu{color:var(--muted);font-weight:400}
+.am-alerte{padding:7px 9px;border-radius:8px;border:1px solid #e69500;margin:4px 0;font-size:14px}.am-alerte.am-critique{border-color:#c62828}
+.am-stats{display:flex;flex-wrap:wrap;gap:6px}.am-stats span{flex:1 1 90px;border:1px solid var(--border);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--muted)}
+.am-stats b{display:block;font-size:20px;color:var(--text)}.am-stats .am-rouge b{color:#c62828}
+.am-journal{max-height:320px;overflow:auto;font-size:13px}.am-j{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.am-j>span:first-child{color:var(--muted);white-space:nowrap}.am-j small{display:block;color:var(--muted)}.am-r-refuse{color:#c62828}
+/* 🗂 1.10.69 : Mes travaux (même format que sur le PC) */
+.tm-compteurs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tm-compteur{font-size:13px;padding:3px 10px;border-radius:12px;background:rgba(127,127,127,.14)}
+.tm-compteur.tm-alerte{background:rgba(220,60,60,.25)}
+.tm-liste{display:flex;flex-direction:column;gap:8px}
+.tm-ligne{padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.22)}
+.tm-ligne.tm-actif{border-color:rgba(60,130,230,.55)}
+.tm-tete{display:flex;gap:8px;align-items:center}.tm-tete b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-etat{font-size:12px;margin:4px 0;opacity:.85}
+.tm-barre{height:6px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden;margin:4px 0}
+.tm-barre>div{height:100%;background:#3c82e6}
+.tm-barre.tm-inconnue>div{animation:tm-va 1.4s ease-in-out infinite}
+@keyframes tm-va{0%{margin-left:0}50%{margin-left:70%}100%{margin-left:0}}

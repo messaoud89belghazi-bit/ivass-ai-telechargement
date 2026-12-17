@@ -3,6 +3,7 @@
   'use strict';
   const L = window.LaboCore;
   const PL = window.IvassPlus || null; // séries, garde, styles (plus-core.js, 1.10.54)
+  const MU = window.IvassMusique || null; // 🎵 Centre musique (musique-core.js, 1.15)
   let H = null; // hôte fourni par app.js
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -83,6 +84,8 @@
     if (act === 'musiquePC') return formAudio(o, 'musique');
     if (act === 'bruitagePC') return formAudio(o, 'bruitage');
     if (act === 'sonotheque') return formSono(o);
+    if (act === 'projetPC') return formProjet(o);
+    if (act === 'hubPC') return formHub(o);
   }
   // ---------- 🎧 sonothèque libre (1.10.54) ----------
   function formSono(o) {
@@ -199,24 +202,135 @@
     H.openPanel(o.icone + ' ' + o.nom, `${retourAtelier(o)}<div class="card">
       <textarea class="field" id="lbP" rows="3" placeholder="${mu ? 'Style en anglais : genre, instruments, ambiance, tempo (ex. cinematic orchestral, warm strings, emotional)' : 'Le son en anglais (ex. waves crashing on rocks, seagulls, light wind)'}"></textarea>
       ${mu && PL ? `<p class="help" style="margin-top:8px">Styles prêts :</p><div class="px-chips" id="lbStyles">${PL.STYLES.map((s) => `<button class="btn sm" data-style="${esc(s.id)}">${esc(s.nom)}</button>`).join('')}</div>` : ''}
+      ${mu && MU ? `<p class="help" style="margin-top:8px">🎵 Centre musique : catégorie, style, voix, ambiance</p>
+        <div class="row" style="gap:8px"><select class="field" id="lbCat">${MU.CATEGORIES.map((c) => `<option value="${esc(c.id)}">${c.icone} ${esc(c.nom)}</option>`).join('')}</select><select class="field" id="lbSous"></select></div>
+        <div class="row" style="gap:8px;margin-top:8px"><select class="field" id="lbVoix">${MU.VOIX.map((v) => `<option value="${esc(v.id)}" ${v.id === 'homme-doux' ? 'selected' : ''}>${esc(v.nom)}</option>`).join('')}</select><select class="field" id="lbAmb"><option value="">Ambiance du style</option>${MU.AMBIANCES.map((a) => `<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join('')}</select></div>
+        <p class="help" id="lbTempo"></p>` : ''}
       ${mu ? '<textarea class="field" id="lbParoles" rows="4" style="margin-top:8px" placeholder="Paroles (vide = instrumental) : [Verse] … [Chorus] …"></textarea>' : ''}
+      ${mu && MU ? '<div class="row" style="gap:8px;margin-top:6px"><button class="btn sm" id="lbStruct">🧩 Structurer</button><button class="btn sm" id="lbAnP">🔍 Analyser les paroles</button></div><div class="help" id="lbAnParoles"></div>' : ''}
       <div class="row" style="margin-top:8px;gap:8px"><select class="field" id="lbD">${durees.map((d) => `<option value="${d}" ${d === (mu ? 30 : 10) ? 'selected' : ''}>${d < 60 ? d + ' s' : d / 60 + ' min'}</option>`).join('')}</select>
       ${mu ? '<select class="field" id="lbL"><option value="fr">français</option><option value="en">anglais</option><option value="ar">arabe</option><option value="es">espagnol</option></select>' : ''}</div>
       <p class="help" id="lbInfo">🖥 Lecture de l’état du PC…</p>
       <button class="btn primary big" id="lbGo">${mu ? '🎼 Envoyer au PC' : '🔊 Envoyer au PC'}</button></div><div id="lbOut"></div>`, async (r) => {
       brancherRetour(r);
+      let choix = null; // 🎵 1.15 : style composé par le Centre musique (tempo, tonalité)
+      if (mu && MU) {
+        const sousDe = () => { const c = MU.CATEGORIES.find((x) => x.id === $('#lbCat', r).value) || MU.CATEGORIES[0]; $('#lbSous', r).innerHTML = c.sous.map((x) => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join(''); };
+        const maj = () => { choix = MU.composer({ sous: $('#lbSous', r).value, voix: $('#lbVoix', r).value, ambiance: $('#lbAmb', r).value, paroles: $('#lbParoles', r).value }); $('#lbP', r).value = choix.style; $('#lbTempo', r).textContent = `🥁 ${choix.bpm} BPM · 🎹 ${choix.tonalite}${choix.instrumental ? ' · instrumental' : ''}`; };
+        const anP = () => { const a = MU.analyserParoles($('#lbParoles', r).value); $('#lbAnParoles', r).innerHTML = a.vers ? `${a.vers} vers · ${a.sections.map((x) => esc(x.nom)).join(' → ')} · ${a.syllabesMoy} syllabes/vers · ≈ ${a.dureeChantee} s chantées${a.conseils.map((c) => `<br>💡 ${esc(c)}`).join('')}` : 'Pas de paroles : instrumental.'; };
+        $('#lbCat', r).onchange = () => { sousDe(); maj(); };
+        for (const id of ['#lbSous', '#lbVoix', '#lbAmb', '#lbParoles']) $(id, r).onchange = maj;
+        $('#lbStruct', r).onclick = () => { $('#lbParoles', r).value = MU.structurer($('#lbParoles', r).value); anP(); maj(); };
+        $('#lbAnP', r).onclick = anP;
+        $('#lbP', r).oninput = () => { choix = null; $('#lbTempo', r).textContent = ''; };
+        sousDe(); $('#lbSous', r).value = 'kabyle-chanson'; maj();
+      }
       const st = $('#lbStyles', r);
-      if (st) st.onclick = (e) => { const b = e.target.closest('[data-style]'); const s = b && PL.STYLES.find((x) => x.id === b.dataset.style); if (!s) return; $('#lbP', r).value = PL.promptStyle(s); H.N.toast(s.nom + (/kabyle|achewiq/.test(s.id) ? ' — ACE-Step ne connaît pas le kabyle : des paroles kabyles seront chantées approximativement.' : '')); };
+      if (st) st.onclick = (e) => { const b = e.target.closest('[data-style]'); const s = b && PL.STYLES.find((x) => x.id === b.dataset.style); if (!s) return; $('#lbP', r).value = PL.promptStyle(s); choix = null; if ($('#lbTempo', r)) $('#lbTempo', r).textContent = ''; H.N.toast(s.nom + (/kabyle|achewiq/.test(s.id) ? ' — ACE-Step ne connaît pas le kabyle : des paroles kabyles seront chantées approximativement.' : '')); };
       const p = H.pcRelie() ? await lirePresence(true) : null;
       const pret = ((p && p.creations && p.creations.audio) || []).includes(type);
       $('#lbInfo', r).innerHTML = textePc(p).replace(/^<p class="help">|<\/p>$/g, '') + (p && pcEnLigne(p) ? (pret ? ` ${mu ? 'ACE-Step' : 'Stable Audio 3'} est prêt sur le PC (≈ ${mu ? '30' : '15'} s de calcul).` : ` ${mu ? 'ACE-Step' : 'Stable Audio 3'} n’est pas vu dans ComfyUI : ouvrez Comfy Desktop sur le PC.`) : '');
       $('#lbGo', r).onclick = async () => {
-        const d = { type, prompt: $('#lbP', r).value, duree: Number($('#lbD', r).value), paroles: mu ? $('#lbParoles', r).value : undefined, langue: mu ? $('#lbL', r).value : undefined };
+        const d = { type, prompt: $('#lbP', r).value, duree: Number($('#lbD', r).value), paroles: mu ? $('#lbParoles', r).value : undefined, langue: mu ? $('#lbL', r).value : undefined, ...(mu && choix ? { bpm: choix.bpm, tonalite: choix.tonalite, sous: choix.sous, voix: $('#lbVoix', r).value } : {}) };
         try {
           const id = await L.client(H.mailbox()).demander(d);
           const e = etat(); e.encours.unshift({ id, type, titre: L.demandeValide(d).prompt.slice(0, 120), at: Date.now() }); garder(e);
           suivre(id);
           H.N.toast('Demande envoyée au PC ✓');
+          dessinerEncours($('#lbOut', r));
+        } catch (err) { H.N.toast(err.message); }
+      };
+    });
+  }
+
+  // ---------- 🚀 Créer mon projet (1.12) : le PC orchestre tout ----------
+  function formProjet(o) {
+    const DUREES_PJ = [[0, 'Durée : auto'], [30, '30 s'], [60, '1 min'], [180, '3 min'], [300, '5 min'], [600, '10 min'], [1800, '30 min'], [3600, '1 h'], [7200, '2 h']];
+    H.openPanel(o.icone + ' ' + o.nom, `${retourAtelier(o)}<div class="card">
+      <p class="help">Une phrase suffit, même pour plusieurs livrables. Ex. : « Crée un dessin animé kabyle de 5 minutes sur un petit berger et son chien, avec musique, une affiche et un dossier de presse en PDF. »</p>
+      <textarea class="field" id="lbP" rows="4" placeholder="Décrivez votre projet…"></textarea>
+      <div id="lbPlan" class="help"></div>
+      <div class="row" style="margin-top:8px;gap:8px">
+        <select class="field" id="lbD">${DUREES_PJ.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>
+        <select class="field" id="lbL"><option value="">Langue : auto</option><option value="fr">français</option><option value="kab">kabyle</option><option value="ar">arabe</option><option value="en">anglais</option><option value="es">espagnol</option></select></div>
+      <div class="row" style="margin-top:8px;gap:8px"><select class="field" id="lbF">${formats('16:9')}</select>
+        <select class="field" id="lbQ"><option value="hd">Qualité HD</option><option value="rapide">Rapide (720p)</option></select></div>
+      <div id="lbPers" style="margin-top:8px"></div>
+      <p class="help" id="lbInfo">🖥 Lecture de l’état du PC…</p>
+      <button class="btn primary big" id="lbGo">🚀 Créer mon projet sur le PC</button></div><div id="lbProjets"></div><div id="lbOut"></div>`, async (r) => {
+      brancherRetour(r);
+      const p = H.pcRelie() ? await lirePresence(true) : null;
+      const projets = (p && p.creations && p.creations.projets) || [];
+      const ETATS = { nouveau: 'nouveau', 'en-cours': '⏳ en cours', arrete: '⏸ arrêté', fini: '✅ terminé', echec: '⚠ échec' };
+      $('#lbProjets', r).innerHTML = projets.length ? `<div class="card"><h3>📁 Mes projets sur le PC</h3>${projets.map((x) => `<div class="lb-job"><b>🚀 ${esc(x.titre)}</b> <small class="muted">${esc(ETATS[x.etat] || x.etat)}${x.attendu ? ` · ${+x.faits || 0}/${+x.attendu || 0} plans · ${+x.pourcent || 0} %` : ''}</small>
+        <small class="muted">🔍 ${+x.refaits || 0} plan(s) refait(s) automatiquement · ${x.signales ? `<b>${+x.signales || 0} signalé(s)</b>` : 'aucun défaut restant'}</small>
+        ${x.signales && x.etat !== 'en-cours' ? `<button class="btn sm" data-refaire="${esc(x.id)}">🔁 Refaire les plans signalés</button>` : ''}</div>`).join('')}</div>` : '';
+      // 🧠 1.10.68 : projets orchestrés par le cerveau du PC (plusieurs livrables)
+      const orch = (p && p.creations && p.creations.orchestrations) || [];
+      const EO = { pret: 'prêt', 'en-cours': '⏳ en cours', arrete: '⏸ arrêté', termine: '✅ livré', partiel: '⚠ livré en partie', erreur: '⚠ erreur' };
+      const EL = { 'a-faire': 'à faire', 'en-cours': '⏳', fait: '✅', corrige: '🔧✅', echec: '⚠', ignore: '⏭' };
+      if (orch.length) $('#lbProjets', r).insertAdjacentHTML('afterbegin', `<div class="card"><h3>🧠 Projets orchestrés sur le PC</h3>${orch.map((x) => `<div class="lb-job"><b>🧠 ${esc(x.titre)}</b> <small class="muted">${esc(EO[x.etat] || x.etat)} · ${+(x.avancement || {}).faites || 0}/${+(x.avancement || {}).total || 0} tâches · ${+(x.avancement || {}).pct || 0} %</small>
+        <small class="muted">${(x.livrables || []).map((l) => `${esc(l.icone)} ${esc(l.titre)} ${esc(EL[l.etat] || '')}`).join(' · ')}</small></div>`).join('')}</div>`);
+      // aperçu local de ce que le cerveau va faire (le PC refait le plan avec ses vrais moteurs)
+      const CV = window.IvassCerveau;
+      const apercu = () => {
+        const z = $('#lbPlan', r), v = $('#lbP', r).value.trim(); if (!z) return;
+        if (!CV || v.length < 5) { z.innerHTML = ''; return; }
+        const c = CV.comprendre(v), n = CV.decomposer(c).length;
+        z.innerHTML = `🧠 Le PC va produire : ${c.livrables.map((l) => `${esc(CV.LIVRABLES[l.type].icone)} ${esc(CV.LIVRABLES[l.type].nom)}${l.nombre > 1 ? ' ×' + l.nombre : ''}`).join(' · ')} <small class="muted">(${n} tâches vérifiées et corrigées automatiquement)</small>`;
+      };
+      $('#lbP', r).addEventListener('input', apercu);
+      r.querySelectorAll('[data-refaire]').forEach((b) => { b.onclick = async () => {
+        try { const id = await L.client(H.mailbox()).demander({ type: 'refaire', projet: b.dataset.refaire }); const e = etat(); e.encours.unshift({ id, type: 'projet', titre: '🔁 Refaire les plans signalés', at: Date.now() }); garder(e); suivre(id); H.N.toast('Demande envoyée au PC ✓'); dessinerEncours($('#lbOut', r)); } catch (err) { H.N.toast(err.message); }
+      }; });
+      const persos = (p && p.creations && p.creations.personnages) || [];
+      $('#lbPers', r).innerHTML = persos.length ? `<p class="help">🧑 Mes personnages (même visage dans tous les plans, 6 au plus) :</p>${persos.map((x) => `<label class="help" style="display:inline-block;margin-right:10px"><input type="checkbox" value="${esc(x.id)}"> ${esc(x.nom)}</label>`).join('')}` : '';
+      $('#lbInfo', r).innerHTML = textePc(p).replace(/^<p class="help">|<\/p>$/g, '') + ' Le projet tourne sur le PC (plusieurs heures pour un long film) et reprend tout seul où il en était ; le résultat reste sur le PC.';
+      $('#lbGo', r).onclick = async () => {
+        const d = { type: 'projet', prompt: $('#lbP', r).value, duree: Number($('#lbD', r).value), langue: $('#lbL', r).value || undefined, ratio: $('#lbF', r).value, qualite: $('#lbQ', r).value, personnages: [...r.querySelectorAll('#lbPers input:checked')].map((x) => x.value) };
+        try {
+          const id = await L.client(H.mailbox()).demander(d);
+          const e = etat(); e.encours.unshift({ id, type: 'projet', titre: L.demandeValide(d).prompt.slice(0, 120), at: Date.now() }); garder(e);
+          suivre(id);
+          H.N.toast('Projet envoyé au PC ✓');
+          dessinerEncours($('#lbOut', r));
+        } catch (err) { H.N.toast(err.message); }
+      };
+    });
+  }
+
+  // ---------- 📚 Hub de connaissances (1.16) : le PC lit, classe et surveille ----------
+  function formHub(o) {
+    const HC = window.IvassHub;
+    const cats = HC ? HC.CATEGORIES.map((c) => `<optgroup label="${esc(c.icone + ' ' + c.nom)}">${c.sous.map((x) => `<option value="${esc(c.id + '/' + x.id)}">${esc(c.nom + ' › ' + x.nom)}</option>`).join('')}</optgroup>`).join('') : '';
+    H.openPanel(o.icone + ' ' + o.nom, `${retourAtelier(o)}<div class="card">
+      <p class="help">Collez l’adresse d’un site, d’une documentation, d’un PDF en ligne ou d’une vidéo (YouTube, Vimeo…). Le PC la lit, la classe et la surveille. Sans adresse : votre note est ajoutée telle quelle.</p>
+      <input class="field" id="lbHu" type="url" placeholder="https://…" autocomplete="off">
+      <p class="help" id="lbHt"></p>
+      <textarea class="field" id="lbHn" rows="3" placeholder="Note (facultatif) — ou votre texte si vous n’avez pas d’adresse" style="margin-top:8px"></textarea>
+      <select class="field" id="lbHc" style="margin-top:8px"><option value="">🧠 Classement automatique</option>${cats}</select>
+      <p class="help" id="lbInfo">🖥 Lecture de l’état du PC…</p>
+      <button class="btn primary big" id="lbGo">📚 Ajouter au hub du PC</button></div><div id="lbHub"></div><div id="lbOut"></div>`, async (r) => {
+      brancherRetour(r);
+      const u = $('#lbHu', r), ty = $('#lbHt', r);
+      u.oninput = () => { const t = HC && u.value.trim() ? HC.TYPES[HC.typeDe(u.value.trim())] : null; ty.textContent = t ? `${t.icone} Détecté : ${t.nom}` : ''; };
+      const p = H.pcRelie() ? await lirePresence(true) : null;
+      const hb = p && p.creations && p.creations.hub;
+      const ETATS = (HC && HC.ETATS) || {};
+      $('#lbHub', r).innerHTML = hb ? `<div class="card"><h3>📚 Hub du PC</h3><p class="help">${+hb.total || 0} source(s)${hb.alertes ? ` · 🔔 <b>${+hb.alertes || 0} alerte(s)</b> (changements, nouvelles versions, pages supprimées)` : ''}</p>
+        <p>${(hb.categories || []).map((c) => `<span class="tag">${esc(c.icone)} ${esc(c.nom)} ${+c.n || 0}</span>`).join(' ')}</p>
+        ${(hb.recents || []).map((x) => `<div class="lb-job"><b>${esc(((HC && HC.TYPES[x.type]) || {}).icone || '📄')} ${esc(x.titre)}</b> <small class="muted">${esc(x.chemin)} · ${esc(ETATS[x.etat] || x.etat)}</small></div>`).join('')}</div>` : '';
+      $('#lbInfo', r).innerHTML = H.pcRelie() ? 'Le PC lira la source et vous dira où il l’a classée.' : '⚠ Reliez d’abord le PC (menu Synchronisation) : le hub est sur le PC.';
+      $('#lbGo', r).onclick = async () => {
+        const [cat, sous] = ($('#lbHc', r).value || '/').split('/');
+        const adr = u.value.trim(), note = $('#lbHn', r).value;
+        const d = { type: 'hub', adresse: adr || undefined, note: adr ? note : undefined, prompt: adr ? '' : note, cat: cat || undefined, sous: sous || undefined };
+        try {
+          const v = L.demandeValide(d);
+          const id = await L.client(H.mailbox()).demander(d);
+          const e = etat(); e.encours.unshift({ id, type: 'hub', titre: (v.adresse || v.prompt).slice(0, 120), at: Date.now() }); garder(e);
+          suivre(id); u.value = ''; $('#lbHn', r).value = ''; ty.textContent = '';
+          H.N.toast('Envoyé au hub du PC ✓');
           dessinerEncours($('#lbOut', r));
         } catch (err) { H.N.toast(err.message); }
       };
@@ -239,7 +353,7 @@
         } else if (fin.surPC) H.N.toast(fin.texte || 'Fichier resté sur le PC.');
         s.etat = { etat: 'fini', texte: fin.surPC ? fin.texte : '✓ Reçu dans Mes créations', pct: 100 };
       })
-      .catch((e) => { s.etat = { etat: 'erreur', texte: e.message, pct: null }; if (!ctrl.signal.aborted) H.N.toast('Labo : ' + e.message); })
+      .catch((e) => { s.etat = { etat: 'erreur', texte: e.message, pct: null }; try { if (window.IvassJournalMobile && !ctrl.signal.aborted) window.IvassJournalMobile.noter({ cat: 'generation', libelle: 'Réponse du PC', resultat: /⛔/.test(e.message) ? 'refuse' : 'erreur', detail: e.message }); } catch (_) { /* rien */ } if (!ctrl.signal.aborted) H.N.toast('Labo : ' + e.message); })
       .finally(() => { const e = etat(); e.encours = e.encours.filter((x) => x.id !== id); garder(e); setTimeout(() => { SUIVIS.delete(id); rafraichir(); }, 15000); rafraichir(); });
   }
   function rafraichir() { const z = document.getElementById('lbEncours') || (document.getElementById('lbOut') && document.getElementById('lbOut').querySelector('.lb-encours') ? document.getElementById('lbOut') : null); if (z) dessinerEncours(z); }
@@ -248,7 +362,7 @@
     const e = etat();
     const items = [...SUIVIS.entries()].map(([id, s]) => ({ id, s, j: e.encours.find((x) => x.id === id) || {} }));
     z.innerHTML = items.length ? `<div class="card lb-encours"><h3>⏳ Créations en cours</h3>${items.map(({ id, s, j }) => `
-      <div class="lb-job"><b>${({ image: '🖼', video: '🎬', musique: '🎼', bruitage: '🔊' })[j.type] || '🎬'} ${esc((j.titre || '').slice(0, 60))}</b>
+      <div class="lb-job"><b>${({ image: '🖼', video: '🎬', musique: '🎼', bruitage: '🔊', projet: '🚀', hub: '📚' })[j.type] || '🎬'} ${esc((j.titre || '').slice(0, 60))}</b>
       <div class="lb-barre"><i style="width:${s.etat.pct == null ? 8 : Math.max(3, s.etat.pct)}%"></i></div>
       <small class="${s.etat.etat === 'erreur' ? 'lb-err' : 'muted'}">${esc(s.etat.texte || s.etat.etat)}</small>
       ${['fini', 'erreur'].includes(s.etat.etat) ? '' : `<button class="btn sm" data-annul="${esc(id)}">Annuler</button>`}</div>`).join('')}</div>` : '';

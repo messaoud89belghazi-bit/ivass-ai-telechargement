@@ -654,6 +654,10 @@
   const KM = window.IvassKabyleMobile || null;
   if (KM) KM.init({ N, openPanel, chat: async ({ system, messages, maxTokens }) => (await core.chat({ providers: provsIA(S.settings.providers), messages, system, maxTokens: maxTokens || 3000 })).text });
   function openKabyle() { if (!KM) return N.toast('Centre kabyle indisponible.'); KM.ouvrir({ N, openPanel, chat: async ({ system, messages, maxTokens }) => (await core.chat({ providers: provsIA(S.settings.providers), messages, system, maxTokens: maxTokens || 3000 })).text }); }
+  // 📧 Emails (1.17) : analyse, résumé et réponse proposée ; compteurs du Centre Email du PC
+  function openTravaux() { if (!window.IvassTravauxMobile) return N.toast('Mes travaux indisponible.'); window.IvassTravauxMobile.ouvrir({ N, openPanel, pcPresence, pcRelie: () => !!(syncServer() && syncCode()) }); }
+  function openSecurite() { if (!window.IvassAdminMobile) return N.toast('Sécurité indisponible.'); window.IvassAdminMobile.ouvrir({ N, openPanel, pcPresence, pcRelie: () => !!(syncServer() && syncCode()) }); }
+  function openEmails() { if (!window.IvassEmailMobile) return N.toast('Emails indisponible.'); window.IvassEmailMobile.ouvrir({ N, openPanel, pcPresence, pcRelie: () => !!(syncServer() && syncCode()), chat: async ({ system, messages, maxTokens }) => (await core.chat({ providers: provsIA(S.settings.providers), messages, system, maxTokens: maxTokens || 3000 })).text }); }
   /** Ivass apprend : chaque source utile devient une fiche de la bibliothèque (jamais la météo ni les taux). */
   function learnFromEncyclo(docs) {
     let added = 0;
@@ -950,9 +954,9 @@
     });
   }
   function openDecouvrir() {
-    const T2 = [['labo', '🎨', 'Labo créatif', 'Images, vidéos via votre PC, musique, histoires'], ['kabyle', 'ⵣ', 'Centre kabyle', 'Traduire, écrire, écouter et dicter en kabyle'], ['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
+    const T2 = [['labo', '🎨', 'Labo créatif', 'Images, vidéos via votre PC, musique, histoires'], ['kabyle', 'ⵣ', 'Centre kabyle', 'Traduire, écrire, écouter et dicter en kabyle'], ['emails', '📧', 'Emails', 'Urgence, catégorie, hameçonnage, réponse proposée'], ['travaux', '🗂', 'Mes travaux', 'Tout ce qui tourne sur le PC et ce téléphone'], ['securite', '🛡', 'Sécurité', 'Ressources du PC en direct, activité, journal du téléphone'], ['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
     openPanel('🎓 Découvrez', `<div class="cp-decouvrir">${T2.map(([k, i, n, d]) => `<button class="cp-tuile" data-k="${k}"><span class="cp-tuile-i">${i}</span><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`, (r) => {
-      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle })[b.dataset.k](); }; });
+      r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle, emails: openEmails, securite: openSecurite, travaux: openTravaux })[b.dataset.k](); }; });
     });
   }
   $$('#cpNav [data-nav]').forEach((b) => { b.onclick = () => {
@@ -969,7 +973,7 @@
   input.addEventListener('focus', () => document.body.classList.add('cp-saisie'));
   input.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('cp-saisie'), 150));
   cpMaj();
-  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle })[b.dataset.open](); }; });
+  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle, emails: openEmails, securite: openSecurite, travaux: openTravaux })[b.dataset.open](); }; });
 
   // ---------------- Panneaux ----------------
   let panelRefresh = null;

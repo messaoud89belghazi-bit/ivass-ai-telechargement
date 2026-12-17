@@ -132,6 +132,8 @@
   async function chercherSons(q, { get, limite = 30, offset = 0 } = {}) {
     const u = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent('filetype:audio ' + q)}&gsrlimit=${Math.min(50, limite)}&gsroffset=${offset}&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ImageDescription&format=json&origin=*`;
     const j = await get(u);
+    // 1.11.1 : Wikimedia répond parfois « Search is currently too busy » (HTTP 200) : c'est un refus, pas « 0 son »
+    if (j && j.error) throw Object.assign(new Error('Wikimedia Commons : ' + (j.error.info || j.error.code || 'erreur')), { status: 429 });
     const sons = [];
     for (const p of Object.values((j && j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0))) {
       const ii = (p.imageinfo || [])[0];
@@ -143,13 +145,46 @@
     }
     return { sons, suite: j && j.continue && j.continue.gsroffset };
   }
-  /** Une collection : un peu de chaque recherche, sans doublon. */
-  async function sonsCollection(id, { get, nombre = 30 } = {}) {
+  // Seconde source libre (Openverse : Freesound, Jamendo, ccMixter, Wikimedia… sous licences Creative Commons)
+  const EXT_TYPE = { mp3: '.mp3', ogg: '.ogg', oga: '.oga', opus: '.opus', wav: '.wav', flac: '.flac', webm: '.webm', m4a: '.m4a' };
+  async function chercherOpenverse(q, { get, limite = 20 } = {}) {
+    const j = await get(`https://api.openverse.org/v1/audio/?q=${encodeURIComponent(q)}&page_size=${Math.min(20, limite)}&mature=false`);
+    const sons = [];
+    for (const x of (j && j.results) || []) {
+      const ext = EXT_TYPE[String(x.filetype || '').toLowerCase()];
+      if (!x.url || !/^https:\/\//.test(x.url) || !ext || (Number(x.filesize) || 0) > SON_MAX) continue;
+      const lic = x.license ? `CC ${String(x.license).toUpperCase()}${x.license_version ? ' ' + x.license_version : ''}`.replace('CC CC0', 'CC0').replace('CC PDM', 'Domaine public') : 'voir la page';
+      sons.push({ titre: sansHtml(x.title) || 'son', url: x.url, ext, page: x.foreign_landing_url || '', taille: Number(x.filesize) || 0, mime: ext === '.mp3' ? 'audio/mpeg' : 'audio/' + ext.slice(1), licence: lic, auteur: sansHtml(x.creator), source: 'openverse' });
+    }
+    return { sons, suite: null };
+  }
+  /** Commons d'abord ; s'il refuse (429, trop occupé) ou ne trouve rien : Openverse. */
+  async function chercherPartout(q, { get, limite = 30 } = {}) {
+    let e1 = null;
+    try { const r = await chercherSons(q, { get, limite }); if (r.sons.length) return { ...r, source: 'commons' }; } catch (e) { e1 = e; }
+    try { const r = await chercherOpenverse(q, { get, limite }); return { ...r, source: 'openverse', erreurCommons: e1 }; }
+    catch (e2) { throw new Error((e1 ? 'Wikimedia Commons limite les demandes en ce moment' : 'Aucune source de sons ne répond') + ', et Openverse non plus. Réessayez dans quelques minutes.'); }
+  }
+  /** Un son jouable ou enregistrable : fichier audio en https de Wikimedia ou d'Openverse. */
+  const sonSur = (s) => !!s && (hoteCommons(s.url) || (s.source === 'openverse' && /^https:\/\//.test(String(s.url)) && Object.values(EXT_TYPE).includes(s.ext)));
+  /** Une collection : un peu de chaque recherche, sans doublon — une recherche à la fois (Wikimedia limite les rafales). */
+  async function sonsCollection(id, { get, nombre = 30, pause = 300 } = {}) {
     const c = COLLECTIONS[id];
     if (!c) throw new Error('Collection inconnue.');
     const par = Math.max(3, Math.ceil(nombre / c.recherches.length));
     const vus = new Set(), out = [];
-    const lots = await Promise.all(c.recherches.map((q) => chercherSons(q, { get, limite: par + 2 }).then((r) => r.sons, () => [])));
+    const lots = [];
+    let commonsKo = false, erreur = null;
+    for (const q of c.recherches) {
+      try {
+        const r = commonsKo ? await chercherOpenverse(q, { get, limite: par + 2 }) : await chercherPartout(q, { get, limite: par + 2 });
+        if (r.erreurCommons) commonsKo = true;
+        lots.push(r.sons);
+      } catch (e) { erreur = e; lots.push([]); }
+      if (lots.reduce((t, l) => t + l.length, 0) >= nombre * 2) break;
+      if (pause) await new Promise((ok) => setTimeout(ok, pause));
+    }
+    if (!lots.some((l) => l.length) && erreur) throw erreur;
     for (let k = 0; out.length < nombre && lots.some((l) => l.length > k); k++) {
       for (const l of lots) { const s = l[k]; if (s && !vus.has(s.url) && out.length < nombre) { vus.add(s.url); out.push(s); } }
     }
@@ -213,5 +248,5 @@
     };
   }
 
-  return { estRefus, journalRefus, garde, profil, varianteDe, SERIES, serie, STYLES, promptStyle, COLLECTIONS, chercherSons, sonsCollection, hoteCommons, magasin, termes, PAGE };
+  return { estRefus, journalRefus, garde, profil, varianteDe, SERIES, serie, STYLES, promptStyle, COLLECTIONS, chercherSons, chercherOpenverse, chercherPartout, sonsCollection, hoteCommons, sonSur, magasin, termes, PAGE };
 });

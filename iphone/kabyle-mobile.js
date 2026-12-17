@@ -114,6 +114,7 @@
       <div class="card"><h3>🗣 Voix et dictée sur le téléphone</h3><p class="help">Sans Internet une fois téléchargées. Rien n’est envoyé : le son reste sur l’appareil. Préférez le Wi-Fi.</p><div id="kmModeles">${htmlModeles()}</div></div>
       <div class="card"><h3>🔊 Écouter</h3><textarea class="field" id="kmLire" rows="3" placeholder="Azul fell-awen…"></textarea>
         <div class="row" style="margin-top:8px;gap:8px"><button class="btn primary" id="kmEcouter">🔊 Écouter</button><button class="btn" id="kmStop">■</button><button class="btn" id="kmMicLire">🎙 Dicter</button></div><p class="help" id="kmVxMsg"></p></div>
+      <div class="card kc" id="kmCours"></div>
       <div class="card"><h3>🌍 Traduire</h3>
         <div class="row" style="gap:8px"><select class="field" id="kmDe">${LANG_OPT('fr')}</select><select class="field" id="kmVers">${LANG_OPT('kab')}</select></div>
         <textarea class="field" id="kmTxt" rows="3" style="margin-top:8px"></textarea>
@@ -132,6 +133,20 @@
     $('#kmDic', z).onchange = (e) => maj((r) => { r.dicteeKab = e.target.checked; });
     $('#kmVx', z).onchange = (e) => maj((r) => { r.voixKab = e.target.checked; });
     const zm = $('#kmModeles', z);
+    // 🎓 1.12 : Mode Enseignement (même cœur et même interface que le PC)
+    const zc = $('#kmCours', z);
+    if (zc && window.IvassKabyleCoursUI && window.IvassKabyleCours) {
+      let sess = null;
+      window.IvassKabyleCoursUI.monter(zc, {
+        lire: (x) => parler(x),
+        micro: { dispo: () => !!installes.dictee, demarrer: async () => { sess = await enregistrer(); }, arreter: async () => { const s = sess; sess = null; return s ? s.fin() : ''; } },
+        charger: () => H.N.read('kabyle-cours.json') || {},
+        sauver: (d) => H.N.write('kabyle-cours.json', d),
+        genererLecon: (th, niv) => { const g = window.IvassGarde ? window.IvassGarde.verifier(th) : { ok: true }; if (g && g.ok === false) throw new Error(g.raison || 'Thème refusé par les règles de contenu.'); const C = window.IvassKabyleCours; const m = C.messagesLecon(th, niv); return H.chat({ messages: m, maxTokens: 2000 }); },
+        toast: (m) => H.N.toast(m),
+        cls: { btn: 'btn', petit: 'sm', primaire: 'primary', champ: 'field' },
+      });
+    }
     const redessiner = () => { if (document.body.contains(zm)) zm.innerHTML = htmlModeles(); };
     zm.onclick = async (e) => {
       const b = e.target.closest('button'); if (!b) return;
