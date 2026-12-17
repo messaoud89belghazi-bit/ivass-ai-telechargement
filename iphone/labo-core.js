@@ -151,6 +151,7 @@
     if (prompt.length > 4000) throw new Error('Description trop longue (4000 caractères au plus).');
     const out = { type, prompt, ratio: FORMATS.includes(d.ratio) ? d.ratio : (type === 'image' ? '1:1' : '16:9') };
     if (type === 'video') out.duree = DUREES.includes(Number(d.duree)) ? Number(d.duree) : 5;
+    if (type === 'video' && d.suite === true) out.suite = true; // 🎞 1.10.72 : continuer le dernier film du PC (même histoire, dernière image)
     if (type === 'musique') { // 🎵 1.15 : tempo, tonalité, style et voix du Centre musique
       if (Number(d.bpm) >= 40 && Number(d.bpm) <= 220) out.bpm = Math.round(Number(d.bpm));
       if (/^[A-G](#| flat)? (major|minor)$/.test(d.tonalite || '')) out.tonalite = d.tonalite;

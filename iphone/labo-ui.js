@@ -171,6 +171,7 @@
         <select class="field" id="lbF">${formats(type === 'video' ? '16:9' : '1:1')}</select>
         ${type === 'video' ? `<select class="field" id="lbD">${L.DUREES.map((d) => `<option value="${d}" ${d === duree ? 'selected' : ''}>${d < 60 ? d + ' s' : '1 min'}</option>`).join('')}</select>` : ''}
       </div>
+      ${type === 'video' ? '<label class="help" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="lbSuite"> ➡ Continuer mon dernier film (la suite repart de sa dernière image, mêmes personnages)</label>' : ''}
       <select class="field" id="lbM" style="margin-top:8px"><option value="">Moteur : le meilleur prêt sur le PC</option></select>
       <p class="help" id="lbInfo">🖥 Lecture de l’état du PC…</p>
       <button class="btn primary big" id="lbGo">${type === 'video' ? '🎬 Envoyer au PC' : '🖼 Envoyer au PC'}</button></div><div id="lbOut"></div>`, async (r) => {
@@ -182,6 +183,7 @@
       $('#lbInfo', r).innerHTML = textePc(p).replace(/^<p class="help">|<\/p>$/g, '') + (type === 'video' ? ' Une vidéo de 30 s ou 1 min enchaîne plusieurs clips : comptez plusieurs minutes (ou plus) selon la carte graphique. Vous pouvez fermer ce panneau : le Labo continue de suivre.' : '');
       $('#lbGo', r).onclick = async () => {
         const d = { type, prompt: $('#lbP', r).value, ratio: $('#lbF', r).value, duree: type === 'video' ? Number($('#lbD', r).value) : undefined, moteur: $('#lbM', r).value || undefined };
+        if (type === 'video' && $('#lbSuite', r) && $('#lbSuite', r).checked) d.suite = true;
         const m = liste.find((x) => x.id === d.moteur);
         if (m && m.cloud && !window.confirm(`${m.nom} est un service payant : la création consommera vos crédits chez ce service. Continuer ?`)) return;
         try {

@@ -13,6 +13,13 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🎞 Films qui s'enchaînent sans rupture (3.79)
+Avant, chaque plan d'un film repartait d'une nouvelle image : le personnage « sautait » d'une action à l'autre, et une demande de suite (« montre-la courir ») recommençait une vidéo à zéro.
+- **Scénario continu** : chaque plan commence exactement là où le précédent s'arrête. Ivass écrit lui-même les gestes de transition. Exemple : elle tourne la tête vers le village, voit les camions, serre le sac, se retourne, puis court.
+- **Plans raccordés** : quand l'action continue au même endroit, le plan suivant part de la **dernière image** du plan précédent (même pose, même lumière, même décor). Le fondu est très court sur un raccord et normal sur un changement de lieu.
+- **➡ Continuer ce film** (Vidéo IA et Créer mon projet) : écrivez ce qui se passe ensuite. La suite repart de la dernière image du film, avec la même histoire, les mêmes personnages et le même rendu, puis s'ajoute à la fin du film.
+- **Téléphone** : case « ➡ Continuer mon dernier film » dans Vidéo.
+
 ### 🛡 Grande tournée de contrôle (3.78)
 Ivass AI a été vérifié de A à Z : les 28 menus du PC et les 14 panneaux du téléphone ont été ouverts un par un (aucune erreur), avec un contrôle des certificats, des dépendances et de la sécurité. Ce qui a été corrigé :
 - **Profils (contrôle des utilisateurs)** : une commande qui n'est classée nulle part est maintenant **refusée par défaut** (réservée aux administrateurs). Un profil limité ne peut plus envoyer une sauvegarde de vos clés vers un autre serveur, restaurer une sauvegarde, changer le compte IVASS, couper la biométrie ni lancer une installation depuis l'écran verrouillé.
