@@ -1,10 +1,10 @@
 {
  "format": "ivass-savoir",
  "version": 1,
- "at": "2026-12-17T11:01:33.791Z",
+ "at": "2026-12-18T10:37:54.655Z",
  "app": "apprentissage-quotidien",
- "count": 1803,
- "hash": "dc4e81f92824d012a9706b94b56d9b1c",
+ "count": 1832,
+ "hash": "068722da526ef6f7e875db57b6b44a7f",
  "parts": [
   {
    "file": "base-arts.json",
@@ -85,11 +85,6 @@
    "file": "base-technique.json",
    "hash": "764ea661aa9d6fe0af4bfb5b77939c91",
    "count": 19
-  },
-  {
-   "file": "jour-2026-11-16.json",
-   "hash": "a4e85a117f9495ac45e6357dae5a9feb",
-   "count": 22
   },
   {
    "file": "jour-2026-11-17.json",
@@ -229,6 +224,11 @@
   {
    "file": "jour-2026-12-16.json",
    "hash": "36cb2ce413ccc3a1e8ce97c7701fa6b5",
+   "count": 51
+  },
+  {
+   "file": "jour-2026-12-17.json",
+   "hash": "7e9a8fe6c004a7f03fed1c0906c54538",
    "count": 51
   }
  ],
