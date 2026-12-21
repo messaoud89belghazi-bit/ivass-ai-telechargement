@@ -1,95 +1,90 @@
 {
  "format": "ivass-savoir",
  "version": 1,
- "at": "2026-12-20T10:13:12.917Z",
+ "at": "2026-12-21T11:57:07.855Z",
  "app": "apprentissage-quotidien",
  "count": 1832,
- "hash": "a3768698e7c8afcfc3e97656f4f93fcf",
+ "hash": "b05e355442b06319193ddc345583d683",
  "parts": [
   {
    "file": "base-arts.json",
-   "hash": "307303ee5d7ad3dfe528514019d759ea",
+   "hash": "2992d55798910297fe5ee4e0fad99ce7",
    "count": 24
   },
   {
    "file": "base-cuisine.json",
-   "hash": "c57b343b6dd0b5a8cb5a46e92219a414",
+   "hash": "9b47c969efd0a28f3084a827d94ba4f3",
    "count": 19
   },
   {
    "file": "base-droit.json",
-   "hash": "1910e459b362d903829030998f2c6cda",
+   "hash": "12f00e678340f16777e95e56ec39a85c",
    "count": 21
   },
   {
    "file": "base-economie.json",
-   "hash": "627984073c9e015c69aef4448e2a4282",
+   "hash": "870d011ca93fd788cb3d37afb8402aaf",
    "count": 25
   },
   {
    "file": "base-geographie.json",
-   "hash": "3215f349bfe32dce738f2cc9b7cf067b",
+   "hash": "1c8d1aa9dc6f94a6e97a753d9b2d2934",
    "count": 25
   },
   {
    "file": "base-histoire.json",
-   "hash": "b4414fd7952ec7ce48da44e4a54ba444",
+   "hash": "1c1657b8405276580f71d9d0f4fd6197",
    "count": 25
   },
   {
    "file": "base-langue.json",
-   "hash": "9a018e1703c027b2fad46a256b048fb2",
+   "hash": "42f640180d6690bdb58133e9fbcdfb90",
    "count": 18
   },
   {
    "file": "base-maths.json",
-   "hash": "bb2ee9de9673df7109bef3191c7daa25",
+   "hash": "6567878cf85dd3b760e67f4bf0583e39",
    "count": 20
   },
   {
    "file": "base-nature.json",
-   "hash": "821e3494c4776c8d3f9318777ae29242",
+   "hash": "90ad57ded588b6fe9b210f7ff2424fe2",
    "count": 19
   },
   {
    "file": "base-numerique.json",
-   "hash": "ddc144bacc559b082fe496caf52c7747",
+   "hash": "d4a2b7f06a407a810301fea903ebbae0",
    "count": 25
   },
   {
    "file": "base-philosophie.json",
-   "hash": "3e88d9ad64e5585f6553260aeadd6aae",
+   "hash": "23e97ff143e1e3d945b3d4deaa51dc1f",
    "count": 21
   },
   {
    "file": "base-pratique.json",
-   "hash": "32f7a91756cb1b51da6540afe0d34752",
+   "hash": "11c43eb44bb16fbd288697c4c6e69222",
    "count": 15
   },
   {
    "file": "base-sante.json",
-   "hash": "21244c6ea065582a2c96c817f80a4551",
+   "hash": "9c0d890081e391709db61dd5282973df",
    "count": 24
   },
   {
    "file": "base-sciences.json",
-   "hash": "1ff137f8f595cfe594bf0b269a2ad7a8",
+   "hash": "95e487b5064ac39f784b8d06dfbc90d5",
    "count": 25
   },
   {
    "file": "base-sport.json",
-   "hash": "44e7ba5db674258b0483b46ffa9fbda9",
+   "hash": "abedbde9d8b344584a0d3afdc8b02c4d",
    "count": 20
   },
   {
    "file": "base-technique.json",
-   "hash": "764ea661aa9d6fe0af4bfb5b77939c91",
+   "hash": "e0e0f10cd865539205ed87e446a5d3b7",
    "count": 19
-  },
-  {
-   "file": "jour-2026-11-19.json",
-   "hash": "54c1f3001ae92ae7376ddea33c05315c",
-   "count": 50
   },
   {
    "file": "jour-2026-11-20.json",
@@ -230,6 +225,11 @@
    "file": "jour-2026-12-19.json",
    "hash": "4324055af89f70d4955584f8f2a032de",
    "count": 52
+  },
+  {
+   "file": "jour-2026-12-20.json",
+   "hash": "36ee001c24107ac21da2d12cc33c758c",
+   "count": 50
   }
  ],
  "licence": "Textes issus de Wikipédia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.fr) ; source et lien conservés dans chaque fiche."
