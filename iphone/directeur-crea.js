@@ -135,6 +135,9 @@
     [/\banime|manga/, { tags: 'Anime opening, energetic J-rock, bright guitars, soaring vocals', bpm: 150, ton: 'E major' }],
     [/\bjeu video|chiptune|8 ?bits/, { tags: 'Video game soundtrack, adventurous, synth leads', bpm: 120, ton: 'C major' }],
   ];
+  GENRES.splice(6, 0, // 3.111
+    [/\bresist|\bmaquis|\brevolt/, { tags: 'Mountain resistance song, large tbel war drums, bendir, ghaita oboe, male choir, proud and defiant', bpm: 96, ton: 'D minor' }], [/\baction\b|\bpoursuite|\bcombat/, { tags: 'Action film score, driving string ostinato, taiko drums, brass stabs, relentless', bpm: 145, ton: 'D minor' }],
+    [/\bdram(e|atique)|\btragi/, { tags: 'Drama film score, felt piano, solo cello, warm strings, restrained and moving', bpm: 64, ton: 'A minor' }], [/\bamour|\bromant/, { tags: 'Romantic love theme, nylon guitar, piano, soft strings, tender', bpm: 76, ton: 'C major' }]);
   const INSTRUMENTS = [[/\bguitare/, 'guitar'], [/\bpiano/, 'piano'], [/\bviolon/, 'violin'], [/\bmandole/, 'mandole'], [/\bluth|oud/, 'oud'], [/\bderbouka|darbuka/, 'darbuka'], [/\bbendir/, 'bendir'], [/\bflute|ajouwaq|gasba/, 'flute'], [/\bbatterie/, 'drums'], [/\bsynth/, 'synthesizer'], [/\bchoeur|chorale/, 'choir'], [/\bcordes/, 'strings'], [/\bcuivres|trompette/, 'brass']];
   const VOIX = [[/\bvoix (d )?homme|masculine|chanteur\b/, 'male vocals'], [/\bvoix (de )?femme|feminine|chanteuse/, 'female vocals'], [/\benfant/, 'children choir'], [/\binstrumental|sans voix|sans paroles/, 'instrumental']];
   const CIBLES = { spotify: 'Spotify (-14 LUFS)', youtube: 'YouTube (-14 LUFS)', tiktok: 'TikTok / Reels (-14 LUFS, accroche dès 2 s)', cinema: 'cinéma (-24 LUFS, grande dynamique)', podcast: 'podcast (-16 LUFS)', jeu: 'jeu vidéo (boucle sans coupure)' };

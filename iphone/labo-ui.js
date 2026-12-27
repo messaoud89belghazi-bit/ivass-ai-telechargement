@@ -218,7 +218,7 @@
       let choix = null; // 🎵 1.15 : style composé par le Centre musique (tempo, tonalité)
       if (mu && MU) {
         const sousDe = () => { const c = MU.CATEGORIES.find((x) => x.id === $('#lbCat', r).value) || MU.CATEGORIES[0]; $('#lbSous', r).innerHTML = c.sous.map((x) => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join(''); };
-        const maj = () => { choix = MU.composer({ sous: $('#lbSous', r).value, voix: $('#lbVoix', r).value, ambiance: $('#lbAmb', r).value, paroles: $('#lbParoles', r).value }); $('#lbP', r).value = choix.style; $('#lbTempo', r).textContent = `🥁 ${choix.bpm} BPM · 🎹 ${choix.tonalite}${choix.instrumental ? ' · instrumental' : ''}`; };
+        const maj = () => { choix = MU.composer({ sous: $('#lbSous', r).value, voix: $('#lbVoix', r).value, ambiance: $('#lbAmb', r).value, paroles: $('#lbParoles', r).value }); $('#lbP', r).value = choix.style; $('#lbTempo', r).textContent = `🥁 ${choix.bpm} BPM · 🎹 ${choix.tonalite}${choix.instrumental ? ' · instrumental' : ''}${(MU.sousCategorie(choix.sous) || {}).note ? ' — ' + MU.sousCategorie(choix.sous).note : ''}`; };
         const anP = () => { const a = MU.analyserParoles($('#lbParoles', r).value); $('#lbAnParoles', r).innerHTML = a.vers ? `${a.vers} vers · ${a.sections.map((x) => esc(x.nom)).join(' → ')} · ${a.syllabesMoy} syllabes/vers · ≈ ${a.dureeChantee} s chantées${a.conseils.map((c) => `<br>💡 ${esc(c)}`).join('')}` : 'Pas de paroles : instrumental.'; };
         $('#lbCat', r).onchange = () => { sousDe(); maj(); };
         for (const id of ['#lbSous', '#lbVoix', '#lbAmb', '#lbParoles']) $(id, r).onchange = maj;
@@ -263,7 +263,7 @@
       brancherRetour(r);
       const p = H.pcRelie() ? await lirePresence(true) : null;
       const projets = (p && p.creations && p.creations.projets) || [];
-      const ETATS = { nouveau: 'nouveau', 'en-cours': '⏳ en cours', arrete: '⏸ arrêté', fini: '✅ terminé', echec: '⚠ échec' };
+      const ETATS = { nouveau: 'nouveau', 'en-cours': '⏳ en cours', arrete: '⏸ arrêté', fini: '✅ terminé', echec: '⚠ échec', pret: '📋 à relire sur le PC', erreur: '⚠ erreur' };
       $('#lbProjets', r).innerHTML = projets.length ? `<div class="card"><h3>📁 Mes projets sur le PC</h3>${projets.map((x) => `<div class="lb-job"><b>🚀 ${esc(x.titre)}</b> <small class="muted">${esc(ETATS[x.etat] || x.etat)}${x.attendu ? ` · ${+x.faits || 0}/${+x.attendu || 0} plans · ${+x.pourcent || 0} %` : ''}</small>
         <small class="muted">🔍 ${+x.refaits || 0} plan(s) refait(s) automatiquement · ${x.signales ? `<b>${+x.signales || 0} signalé(s)</b>` : 'aucun défaut restant'}</small>
         ${x.signales && x.etat !== 'en-cours' ? `<button class="btn sm" data-refaire="${esc(x.id)}">🔁 Refaire les plans signalés</button>` : ''}</div>`).join('')}</div>` : '';

@@ -26,8 +26,8 @@
   function loadDict(code) {
     const l = I18.info(code), base = l.full ? code : 'en';
     const dicts = () => window.IvassI18nDicts || {};
-    const ready = base === 'fr' || dicts()[base] ? Promise.resolve() : new Promise((res) => { const sc = document.createElement('script'); sc.src = 'i18n/' + base + '.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); });
-    return ready.then(() => Object.assign({}, dicts()[base] || {}, (!l.full && N.read('i18n-' + code + '.json')) || {}));
+    const charger = (b) => (b === 'fr' || dicts()[b] ? Promise.resolve() : new Promise((res) => { const sc = document.createElement('script'); sc.src = 'i18n/' + b + '.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); }));
+    return Promise.all([charger(base), base === 'fr' ? null : charger('en')]).then(() => Object.assign({}, base === 'fr' ? {} : dicts().en || {}, dicts()[base] || {}, (code !== 'fr' && N.read('i18n-' + code + '.json')) || {}));
   }
   const LANG = I18.setup({
     load: loadDict,
@@ -1007,7 +1007,7 @@
     if (langJob) return;
     const usable = S.settings.providers.filter((p) => p.enabled !== false && p.model);
     if (!usable.length) { msg.textContent = T('Ajoutez d’abord une IA (même sans clé) pour traduire l’interface.'); return; }
-    const keys = await loadCatalog();
+    const livre = I18.info(code).full ? (window.IvassI18nDicts || {})[code] || {} : {}, keys = (await loadCatalog()).filter((k) => !livre[k]);
     const have = N.read('i18n-' + code + '.json') || {};
     langJob = new AbortController();
     msg.textContent = T('Traduction de l’interface : {} / {} textes…', Object.keys(have).length, keys.length);
@@ -1031,8 +1031,8 @@
     const paint = () => {
       const l = I18.info(LANG.lang);
       const ai = N.read('i18n-' + l.code + '.json') || {};
-      $('#langAiRow', r).classList.toggle('hidden', !!l.full);
-      msg.textContent = l.full ? '' : T('{} textes traduits par votre IA ; le reste s’affiche en anglais. Seuls les textes de l’interface sont envoyés à l’IA.', Object.keys(ai).length);
+      $('#langAiRow', r).classList.toggle('hidden', l.code === 'fr' || l.code === 'en');
+      msg.textContent = l.code === 'fr' || l.code === 'en' ? '' : l.full ? T('Les textes récents s’affichent en anglais. Votre IA peut les traduire : seuls les textes de l’interface lui sont envoyés.') : T('{} textes traduits par votre IA ; le reste s’affiche en anglais. Seuls les textes de l’interface sont envoyés à l’IA.', Object.keys(ai).length);
     };
     sel.onchange = async () => {
       await LANG.use(sel.value, true); paint();

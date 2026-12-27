@@ -5,7 +5,8 @@
   else root.IvassMusique = factory();
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const s = (id, nom, style, bpm, ton) => ({ id, nom, style, bpm, ton });
+  // plus (3.111) : note (ce que c'est), seul (ce qu'on joue quand il n'y a pas de paroles, pour un style fait pour la voix), patine (son d'époque proposé)
+  const s = (id, nom, style, bpm, ton, plus) => ({ id, nom, style, bpm, ton, ...plus });
   const CATEGORIES = [
     { id: 'kabyle', icone: '🏔', nom: 'Kabyle et amazigh', sous: [
       s('kabyle-fete', 'Kabyle festif (urar)', 'Kabyle folk wedding music, mandole, bendir frame drum, derbouka, ghaita oboe, ajouwaq reed flute, joyful handclaps, group vocals, zgharit', 118, 'D minor'),
@@ -15,12 +16,46 @@
       s('chaoui', 'Chaoui (Aurès)', 'Chaoui Berber music from Aures, gasba reed flute, bendir, powerful vocals, trance-like rhythm', 110, 'D minor'),
       s('desert', 'Blues du désert (touareg)', 'Tuareg desert blues, electric guitar, tinde drum, hand claps, hypnotic groove, call and response vocals', 104, 'E minor'),
     ] },
+    { id: 'kabyle-ancien', icone: '🏺', nom: 'Kabyle ancien (vers 1900)', sous: [
+      s('kab1900-isefra', 'Isefra, poèmes chantés', 'Early 1900s Kabyle sung poetry, solo elderly male voice, free rhythm, long ornamented melismatic phrases, narrow modal melody, stone room, unaccompanied', 58, 'D minor', { seul: 'solo ajouaq reed flute playing a slow free-rhythm Kabyle modal melody, stone room, sparse', patine: 'cylindre', note: 'Le poète dit et chante ses vers, sans instrument, dans l’esprit de Si Mohand ou-Mhand (mort en 1905).' }),
+      s('kab1900-berger', 'Flûte du berger (ajouaq)', 'Solo Kabyle shepherd reed flute ajouaq, breathy tone, free rhythm, modal ornaments, mountain echo, wind, very sparse', 62, 'E minor', { patine: 'cylindre', note: 'Flûte de roseau seule, dans la montagne.' }),
+      s('kab1900-idebbalen', 'Idebbalen (tambours et ghaita)', 'Traditional Kabyle idebbalen troupe, two loud ghaita oboes in unison, large tbel double-headed drums, bendir frame drum, outdoor village celebration, raw, driving 6/8', 112, 'D minor', { patine: 'cylindre', note: 'La troupe des fêtes : hautbois ghaita, gros tambours, bendir.' }),
+      s('kab1900-urar', 'Urar des femmes', 'Traditional Kabyle women urar, group female vocals call and response, bendir frame drum, hand claps, ululation, 6/8, courtyard, no modern instruments', 116, 'A minor', { seul: 'bendir frame drums and hand claps in 6/8, courtyard, traditional Kabyle women celebration rhythm', patine: 'cylindre', note: 'Chant de fête des femmes, réponses en chœur, bendir et mains.' }),
+      s('kab1900-henne', 'Tibugharin (chants du henné)', 'Kabyle henna ceremony praise songs, solo woman answered by women choir, slow solemn 6/8, unaccompanied, ululation, tender', 66, 'D minor', { seul: 'slow solemn bendir frame drum and soft ajouaq reed flute, henna ceremony mood', patine: 'cylindre', note: 'Chants de bénédiction pour les mariés, lents et solennels.' }),
+      s('kab1900-azuzen', 'Azuzen (berceuse)', 'Traditional Kabyle lullaby, intimate solo mother voice, very soft, rocking rhythm, unaccompanied, small stone house', 56, 'A minor', { seul: 'very soft solo reed flute lullaby, rocking rhythm, intimate', patine: 'cylindre', note: 'La mère endort son enfant.' }),
+      s('kab1900-amour', 'Ahiha (chant d’amour)', 'Old Kabyle women love song, solo female voice, short verses, ornamented, longing, unaccompanied, outdoor spring echo', 64, 'E minor', { seul: 'solo ajouaq reed flute, longing ornamented love melody, outdoor echo', patine: 'cylindre', note: 'Courts couplets d’amour des femmes, chantés loin des oreilles.' }),
+      s('kab1900-travail', 'Chants de travail (tiwizi)', 'Kabyle olive harvest work song, leader and group vocals call and response, steady stamping rhythm, wooden sticks, outdoor, unaccompanied', 84, 'G minor', { seul: 'steady stamping and wooden sticks work rhythm, bendir frame drum, outdoor', patine: 'cylindre', note: 'Olives, moisson, entraide : un meneur, un groupe.' }),
+      s('kab1900-adekker', 'Adekker (chant religieux)', 'Kabyle religious brotherhood vigil chant, deep male choir in unison, call and response, slow hypnotic repetition, unaccompanied, reverberant hall', 60, 'D minor', { seul: 'deep slow drone and low frame drum, solemn vigil mood, reverberant hall', patine: 'cylindre', note: 'Veillées chantées des confréries, voix d’hommes à l’unisson.' }),
+      s('kab1900-conte', 'Veillée et conte (tamacahut)', 'Quiet Kabyle fireside storytelling underscore, soft ajouaq reed flute, gentle bendir touches, crackling fire, warm and mysterious', 60, 'A minor', { note: 'Fond discret pour raconter une histoire au coin du feu.' }),
+      s('kab1940-exil', 'Chanson de l’exil (Paris, années 1930-50)', '1940s Algerian immigrant cafe song in Paris, male vocals, mandole, violin, darbuka, accordion touch, nostalgic exile, intimate live recording', 88, 'G minor', { patine: '78tours', note: 'Les cafés d’émigrés. Le mandole n’apparaît que dans les années 1930 : il est donc ici, pas dans les styles de 1900.' }),
+      s('kab-hybride', 'Kabyle ancien et orchestre (film)', 'Cinematic score blending ancient Kabyle ajouaq reed flute, bendir and ghaita with dark strings and low drones, epic mountain landscape', 78, 'D minor', { note: 'Pour un film historique : instruments anciens et cordes de cinéma.' }),
+    ] },
+    { id: 'resistance', icone: '✊', nom: 'Résistance et mémoire', sous: [
+      s('res-kabyle-1871', 'Résistance kabyle (1857-1871)', 'Kabyle mountain resistance song, deep male group vocals, large tbel war drums, ghaita oboe calls, bendir, proud and defiant, 19th century, no modern instruments', 92, 'D minor', { patine: 'cylindre', seul: 'large tbel war drums, ghaita oboe calls, bendir, proud and defiant mountain resistance', note: 'L’esprit des soulèvements du XIXe siècle : tambours, ghaita, voix d’hommes.' }),
+      s('res-maquis', 'Marche des maquisards (années 1950)', 'Determined march of mountain fighters, male choir, snare drum, low strings, acoustic guitar, 1950s, courage, steady footsteps rhythm', 104, 'D minor', { patine: 'radio' }),
+      s('res-femmes', 'Femmes de la résistance', 'Courageous solo female vocals, frame drum heartbeat, reed flute, rising strings, dignity and determination, cinematic', 80, 'A minor'),
+      s('res-clandestin', 'Mission clandestine (tension)', 'Tense resistance film underscore, muted bendir pulse, low cello ostinato, whispering reed flute, heartbeat bass drum, danger, restrained', 88, 'C minor'),
+      s('res-hymne', 'Hymne solennel', 'Solemn anthem, full choir, brass, snare drum rolls, timpani, strings, dignified and uplifting', 84, 'C major'),
+      s('res-martyrs', 'Hommage aux disparus', 'Mournful memorial music, solo violin, distant choir, slow frame drum, funeral procession, respectful silence between phrases', 54, 'C minor'),
+      s('res-prison', 'Chant de prison', 'Prison song, lone male vocals, bare stone reverb, slow foot stomps and chain-like percussion, sorrow and defiance', 66, 'E minor', { seul: 'slow foot stomps, chain-like percussion, lone mournful violin, bare stone reverb' }),
+      s('res-exil', 'Exilés et déportés', 'Song of deported exiles, sea waves, slow accordion drone, ajouaq reed flute, nostalgic male vocals, longing for the homeland', 68, 'G minor'),
+      s('res-partisans', 'Partisans (Europe, années 1940)', '1940s partisan song, whistled melody, male choir, snare drum, accordion, marching rhythm, clandestine then powerful', 100, 'E minor', { patine: '78tours' }),
+      s('res-liberte', 'Jour de la liberté', 'Joyful liberation celebration, ululations, drums, ghaita oboe, brass, crowd clapping, triumphant and emotional', 120, 'D major'),
+      s('res-contestation', 'Chanson contestataire', 'Protest song, acoustic guitar, harmonica, sincere storytelling vocals, crowd joining the chorus', 98, 'G major'),
+    ] },
     { id: 'maghreb', icone: '🪕', nom: 'Maghreb', sous: [
       s('chaabi', 'Chaâbi algérois', 'Algerian chaabi, mandole, banjo, piano, violin, derbouka, tar, nostalgic soulful vocals', 92, 'G minor'),
       s('rai', 'Raï', 'Algerian rai, synthesizer, darbuka, drum machine, accordion, gasba flute, energetic emotional vocals', 108, 'A minor'),
       s('andalou', 'Andalou (nouba)', 'Andalusian nouba, oud, rebab, violin, qanun, tar frame drum, mandole, refined classical vocals', 80, 'D minor'),
       s('gnawa', 'Gnawa', 'Gnawa trance music, guembri bass lute, qraqeb metal castanets, hand claps, call and response chants', 112, 'F minor'),
       s('malouf', 'Malouf', 'Tunisian malouf, oud, violin, ney, darbuka, tar, ensemble vocals, elegant', 88, 'C minor'),
+      s('hawzi', 'Hawzi (Tlemcen)', 'Algerian hawzi from Tlemcen, rebab, violin, mandolin, tar, darbuka, gentle poetic vocals', 84, 'G major'),
+      s('rai-80', 'Raï des années 80', '1980s Algerian pop rai, analog synths, drum machine, trumpet, bass, rebellious vocals', 112, 'A minor'),
+      s('staifi', 'Staïfi (Sétif)', 'Algerian staifi party music, fast synthesizer zorna melody, darbuka, energetic male vocals, dance', 140, 'D minor'),
+      s('ahellil', 'Ahellil (Gourara)', 'Ahellil from Gourara oasis, slow group vocals in a circle, bengri lute, flute, hand claps, hypnotic, nocturnal', 72, 'D minor', { seul: 'bengri lute, low flute, slow hypnotic hand claps, nocturnal oasis circle' }),
+      s('chaabi-marocain', 'Chaâbi marocain', 'Moroccan chaabi, violin held upright, darbuka, bendir, call and response vocals, 6/8 festive', 128, 'A minor'),
+      s('ahidous', 'Ahidous (Moyen Atlas)', 'Middle Atlas ahidous, large group vocals, many bendir frame drums, slow to fast 5/8 groove, outdoor dance', 100, 'E minor', { seul: 'many bendir frame drums in a slow to fast 5/8 groove, outdoor Amazigh dance' }),
+      s('mezoued', 'Mezoued (Tunisie)', 'Tunisian mezoued bagpipe, darbuka, bendir, popular party vocals, raw energy', 124, 'D minor'),
     ] },
     { id: 'orient', icone: '🌙', nom: 'Orient', sous: [
       s('oriental', 'Oriental', 'Oriental Arabic music, oud, qanun, ney flute, riq, darbuka, string ensemble, maqam melody', 90, 'D minor'),
@@ -36,18 +71,53 @@
       s('trap', 'Trap', 'Trap beat, 808 bass, fast hi-hats, dark synths, modern rap vocals', 140, 'C minor'),
       s('electro', 'Électro / house', 'Deep house, four on the floor kick, warm bass, chords, vocal chops, club mix', 124, 'A minor'),
       s('lofi', 'Lo-fi', 'Lo-fi hip-hop, vinyl crackle, mellow jazzy piano, soft drums, relaxing', 75, 'D major'),
+      s('rap-kabyle', 'Rap kabyle', 'Kabyle hip-hop, trap drums, sampled mandole riff, bendir accents, deep bass, assertive rap vocals', 92, 'D minor'),
+      s('drill', 'Drill', 'Drill beat, sliding 808 bass, sharp hi-hats, dark piano, aggressive rap vocals', 142, 'C# minor'),
+      s('rap-melo', 'Rap mélodique', 'Melodic rap, emotional guitar loop, soft 808, autotuned vocals', 130, 'G minor'),
+      s('techno', 'Techno', 'Driving techno, hard kick, hypnotic synth loop, warehouse atmosphere', 132, 'A minor'),
+      s('trance', 'Trance', 'Uplifting trance, supersaw leads, rolling bass, euphoric breakdown', 138, 'E minor'),
+      s('dnb', 'Drum and bass', 'Drum and bass, fast breakbeat, deep reese bass, atmospheric pads', 174, 'F minor'),
+      s('phonk', 'Phonk', 'Phonk, distorted cowbell melody, heavy 808, dark drift energy', 150, 'C# minor'),
+      s('indie-pop', 'Pop indépendante', 'Indie pop, dreamy guitars, soft drums, warm synths, intimate vocals', 108, 'D major'),
+      s('chanson-fr', 'Chanson française', 'French chanson, accordion, piano, acoustic guitar, expressive storytelling vocals', 96, 'A minor'),
+      s('soul', 'Soul', 'Classic soul, horn section, organ, warm bass, passionate vocals', 92, 'G major'),
+      s('gospel', 'Gospel', 'Gospel, powerful choir, Hammond organ, piano, claps, uplifting', 88, 'A# major'),
     ] },
     { id: 'monde', icone: '🌍', nom: 'Musiques du monde', sous: [
       s('afrobeat', 'Afrobeat', 'Afrobeat, highlife guitar, horns, talking drum, groovy bass, joyful vocals', 108, 'G major'),
       s('flamenco', 'Flamenco', 'Flamenco, nylon guitar rasgueado, palmas hand claps, cajon, passionate vocals', 110, 'E minor'),
       s('reggae', 'Reggae', 'Reggae, offbeat guitar skank, deep bass, one drop drums, organ, relaxed vocals', 76, 'G major'),
       s('bossa', 'Bossa nova', 'Bossa nova, nylon guitar, soft brushes, upright bass, gentle vocals', 128, 'D major'),
+      s('amapiano', 'Amapiano', 'Amapiano, log drum bass, soft piano chords, shakers, laid-back groove', 113, 'F minor'),
+      s('coupe-decale', 'Coupé-décalé', 'Ivorian coupe-decale, fast percussion, guitar loops, party chants', 130, 'G major'),
+      s('soukous', 'Rumba congolaise et soukous', 'Congolese soukous, sparkling interlocking guitars, rolling bass, joyful vocals', 124, 'C major'),
+      s('mandingue', 'Mandingue (kora)', 'Mandinka music, kora harp, balafon, calabash, warm griot vocals', 92, 'F major'),
+      s('zouk', 'Zouk', 'Zouk love, soft synths, zouk drum pattern, warm bass, romantic vocals', 94, 'G major'),
+      s('salsa', 'Salsa', 'Salsa, brass section, montuno piano, congas, timbales, energetic vocals', 180, 'A minor'),
+      s('samba', 'Samba', 'Brazilian samba, surdo, tamborim, cavaquinho, carnival energy', 100, 'D major'),
+      s('tango', 'Tango', 'Argentine tango, bandoneon, violin, piano, dramatic staccato rhythm', 122, 'D minor'),
+      s('reggaeton', 'Reggaeton', 'Reggaeton, dembow rhythm, deep bass, catchy synth, Latin vocals', 95, 'B minor'),
+      s('fado', 'Fado', 'Portuguese fado, Portuguese guitar, nylon guitar, melancholic vocals', 72, 'A minor'),
+      s('rebetiko', 'Rebetiko (Grèce)', 'Greek rebetiko, bouzouki, baglamas, guitar, smoky tavern vocals', 82, 'D minor'),
+      s('balkans', 'Fanfare des Balkans', 'Balkan brass band, fast trumpets, tuba, davul drum, wild wedding energy', 150, 'D minor'),
+      s('celtique', 'Celtique', 'Celtic folk, fiddle, tin whistle, bodhran, acoustic guitar, lively reel', 116, 'D major'),
+      s('indien', 'Inde classique', 'Indian classical raga, sitar, tabla, tanpura drone, gradual acceleration', 88, 'C# minor'),
+      s('bollywood', 'Bollywood', 'Bollywood dance song, dhol, tabla, strings, bright synths, celebratory vocals', 128, 'A minor'),
+      s('japon', 'Japon traditionnel', 'Japanese traditional music, koto, shakuhachi flute, sparse taiko, calm garden', 66, 'D minor'),
+      s('chine', 'Chine traditionnelle', 'Chinese traditional music, erhu, guzheng, bamboo flute, graceful pentatonic melody', 76, 'G major'),
+      s('kpop', 'K-pop', 'K-pop, punchy electronic drums, bright synths, sudden switches, catchy group vocals', 124, 'F# minor'),
     ] },
     { id: 'rock-jazz', icone: '🎸', nom: 'Rock, folk et jazz', sous: [
       s('rock', 'Rock', 'Rock song, electric guitars, driving drums, bass, energetic vocals', 128, 'E major'),
       s('folk', 'Folk acoustique', 'Acoustic folk, fingerpicked guitar, harmonica, soft percussion, warm storytelling vocals', 96, 'G major'),
       s('jazz', 'Jazz', 'Jazz quartet, piano, upright bass, brushed drums, saxophone, swing feel', 120, 'B flat major'),
       s('blues', 'Blues', 'Blues, electric guitar licks, shuffle rhythm, harmonica, soulful vocals', 84, 'E major'),
+      s('hard-rock', 'Hard rock', 'Hard rock, heavy guitar riffs, powerful drums, screaming guitar solo, raspy vocals', 132, 'A minor'),
+      s('metal', 'Metal', 'Heavy metal, fast distorted guitars, double kick drums, dark and powerful', 160, 'E minor'),
+      s('punk', 'Punk', 'Punk rock, fast power chords, shouted vocals, raw garage sound', 184, 'A major'),
+      s('country', 'Country', 'Country, acoustic guitar, pedal steel, fiddle, warm storytelling vocals', 104, 'G major'),
+      s('jazz-manouche', 'Jazz manouche', 'Gypsy jazz, acoustic rhythm guitars, virtuoso lead guitar, violin, upright bass', 190, 'A minor'),
+      s('jazz-oriental', 'Jazz oriental', 'Oriental jazz, oud, double bass, brushed drums, soft saxophone, modal improvisation', 96, 'D minor'),
     ] },
     { id: 'film', icone: '🎬', nom: 'Film, ambiance et classique', sous: [
       s('epique', 'Épique (bande-annonce)', 'Epic cinematic orchestral, huge drums, brass, choir, rising tension, heroic', 100, 'D minor'),
@@ -56,6 +126,93 @@
       s('piano', 'Piano solo', 'Solo piano, intimate, expressive, natural room', 72, 'A minor'),
       s('ambient', 'Ambient', 'Ambient soundscape, evolving pads, soft textures, calm, spacious reverb', 60, 'D major'),
       s('classique', 'Classique (orchestre)', 'Classical orchestra, strings, woodwinds, French horns, timpani, elegant', 96, 'G major'),
+      s('historique', 'Film historique', 'Historical drama score, solemn strings, solo woodwind, frame drum, wide landscapes, dignity', 76, 'D minor'),
+      s('documentaire', 'Documentaire', 'Documentary underscore, light piano, soft strings, curious and informative, unobtrusive', 92, 'G major'),
+      s('comedie', 'Comédie', 'Playful comedy score, pizzicato strings, clarinet, light percussion, mischievous', 118, 'C major'),
+      s('sf', 'Science-fiction', 'Science fiction score, analog synth pulses, deep drones, cold strings, vast and futuristic', 84, 'C# minor'),
+      s('fantasy', 'Fantastique', 'Fantasy score, harp, celesta, wordless choir, French horns, magical wonder', 86, 'E minor'),
+      s('voyage', 'Voyage', 'Travel film music, acoustic guitar, hand percussion, warm strings, freedom and open road', 106, 'D major'),
+      s('generique-debut', 'Générique de début', 'Main title theme, memorable melody, full orchestra, confident opening, builds to a clear ending', 100, 'D minor'),
+      s('generique-fin', 'Générique de fin', 'End credits music, reflective piano and strings, emotional resolution, warm ending', 82, 'D major'),
+      s('victoire', 'Victoire', 'Victory music, bright brass fanfare, soaring strings, celebratory drums', 122, 'C major'),
+    ] },
+    { id: 'action', icone: '💥', nom: 'Action et aventure', sous: [
+      s('act-poursuite', 'Poursuite', 'Fast chase film score, driving string ostinato, taiko drums, brass stabs, relentless energy', 150, 'D minor'),
+      s('act-combat', 'Combat', 'Intense battle score, heavy percussion, aggressive low brass, distorted bass hits, fast strings', 140, 'C minor'),
+      s('act-hybride', 'Bande-annonce hybride', 'Hybrid trailer music, massive braams, cinematic drums, electronic pulses, rising risers, huge drops', 110, 'D minor'),
+      s('act-kabyle', 'Action kabyle', 'Action score with bendir and tbel war drums, piercing ghaita oboe, fast strings, Kabyle mountain chase, 6/8 drive', 138, 'D minor', { note: 'Tambours et ghaita avec des cordes de cinéma.' }),
+      s('act-infiltration', 'Infiltration', 'Stealth spy music, muted bass groove, soft ticking hi-hats, sneaky pizzicato strings, tension', 96, 'E minor'),
+      s('act-rebours', 'Compte à rebours', 'Countdown tension, ticking clock, pulsing synth bass, rising strings, urgent', 120, 'F minor'),
+      s('act-course', 'Course automobile', 'High speed racing music, electronic rock, overdriven guitars, breakbeat drums, adrenaline', 160, 'E minor'),
+      s('act-heros', 'Super-héros', 'Heroic superhero theme, bold brass melody, soaring strings, powerful drums, triumphant', 118, 'C major'),
+      s('act-aventure', 'Grande aventure', 'Sweeping adventure score, French horns, galloping strings, bright woodwinds, exploration and wonder', 124, 'G major'),
+      s('act-guerre', 'Guerre', 'War film score, military snare drums, dark low brass, sustained strings, explosions of percussion, tragic intensity', 90, 'C minor'),
+      s('act-martial', 'Arts martiaux', 'Martial arts action, taiko drums, shakuhachi flute, sharp plucked strings, sudden silences', 126, 'A minor'),
+      s('act-western', 'Western', 'Spaghetti western, lonely whistle, twangy electric guitar, trumpet, galloping percussion, desert duel', 108, 'D minor'),
+    ] },
+    { id: 'drame', icone: '🎭', nom: 'Drame', sous: [
+      s('dra-intime', 'Drame intime', 'Intimate drama score, felt piano, solo cello, long pauses, fragile and restrained', 62, 'A minor'),
+      s('dra-deuil', 'Deuil', 'Grief, slow solo cello lament, soft strings, distant piano notes, deep sadness', 52, 'C minor'),
+      s('dra-separation', 'Séparation', 'Heartbreaking farewell music, piano and violin, slow build then emptiness', 64, 'E minor'),
+      s('dra-exil', 'Exil et nostalgie', 'Exile drama, ajouaq reed flute over warm strings, soft oud, longing for home, melancholic', 66, 'D minor'),
+      s('dra-famille', 'Secrets de famille', 'Quiet family drama, muted piano, sparse strings, unspoken tension, bittersweet', 70, 'G minor'),
+      s('dra-tragedie', 'Tragédie', 'Tragic orchestral music, swelling strings, mournful choir, heavy timpani, inevitable fate', 60, 'C minor'),
+      s('dra-revelation', 'Révélation', 'Revelation scene, suspended strings, slowly rising harmony, sudden emotional release', 72, 'D minor'),
+      s('dra-souvenir', 'Souvenirs d’enfance', 'Childhood memories, music box, soft piano, warm strings, tender nostalgia', 74, 'F major'),
+      s('dra-guerre', 'Après la guerre', 'Aftermath of war, solo trumpet far away, low strings, empty landscape, sorrow and dignity', 56, 'B flat major'),
+      s('dra-espoir', 'Espoir', 'Hopeful emotional score, piano arpeggios, strings rising from quiet to radiant', 80, 'D major'),
+      s('dra-social', 'Drame social', 'Realistic social drama, sparse acoustic guitar, soft drone, understated and human', 78, 'E minor'),
+    ] },
+    { id: 'amour', icone: '❤️', nom: 'Amour', sous: [
+      s('amo-kabyle', 'Chanson d’amour kabyle', 'Tender Kabyle love song, mandole arpeggios, acoustic guitar, soft violin, gentle derbouka, warm emotional vocals', 84, 'A minor'),
+      s('amo-ballade', 'Ballade d’amour', 'Romantic ballad, piano, soft strings, emotional vocals, big heartfelt chorus', 72, 'C major'),
+      s('amo-duo', 'Duo d’amour', 'Love duet, male and female vocals, acoustic guitar, warm piano, close harmonies', 78, 'G major'),
+      s('amo-guitare', 'Sérénade à la guitare', 'Romantic nylon guitar serenade, warm summer night, delicate and intimate', 80, 'E minor'),
+      s('amo-impossible', 'Amour impossible', 'Impossible love theme, yearning violin, piano, swelling strings, unresolved ending', 66, 'C# minor'),
+      s('amo-oriental', 'Romance orientale', 'Oriental romance, oud, qanun, ney flute, lush string ensemble, passionate vocals', 76, 'D minor'),
+      s('amo-slow', 'Slow années 60-70', '1960s slow dance love song, tremolo guitar, organ, doo-wop backing vocals, 12/8 feel', 68, 'F major', { patine: 'vinyle' }),
+      s('amo-bolero', 'Boléro', 'Romantic bolero, nylon guitars, bongos, soft trumpet, velvet vocals', 90, 'A minor'),
+      s('amo-rnb', 'Slow R&B', 'Sensual slow R&B, electric piano, deep bass, finger snaps, silky vocals', 70, 'E minor'),
+      s('amo-valse', 'Valse romantique', 'Romantic waltz in 3/4, strings, accordion, elegant and dreamy', 108, 'D major'),
+      s('amo-premier', 'Premier regard', 'First love, light ukulele, glockenspiel, soft piano, innocent and smiling', 100, 'G major'),
+      s('amo-rupture', 'Rupture', 'Breakup song, lonely piano, breathy vocals, rainy mood, quiet pain', 68, 'A minor'),
+    ] },
+    { id: 'ambiance', icone: '🌿', nom: 'Ambiance et détente', sous: [
+      s('amb-djurdjura', 'Montagnes du Djurdjura', 'Mountain ambience, distant ajouaq reed flute, soft wind pads, slow drone, wide open space, dawn', 60, 'D minor'),
+      s('amb-nuit', 'Nuit étoilée', 'Night ambience, warm pads, sparse piano, crickets, gentle stillness', 58, 'E minor'),
+      s('amb-pluie', 'Pluie à la fenêtre', 'Rainy day ambience, soft rain, mellow piano, warm low pads', 64, 'F major'),
+      s('amb-mer', 'Bord de mer', 'Seaside ambience, slow waves, airy pads, soft guitar harmonics, peaceful', 62, 'G major'),
+      s('amb-desert', 'Désert', 'Desert ambience, low drone, distant ney flute, warm wind, vast and hypnotic', 58, 'D minor'),
+      s('amb-cafe', 'Café', 'Cozy coffee shop background, soft jazz guitar, brushed drums, upright bass', 92, 'C major'),
+      s('amb-meditation', 'Méditation', 'Meditation music, singing bowls, long evolving pads, no beat, deep calm', 50, 'C major'),
+      s('amb-sommeil', 'Sommeil', 'Deep sleep music, very slow soft pads, no percussion, dark and warm', 45, 'A major'),
+      s('amb-concentration', 'Concentration', 'Focus music, soft repetitive piano patterns, light electronic textures, steady and unobtrusive', 86, 'A minor'),
+      s('amb-espace', 'Espace', 'Space ambient, deep synth drones, shimmering textures, infinite reverb, weightless', 55, 'C# minor'),
+      s('amb-marche', 'Vieux marché', 'Old Mediterranean market ambience, light oud, darbuka touches, lively crowd atmosphere, sunny', 98, 'G major'),
+      s('amb-lounge', 'Lounge', 'Lounge chill, smooth Rhodes, soft bass, light percussion, elegant evening', 94, 'E minor'),
+    ] },
+    { id: 'peur', icone: '🕯', nom: 'Peur et mystère', sous: [
+      s('peu-horreur', 'Horreur', 'Horror score, dissonant strings, low rumbles, scraping metal, sudden stingers, dread', 70, 'C minor'),
+      s('peu-fantome', 'Maison hantée', 'Haunted house, detuned music box, ghostly wordless choir, creaking textures, cold reverb', 62, 'F# minor'),
+      s('peu-enquete', 'Enquête policière', 'Crime investigation underscore, muted piano, pulsing bass, subtle electronic ticks, suspicion', 88, 'D minor'),
+      s('peu-noir', 'Film noir', 'Film noir jazz, smoky saxophone, upright bass, brushed drums, muted trumpet, rainy city night', 76, 'C minor'),
+      s('peu-legende', 'Légende et sorcellerie', 'Dark folk legend, frame drum, low flute, whispering textures, ancient ritual, mysterious', 74, 'D minor'),
+      s('peu-thriller', 'Thriller psychologique', 'Psychological thriller, high sustained strings, heartbeat pulse, unsettling piano fragments', 80, 'G# minor'),
+    ] },
+    { id: 'epoques', icone: '📻', nom: 'Époques', sous: [
+      s('epo-medieval', 'Médiéval', 'Medieval music, lute, hurdy-gurdy, recorder, frame drum, modal melody, tavern', 104, 'D minor'),
+      s('epo-renaissance', 'Renaissance', 'Renaissance consort, viols, lute, recorders, courtly dance', 96, 'G major'),
+      s('epo-baroque', 'Baroque', 'Baroque chamber music, harpsichord, violins, cello continuo, ornate counterpoint', 100, 'D major'),
+      s('epo-romantique', 'Romantique (XIXe siècle)', '19th century romantic orchestra, expressive strings, solo piano, rich harmonies', 80, 'E minor'),
+      s('epo-ragtime', 'Ragtime (1900)', 'Ragtime piano, 1900s, syncopated right hand, stride bass, cheerful upright piano', 104, 'C major', { patine: 'cylindre' }),
+      s('epo-1920', 'Années folles (1920)', '1920s hot jazz, clarinet, banjo, tuba, muted cornet, charleston rhythm', 200, 'F major', { patine: '78tours' }),
+      s('epo-swing', 'Swing (1930-40)', '1930s big band swing, brass section, clarinet solo, walking bass, ride cymbal', 168, 'B flat major', { patine: '78tours' }),
+      s('epo-musette', 'Musette et guinguette', 'French musette accordion waltz, guitar, upright bass, Parisian ballroom', 176, 'A minor', { patine: '78tours' }),
+      s('epo-rocknroll', 'Rock’n’roll (1950)', '1950s rock and roll, slapback guitar, boogie piano, upright bass, upbeat drums, lively vocals', 168, 'A major', { patine: 'radio' }),
+      s('epo-yeye', 'Années 60', '1960s beat pop, jangly guitars, organ, tambourine, close harmony vocals', 132, 'E major', { patine: 'vinyle' }),
+      s('epo-funk', 'Funk et disco (1970)', '1970s disco funk, slap bass, wah guitar, string stabs, four on the floor, joyful vocals', 118, 'E minor', { patine: 'vinyle' }),
+      s('epo-synthwave', 'Synthwave (1980)', '1980s synthwave, analog synths, gated reverb drums, arpeggiated bass, neon night drive', 110, 'A minor'),
+      s('epo-eurodance', 'Eurodance (1990)', '1990s eurodance, bright synth riffs, pounding kick, energetic female hook vocals', 138, 'A minor'),
     ] },
     { id: 'pratique', icone: '🧸', nom: 'Enfants, pub et événements', sous: [
       s('comptine', 'Comptine', 'Children song, ukulele, glockenspiel, claps, cheerful simple melody', 110, 'C major'),
@@ -63,6 +220,12 @@
       s('jingle', 'Jingle publicitaire', 'Upbeat commercial jingle, bright synths, claps, catchy short hook, positive', 120, 'C major'),
       s('corporate', 'Entreprise (présentation)', 'Corporate background music, light piano, plucks, soft drums, inspiring', 105, 'G major'),
       s('mariage', 'Mariage et fête', 'Festive wedding music, percussion, joyful melody, celebratory group vocals', 120, 'D major'),
+      s('jeu-8bits', 'Jeu vidéo 8 bits', 'Chiptune video game music, square wave melody, fast arpeggios, cheerful adventure', 140, 'C major'),
+      s('jeu-rpg', 'Jeu de rôle (exploration)', 'Role playing game exploration theme, flute, harp, warm strings, peaceful village, loopable', 88, 'F major'),
+      s('podcast', 'Podcast (intro)', 'Podcast intro music, light groove, warm bass, clean guitar, friendly and modern', 102, 'G major'),
+      s('sport', 'Sport', 'Sports motivation music, big drums, electric guitar riffs, claps, unstoppable energy', 140, 'E minor'),
+      s('noel', 'Noël', 'Christmas music, sleigh bells, celesta, warm strings, cozy and joyful', 104, 'C major'),
+      s('anniversaire', 'Anniversaire', 'Birthday party song, claps, ukulele, bright brass, cheerful group vocals', 124, 'G major'),
     ] },
   ];
   const VOIX = [
@@ -95,6 +258,23 @@
   const sousCategorie = (id) => tous().find((x) => x.id === id) || null;
   const voix = (id, perso) => [...(perso || []), ...VOIX].find((v) => v.id === id) || VOIX[0];
 
+  /** Quelle musique pour cette scène ? Mots français → styles, du plus probable au moins probable. Aucune IA. */
+  const INDICES = [
+    [/\bkabyl|\bdjurdjura|\bberger|\bvillage\b/, ['kab-hybride', 'amb-djurdjura'], 1], [/\b1900|\bancien|\bancetre|\bautrefois/, ['kab1900-isefra', 'kab-hybride'], 1], [/\bconte\b|\blegende|\bveillee|\bgrand-?mere/, ['kab1900-conte', 'peu-legende'], 2],
+    [/\bresist|\bmaquis|\brevolt|\bsoulev|\bliberation|\bmartyr/, ['res-maquis', 'res-femmes', 'res-kabyle-1871'], 3], [/\bcach(e|er|ent)\b|\bclandestin|\bmessage secret|\bespion|\binfiltr/, ['res-clandestin', 'act-infiltration'], 3], [/\bsoldat|\bguerre|\bfusil|\bbombard|\barmee/, ['act-guerre', 'res-clandestin'], 2],
+    [/\bpoursui|\bcour(t|ir|ent)\b|\bfui(t|r|ent)?\b|\bs.enfui/, ['act-poursuite', 'act-kabyle'], 3], [/\bcombat|\bbat(tre|aille|tent)\b|\battaqu|\bduel\b/, ['act-combat', 'act-kabyle'], 3], [/\baventure|\bexplor|\btresor/, ['act-aventure', 'voyage'], 2],
+    [/\bmort\b|\bmeurt|\bdeuil|\benterr|\btombe\b|\bfuneraill/, ['dra-deuil', 'res-martyrs'], 4], [/\bpleur|\btristes?\b|\bchagrin|\blarme/, ['dra-intime', 'dra-separation'], 3], [/\bexil|\bdepart\b|\bquitt|\badieu|\bimmigr|\bemigr/, ['dra-exil', 'dra-separation'], 3], [/\bsouvenir|\benfance|\bphoto ancienne/, ['dra-souvenir', 'emotion'], 2], [/\bespoir|\brenaiss|\bretrouv/, ['dra-espoir', 'emotion'], 3],
+    [/\bamour|\baime|\bembrass|\bamoureu|\bfianc/, ['amo-kabyle', 'amo-guitare', 'amo-impossible'], 3], [/\bmariage|\bfete\b|\bdans(e|ent|er)\b|\bhenne/, ['kabyle-fete', 'kab1900-idebbalen', 'mariage'], 3], [/\bpeur|\bhante|\bfantome|\bhorreur|\bmonstre/, ['peu-horreur', 'peu-fantome'], 3], [/\benquete|\bpolici|\bmeurtre|\bindice/, ['peu-enquete', 'peu-noir'], 3],
+    [/\brire|\bdrole|\bfarce|\bcomi(que|cal)/, ['comedie'], 3], [/\bvictoire|\bgagn|\btriomph|\blibre\b|\bliberte/, ['res-liberte', 'victoire'], 3], [/\bnuit\b/, ['amb-nuit'], 1], [/\bmer\b|\bplage|\bvague/, ['amb-mer'], 1], [/\bpluie/, ['amb-pluie'], 1], [/\bdesert|\bdune/, ['amb-desert'], 1], [/\bmarche\b.*\b(etal|vend|fruit)|\bsouk/, ['amb-marche'], 2], [/\bespace\b|\bvaisseau|\brobot|\bfutur/, ['sf', 'amb-espace'], 2], [/\bmagi|\bdragon|\bfee\b/, ['fantasy'], 2],
+  ];
+  function proposer(texte, n = 4) {
+    const t = String(texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), notes = {};
+    for (const [re, ids, poids] of INDICES) if (re.test(t)) ids.forEach((id, i) => { notes[id] = (notes[id] || 0) + poids - i * 0.6; });
+    return Object.entries(notes).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => sousCategorie(id)).filter(Boolean);
+  }
+  /** Recherche dans les styles : nom, catégorie, explication, instruments. */
+  function chercher(texte) { const f = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), mots = f(texte).split(/\s+/).filter(Boolean); return mots.length ? tous().filter((x) => { const b = f(`${x.nom} ${x.categorieNom} ${x.note || ''} ${x.style}`); return mots.every((m) => b.includes(m)); }) : []; }
+
   /** Prompt ACE-Step (tags) : style de la sous-catégorie + voix + ambiance + instruments ajoutés. */
   function composer(o = {}) {
     const sc = sousCategorie(o.sous) || sousCategorie('kabyle-chanson');
@@ -104,8 +284,9 @@
     const bpm = Math.max(40, Math.min(220, Math.round(Number(o.bpm) || sc.bpm)));
     const tonalite = TONALITES.includes(o.tonalite) ? o.tonalite : sc.ton;
     let style = [sc.style, instrumental ? 'instrumental, no vocals' : v.tags, am && am.tags, String(o.instruments || '').replace(/\s+/g, ' ').trim().slice(0, 200)].filter(Boolean).join(', ');
-    if (instrumental) style = style.replace(/,?\s*[^,]*\b(vocals?|chants?|singing|instrumental)\b[^,]*/gi, '').replace(/^,\s*/, '') + ', instrumental, no vocals';
-    return { style: style.slice(0, 900), bpm, tonalite, instrumental, sous: sc.id, nom: sc.nom };
+    if (instrumental && sc.seul) style = [sc.seul, am && am.tags, String(o.instruments || '').replace(/\s+/g, ' ').trim().slice(0, 200)].filter(Boolean).join(', ') + ', instrumental, no vocals'; // chant seul sans paroles : un instrument tient la mélodie
+    else if (instrumental) style = style.replace(/,?\s*[^,]*\b(vocals?|chants?|singing|instrumental)\b[^,]*/gi, '').replace(/^,\s*/, '') + ', instrumental, no vocals';
+    return { style: style.slice(0, 900), bpm, tonalite, instrumental, sous: sc.id, nom: sc.nom, patine: sc.patine || null };
   }
 
   // ------------------------------------------------------------ paroles
@@ -184,5 +365,5 @@ Genre : ${sc ? sc.nom : 'libre'}${am ? `, ambiance ${am.nom.replace(/^\S+\s/, ''
 Structure obligatoire avec balises sur leur propre ligne : [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Chorus]. Vers de 6 à 12 syllabes, rimes simples, refrain court et répété à l'identique.
 Réponds uniquement avec les paroles, sans titre ni commentaire. Rien de choquant.` }];
   }
-  return { CATEGORIES, VOIX, AMBIANCES, TONALITES, LANGUES_CHANT, tous, sousCategorie, voix, composer, langue, syllabes, analyserParoles, structurer, messagesParoles };
+  return { proposer, chercher, CATEGORIES, VOIX, AMBIANCES, TONALITES, LANGUES_CHANT, tous, sousCategorie, voix, composer, langue, syllabes, analyserParoles, structurer, messagesParoles };
 }));

@@ -1,8 +1,8 @@
-version: 3.80.0
+version: 3.112.1
 files:
-  - url: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v3.80.0/Ivass-AI-Setup-3.80.0.exe
-    sha512: 0Wbz91An25Rw55M57qNsNntmkTbUnZmOJRer600OEz97EMNxyv82xlM7ayWQj9rquj0fPcbh+bLroh0O9qZ/QQ==
-    size: 129587284
-path: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v3.80.0/Ivass-AI-Setup-3.80.0.exe
-sha512: 0Wbz91An25Rw55M57qNsNntmkTbUnZmOJRer600OEz97EMNxyv82xlM7ayWQj9rquj0fPcbh+bLroh0O9qZ/QQ==
-releaseDate: '2026-12-17T17:43:54.311Z'
+  - url: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v3.112.1/Ivass-AI-Setup-3.112.1.exe
+    sha512: Vbmxlss3GCbfea47LuaogOXD6nSyW9+GJgP2D+U2Sj75SdwgpgvC2n10sQil1Rl9Wy5GoiMObcSb/gZqOprVRg==
+    size: 132800703
+path: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v3.112.1/Ivass-AI-Setup-3.112.1.exe
+sha512: Vbmxlss3GCbfea47LuaogOXD6nSyW9+GJgP2D+U2Sj75SdwgpgvC2n10sQil1Rl9Wy5GoiMObcSb/gZqOprVRg==
+releaseDate: '2026-12-27T12:33:20.385Z'

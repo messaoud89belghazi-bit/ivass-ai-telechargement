@@ -86,8 +86,12 @@
 
   /** Dictionnaire compilé : textes exacts + modèles « {} ». */
   const apo = (s) => s.replace(/[’‘]/g, "'"); // « Aujourd’hui » = « Aujourd'hui »
+  // nombres : « 12 fiches » est reconnu grâce à « 3 fiches » si l'original et la traduction portent les mêmes nombres
+  const NB = /\d+(?:[.,:]\d+)*/g, sansNb = (s) => s.replace(NB, '\u0001'), nombres = (s) => s.match(NB) || [];
+  // une valeur captée qui contient un mot français ordinaire non traduit : la phrase serait traduite à moitié
+  const MOT = /(^|[\s'(])\p{Ll}{2,}(?=[\s,.!?)]|$)/u;
   function compile(dict) {
-    const exact = new Map(), patterns = [];
+    const exact = new Map(), patterns = [], nums = new Map();
     for (let [fr, tr] of Object.entries(dict || {})) {
       fr = apo(fr);
       if (typeof tr !== 'string' || !tr) continue;
@@ -96,8 +100,11 @@
         if (!chunks.some((c) => /\p{L}/u.test(c))) continue;
         const re = new RegExp('^' + chunks.map(esc).join('([\\s\\S]+?)') + '$');
         const longest = chunks.reduce((a, b) => (b.length > a.length ? b : a), '');
-        patterns.push({ re, tr, longest, weight: chunks.join('').length });
-      } else exact.set(fr, tr);
+        patterns.push({ re, tr, longest, weight: chunks.join('').length, lettres: (chunks.join('').match(/\p{L}/gu) || []).length });
+      } else {
+        exact.set(fr, tr);
+        const a = nombres(fr), b = nombres(tr); if (a.length && a.length === b.length && a.every((x, i) => x.replace(/\D/g, '') === b[i].replace(/\D/g, ''))) nums.set(sansNb(fr), sansNb(tr));
+      }
     }
     // valeur facultative en fin de phrase (« …l’origine{}. », « …l’apprend. {} ») : la phrase seule est aussi connue
     for (let [fr, tr] of Object.entries(dict || {})) {
@@ -108,7 +115,7 @@
       if (k && v && !exact.has(k)) exact.set(k, v);
     }
     patterns.sort((a, b) => b.weight - a.weight);
-    return { exact, patterns };
+    return { exact, patterns, nums };
   }
   function fill(tr, vals) {
     let i = 0;
@@ -120,10 +127,14 @@
     s = apo(s);
     const hit = c.exact.get(s);
     if (hit !== undefined) return hit;
+    if (c.nums && c.nums.size && /\d/.test(s)) { const t = c.nums.get(sansNb(s)); if (t !== undefined) { const v = nombres(s); let i = 0; return t.replace(/\u0001/g, () => v[i++]); } }
     for (const p of c.patterns) {
       if (p.longest && !s.includes(p.longest)) continue;
       const m = p.re.exec(s);
-      if (m) return fill(p.tr, m.slice(1).map((v) => { const t = v.trim(), r = t ? lookup(c, t) : null; return r == null ? v : v.replace(t, r); }));
+      if (!m) continue;
+      let moitie = false;
+      const vals = m.slice(1).map((v) => { const t = v.trim(), r = t ? lookup(c, t) : null; if (r == null && p.lettres < 14 && MOT.test(t)) moitie = true; return r == null ? v : v.replace(t, () => r); });
+      if (!moitie) return fill(p.tr, vals); // sinon : mieux vaut la phrase française entière
     }
     // emoji ou symbole devant le texte (« 📖 Wikipédia », « ○ Lecture de l’écran ») : traduire le reste
     const e = /^((?:[\p{Extended_Pictographic}\u2190-\u21ff\u2600-\u27bf\u25a0-\u25ff\u2b00-\u2bff\u2190-\u21ff✓✗★☆]|\ufe0f|\u200d)+\s*)(\S.*)$/u.exec(s);

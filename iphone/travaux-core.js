@@ -97,7 +97,7 @@
     }
     progres(source, id, detail, pct) {
       const a = this.actifs.get(`${source}:${id}`); if (!a) return false;
-      if (detail != null && String(detail).trim()) a.t.detail = detail;
+      if (detail != null && String(detail).trim()) { a.t.detail = detail; a.t.etat = /^(🕓|⏸) File de la carte graphique/u.test(detail) ? 'attente' : 'en-cours'; } // 3.94
       if (pct != null && Number.isFinite(Number(pct))) a.t.pct = Number(pct);
       a.t.maj = this.now();
       return true;

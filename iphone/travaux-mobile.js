@@ -25,7 +25,7 @@
     const liste = T().fusionner(tr ? tr.liste.map((x) => T().normaliser({ ...x, id: x.source + '-' + x.maj + '-' + x.titre })) : [], demandesTelephone());
     const s = T().resume(liste);
     $('#tmResume', r).innerHTML = `<span class="tm-compteur"><b>${s.actifs}</b> en cours</span><span class="tm-compteur"><b>${s.termines}</b> terminé(s)</span><span class="tm-compteur${s.erreurs ? ' tm-alerte' : ''}"><b>${s.erreurs}</b> erreur(s)</span>`;
-    $('#tmPc', r).textContent = !H.pcRelie() ? '🖥 PC non relié : seules les demandes de ce téléphone s’affichent (☰ → 📱 Synchronisation PC).' : tr ? `🖥 ${pc.name || 'PC'} : travaux du PC à jour.` : '🖥 PC relié mais Ivass AI n’y est pas ouvert : dernières demandes de ce téléphone seulement.';
+    $('#tmPc', r).textContent = !H.pcRelie() ? '🖥 PC non relié : seules les demandes de ce téléphone s’affichent (☰ → 📱 Synchronisation PC).' : tr ? `🖥 ${pc.name || 'PC'} : travaux du PC à jour.${tr.file && tr.file.n ? ` File de la carte graphique : ${tr.file.n}${tr.file.enPause ? ' (en pause)' : ''}.` : ''}` : '🖥 PC relié mais Ivass AI n’y est pas ouvert : dernières demandes de ce téléphone seulement.';
     $('#tmListe', r).innerHTML = liste.length ? liste.map(ligne).join('') : '<p class="help">Aucun travail pour l’instant : lancez une création depuis 🎨 Labo créatif.</p>';
     clearTimeout(minuteur);
     if (s.actifs && document.body.contains(r)) minuteur = setTimeout(() => { if (document.body.contains(r)) dessiner(r); }, 15000);

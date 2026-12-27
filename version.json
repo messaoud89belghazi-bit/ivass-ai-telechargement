@@ -1,6 +1,6 @@
 {
- "version": "1.10.73",
- "date": "2026-12-17",
+ "version": "1.10.107",
+ "date": "2026-12-27",
  "apk": "https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/Ivass-AI-Mobile.apk",
- "notes": "3.80.0 : audit PC lent — mémoire de ComfyUI libérée à la fermeture, place disque avant un modèle"
+ "notes": "PC 3.113.0 : erreurs en français clair"
 }
