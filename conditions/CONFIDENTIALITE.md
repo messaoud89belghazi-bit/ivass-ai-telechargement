@@ -73,7 +73,7 @@ Les contributions attendent sur votre ordinateur tant que vous êtes hors ligne.
 
 ### Identifiant
 
-Chaque installation reçoit un identifiant aléatoire, sans lien avec votre identité, pour regrouper les envois et permettre leur effacement. Cet identifiant est renouvelé quand vous demandez l'effacement. Le serveur n'enregistre pas votre adresse IP.
+Chaque installation reçoit un identifiant aléatoire, sans lien avec votre identité, pour regrouper les envois et permettre leur effacement. Cet identifiant est renouvelé quand vous demandez l'effacement. Le serveur n'enregistre pas votre adresse IP. Pour empêcher les envois abusifs, il en calcule une empreinte à clé secrète, différente chaque jour, qui sert seulement à compter les envois et est effacée au bout de quelques jours.
 
 ### Pourquoi ces données sont utilisées
 

@@ -13,6 +13,25 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🔏 Savoir signé et données mieux protégées (3.116)
+- **Savoir Ivass signé** : le PC et les téléphones n'acceptent que le savoir signé par le créateur. Un fichier modifié, non signé ou plus ancien est refusé, et le savoir déjà reçu est gardé.
+- **Encyclopédie du téléphone** : chaque fichier téléchargé doit avoir l'empreinte annoncée.
+- **Confidentialité** : le texte explique comment les envois abusifs sont comptés sans enregistrer votre adresse IP.
+
+### 🧑 Le même visage d'un plan à l'autre (3.115)
+- **Film IA** : l'image de départ des plans est faite **d'après les portraits** de vos personnages, jusqu'à trois par plan. Le visage, la coiffure et la tenue sont repris ; la pose, le décor et la lumière changent.
+- **Créer mon projet › Mes personnages › 🎬** : essayez un personnage dans une scène en quelques mots, portrait et résultat côte à côte.
+- Il faut un modèle de plus, **FLUX.2 Klein 4B** (gratuit, licence Apache 2.0) : environ 4,4 Go si vous avez déjà Z-Image. Rien n'est téléchargé sans votre accord : 🎛 Studios › 🎨 Installer / compléter les outils de création.
+- Limite : pendant les 5 secondes de vidéo, LTX peut encore changer un peu le visage.
+
+### 🎬 Vidéos animées exportées plus vite (3.114)
+- Dans le Montage, une vidéo avec **images clés** (zoom, déplacement, rotation, opacité) ou un **zoom d'entrée** passe maintenant par l'export rapide. Mesuré sans carte graphique : 33 s au lieu de 59 s pour un film 1080p de 11 s animé.
+- Même image qu'avant : positions justes à moins d'un tiers de pixel. L'export classique reste le secours automatique.
+
+### 💬 Des erreurs enfin claires (3.113)
+- Au lieu de « fetch failed » ou « HTTP 503 », Ivass dit **ce qui s'est passé et quoi faire** : ComfyUI fermé, pas d'Internet, clé refusée, plus de crédit, disque plein, fichier utilisé ailleurs, mémoire pleine… Le détail technique reste entre crochets, sans clé ni nom d'utilisateur.
+- **Contrôle « PC lent et bien rempli »** : tous les écrans ouverts avec 150 discussions et des réponses ralenties, et l'effet des boutons comparé à celui d'un PC rapide. Aucun autre bouton détourné.
+
 ### 🚑 Boutons du Studio réparés (3.112.1)
 - Dans la 3.111 et la 3.112, les onglets et les tuiles du Studio pouvaient ne plus répondre du tout, selon la vitesse de chargement du PC. C'est réparé, et un test vérifie maintenant les deux ordres de chargement.
 

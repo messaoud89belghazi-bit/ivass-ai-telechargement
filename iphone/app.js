@@ -707,20 +707,22 @@
       (refs.length ? `\n\n> ${T('Sources :')} ${refs.join(' · ')}` : '') + (encDocs.length ? `${refs.length ? ' · ' : `\n\n> ${T('Sources :')} `}${encDocs.slice(0, 3).map((d, i) => `[E${i + 1}] ${d.name}`).join(' · ')}` : '');
   }
 
-  /** Paquet de connaissances publié sur la page (format « ivass-savoir ») : savoir/ (créateur) ou monde/ (apprentissage dans le cloud). */
+  /** Encyclopédie apprise dans le cloud (dossier monde/). Chaque fichier doit avoir l'empreinte annoncée, sinon rien n'est changé. */
   async function receivePack(folder, file, kind, force) {
     const cur = S[kind];
     if (!force && Date.now() - (cur.fetched || 0) < 12 * 3600e3) return cur;
     const base = S.config.pageUrl.replace(/\/*$/, '/') + folder + '/';
-    const get = async (u) => { const r = await N.http({ url: u, timeout: 20000 }); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return JSON.parse(r.body); };
-    const index = await get(base + 'index.json?t=' + Date.now());
+    const getTexte = async (u) => { const r = await N.http({ url: u, timeout: 20000 }); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return r.body; };
+    const index = JSON.parse(await getTexte(base + 'index.json?t=' + Date.now()) || 'null');
     cur.fetched = Date.now();
     if (!index || index.format !== 'ivass-savoir' || !Array.isArray(index.parts) || (index.hash === cur.hash && !force)) { N.write(file, cur); return cur; }
     const entries = [];
     for (const p of index.parts.slice(0, 200)) {
-      const part = await get(base + encodeURIComponent(p.file) + '?h=' + p.hash);
+      const brut = await getTexte(base + encodeURIComponent(p.file) + '?h=' + p.hash);
+      if (brut === null || (await window.IvassSavoir.empreinte(brut)).slice(0, 32) !== p.hash) throw new Error('Encyclopédie : ' + p.file + ' ne correspond pas à son empreinte.');
+      const part = JSON.parse(brut);
       for (const e of (part && part.entries) || []) {
-        if (!e || !/^(sv|mo)-[0-9a-f]{16}$/.test(e.id || '')) continue;
+        if (!e || !/^mo-[0-9a-f]{16}$/.test(e.id || '')) continue;
         entries.push({ id: e.id, title: String(e.title || '').slice(0, 200), text: String(e.content || '').slice(0, 60000), kind, tags: (e.tags || []).slice(0, 10).map(String), url: /^https:\/\//.test(e.url || '') ? e.url : '', updated: e.at || 0 });
       }
     }
@@ -733,21 +735,16 @@
   async function receiveSavoir(force) {
     if (S.settings.savoir === false || !S.config.pageUrl) return;
     if (!force && Date.now() - (S.savoir.fetched || 0) < 12 * 3600e3) return;
-    const base = S.config.pageUrl.replace(/\/*$/, '/') + 'savoir/';
-    const get = async (u) => { const r = await N.http({ url: u, timeout: 20000 }); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return JSON.parse(r.body); };
-    const index = await get(base + 'index.json?t=' + Date.now());
+    const cles = S.config.savoirKeys || [];
+    if (!cles.length) return;
+    const texte = async (u) => { const r = await N.http({ url: u, timeout: 20000 }); if (r.status === 404) return null; if (!r.ok) throw new Error('HTTP ' + r.status); return r.body; };
+    // 🔏 signature et empreintes contrôlées (savoir-core.js) : au moindre écart, le savoir déjà reçu est gardé
+    const signe = !!S.savoir.serie; // reçu avant la signature : tout est relu et vérifié
+    const r = await window.IvassSavoir.recevoir({ base: S.config.pageUrl.replace(/\/*$/, '/') + 'savoir', texte, cles, connu: signe && !force ? S.savoir.hash : '', serie: S.savoir.serie });
     S.savoir.fetched = Date.now();
-    if (!index || index.format !== 'ivass-savoir' || !Array.isArray(index.parts)) { N.write('savoir.json', S.savoir); return; }
-    if (index.hash === S.savoir.hash && !force) { N.write('savoir.json', S.savoir); return; }
-    const entries = [];
-    for (const p of index.parts.slice(0, 200)) {
-      const part = await get(base + encodeURIComponent(p.file) + '?h=' + p.hash);
-      for (const e of (part && part.entries) || []) {
-        if (!e || !/^sv-[0-9a-f]{16}$/.test(e.id || '')) continue;
-        entries.push({ id: e.id, title: String(e.title || '').slice(0, 200), text: String(e.content || '').slice(0, 60000), kind: 'savoir', tags: (e.tags || []).slice(0, 10).map(String), updated: e.at || 0 });
-      }
-    }
-    S.savoir = { hash: index.hash, at: index.at || '', fetched: Date.now(), entries };
+    if (!r || r.inchange) { if (r) S.savoir.serie = r.serie; N.write('savoir.json', S.savoir); return; }
+    const entries = r.entries.map((e) => ({ id: e.id, title: String(e.title || '').slice(0, 200), text: String(e.content || '').slice(0, 60000), kind: 'savoir', tags: (Array.isArray(e.tags) ? e.tags : []).slice(0, 10).map(String), updated: e.at || 0 }));
+    S.savoir = { hash: r.hash, serie: r.serie, at: r.at, fetched: Date.now(), entries };
     N.write('savoir.json', S.savoir);
   }
 
