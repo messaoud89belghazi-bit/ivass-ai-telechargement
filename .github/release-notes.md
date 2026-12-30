@@ -13,6 +13,15 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🚀 Ivass AI 4.0 : une nouvelle plateforme pour les utilisateurs
+- **Nouvelle application**, dessinée d'après la maquette : une conversation au centre, l'artefact à droite, thème sombre, clair ou automatique. Le logo ne change pas.
+- **Tout part de la conversation.** Demandez un site, un texte, du code : Ivass AI répond et range le résultat avec ses versions. Demandez une vidéo ou une musique : il vous mène à l'espace dédié, dès que celui-ci est ouvert.
+- **Vos données vous suivent** : discussions, clés et bibliothèque. Une sauvegarde chiffrée et vérifiée est faite avant tout changement, et le retour à la 3.x reste possible.
+- **Plus sûre** : la page n'a plus accès ni au réseau, ni aux fichiers, ni aux clés. L'aperçu d'un artefact est isolé. Un secret collé par erreur est signalé avant l'envoi.
+- **Plus légère** : 17 Mo de contenu au lieu de 172. Installation en une action.
+- Les outils lourds (studio vidéo, image, musique, montage, agent) restent dans l'édition Développeur et reviendront ici par les serveurs Ivass.
+- Nouveaux contrôles de fabrication : l'application compilée est réellement ouverte et parcourue sous Windows ; une fenêtre vide bloque la version.
+
 ### 🔧 Retour arrière : l'application s'ouvre de nouveau (3.124)
 - La 3.123 s'ouvrait sur une fenêtre noire. Deux changements de la 3.121 sont en cause : le verrou d'intégrité d'`app.asar` et la montée de l'outil de compilation en version 26. Les deux sont annulés ensemble, pour avoir tout de suite un candidat qui fonctionne.
 - Les quatre verrous d'origine de l'exécutable sont intacts : la sécurité ne recule pas. Le correctif d'injection de commande de la 3.119 est conservé lui aussi.
