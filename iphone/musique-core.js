@@ -289,6 +289,75 @@
     return { style: style.slice(0, 900), bpm, tonalite, instrumental, sous: sc.id, nom: sc.nom, patine: sc.patine || null };
   }
 
+
+  // ------------------------------------------------------------ 4.2.4 : une demande en français → une description que le moteur comprend
+  const plat = (x) => String(x || '').toLowerCase().replace(/[’`]/g, "'").replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  /** Films et séries connus : on décrit un GENRE de musique, jamais la mélodie (protégée). Le nom n'est pas envoyé au moteur. */
+  const OEUVRES = [
+    [/\btitanic\b/, 'grande histoire d’amour en mer', 'A sweeping romantic movie theme played by a full symphony orchestra. Soaring violins and cellos carry an emotional melody, a Celtic tin whistle answers, french horns and timpani rise to a grand climax. Lush string section, concert hall', 74, 'D major'],
+    [/\bstar ?wars\b|\bguerre des etoiles\b/, 'épopée spatiale', 'Grand symphonic space opera score, heroic brass fanfare, soaring strings, timpani, adventurous', 108, 'C major'],
+    [/\bpirates? des caraibes\b/, 'aventure de pirates', 'Swashbuckling pirate adventure score, galloping low strings, bold brass, heavy drums, 6/8, daring', 130, 'E minor'],
+    [/\bharry potter\b/, 'école de magie', 'Magical orchestral score, sparkling celesta, mysterious woodwinds, swirling strings, wonder', 92, 'A minor'],
+    [/\bseigneur des anneaux\b|\blord of the rings\b|\bhobbit\b/, 'quête fantastique', 'Epic fantasy orchestral score, low male choir, noble french horns, folk fiddle, wide landscapes', 84, 'D minor'],
+    [/\binterstellar\b/, 'espace et émotion', 'Vast emotional space score, pulsing pipe organ, slow building strings, ticking rhythm, awe', 72, 'F major'],
+    [/\binception\b/, 'thriller de rêve', 'Massive dreamlike thriller score, deep brass swells, pulsing synths, slow piano, tension', 76, 'G minor'],
+    [/\bgladiator\b/, 'héros antique', 'Ancient epic drama score, mournful ethnic flute, wide strings, war drums, noble and sad', 72, 'D minor'],
+    [/\bjames bond\b|\b007\b/, 'agent secret', 'Sleek spy thriller music, twangy surf guitar, sharp big band brass, chromatic strings, danger and elegance', 128, 'E minor'],
+    [/\ble parrain\b|\bgodfather\b/, 'saga familiale italienne', 'Melancholic Sicilian film music, mandolin tremolo, solo trumpet, slow waltz, strings, nostalgia', 80, 'C minor'],
+    [/\bgame of thrones\b|\btrone de fer\b/, 'intrigue médiévale', 'Dark medieval drama score, driving solo cello, low strings, war drums, power and betrayal', 104, 'C minor'],
+    [/\bamelie\b/, 'fantaisie parisienne', 'Whimsical Parisian film music, accordion waltz, toy piano, playful and nostalgic', 116, 'E minor'],
+    [/\brocky\b/, 'dépassement de soi', 'Triumphant training montage music, bold trumpets, funk drums, strings, determination', 100, 'E minor'],
+  ];
+  /** Genres nommés dans la demande → styles du catalogue. Le premier trouvé donne la base. */
+  const GENRES = [
+    [/\brap kabyle/, 'rap-kabyle'], [/\brap melo/, 'rap-melo'], [/\bdrill\b/, 'drill'], [/\btrap\b/, 'trap'], [/\brap\b|\bhip.?hop\b/, 'rap'], [/\bjazz manouche/, 'jazz-manouche'], [/\bjazz\b/, 'jazz'], [/\bhard rock/, 'hard-rock'], [/\bmetal\b/, 'metal'], [/\bpunk\b/, 'punk'], [/\brock.?n.?roll/, 'epo-rocknroll'], [/\brock\b/, 'rock'], [/\bblues\b/, 'blues'], [/\bcountry\b/, 'country'], [/\bfolk\b/, 'folk'],
+    [/\bchaabi marocain/, 'chaabi-marocain'], [/\bchaabi\b|\bcha3bi\b/, 'chaabi'], [/\brai\b.*\b80\b/, 'rai-80'], [/\brai\b/, 'rai'], [/\bandalou/, 'andalou'], [/\bgnawa/, 'gnawa'], [/\bmalouf/, 'malouf'], [/\bhawzi/, 'hawzi'], [/\bstaifi/, 'staifi'], [/\bachewiq/, 'achewiq'], [/\burar\b|\bkabyl\w*\b.*\b(fete|mariage|festi)/, 'kabyle-fete'], [/\bkabyl\w*\b.*\b(1900|ancien)/, 'kab-hybride'], [/\bkabyl/, 'kabyle-chanson'], [/\btouareg/, 'desert'], [/\boriental/, 'oriental'],
+    [/\btechno\b/, 'techno'], [/\btrance\b/, 'trance'], [/\bdrum and bass\b|\bdnb\b/, 'dnb'], [/\blo.?fi\b/, 'lofi'], [/\bsynthwave\b|\bannees 80\b/, 'epo-synthwave'], [/\bdisco\b|\bfunk\b/, 'epo-funk'], [/\belectro|\bhouse\b/, 'electro'], [/\bafro/, 'afrobeat'], [/\bamapiano/, 'amapiano'], [/\breggaeton/, 'reggaeton'], [/\breggae\b/, 'reggae'], [/\bsalsa\b/, 'salsa'], [/\bsamba\b/, 'samba'], [/\bbossa/, 'bossa'], [/\bzouk\b/, 'zouk'], [/\bflamenco/, 'flamenco'], [/\btango\b/, 'tango'], [/\bfado\b/, 'fado'], [/\bceltique|\birlandais/, 'celtique'], [/\bbollywood/, 'bollywood'], [/\bk.?pop\b/, 'kpop'], [/\br.?n.?b\b/, 'rnb'], [/\bsoul\b/, 'soul'], [/\bgospel/, 'gospel'],
+    [/\bbaroque/, 'epo-baroque'], [/\bmedieval/, 'epo-medieval'], [/\bmusette|\bguinguette/, 'epo-musette'], [/\bswing\b/, 'epo-swing'], [/\bberceuse|\bendormir/, 'berceuse'], [/\bcomptine/, 'comptine'], [/\bnoel\b/, 'noel'], [/\banniversaire/, 'anniversaire'], [/\bjingle|\bpublicit/, 'jingle'], [/\bpodcast/, 'podcast'], [/\bmeditation|\byoga\b|\brelax/, 'amb-meditation'], [/\bsommeil|\bdormir/, 'amb-sommeil'], [/\bsport\b/, 'sport'], [/\b8.?bits?\b/, 'jeu-8bits'], [/\bjeux? video/, 'jeu-rpg'], [/\bdocumentaire/, 'documentaire'], [/\bwestern/, 'act-western'], [/\bbande.?annonce/, 'act-hybride'], [/\bhorreur/, 'peu-horreur'], [/\bsuspense|\bthriller/, 'suspense'], [/\bsuper.?heros/, 'act-heros'], [/\bscience.?fiction/, 'sf'],
+    [/\bepique/, 'epique'], [/\bfilm d'action|\bpoursuite/, 'act-poursuite'], [/\bfilm d'amour|\bballade\b|\bromanti/, 'amo-ballade'], [/\bclassique|\borchestre|\bsymphoni/, 'classique'], [/\bpiano solo|\bpiano seul/, 'piano'], [/\bambient/, 'ambient'], [/\bchanson francaise/, 'chanson-fr'], [/\bpop\b/, 'pop'],
+  ];
+  const INSTRUMENTS = [[/\bpianos?\b/, 'piano'], [/\bviolons?\b/, 'violin'], [/\bvioloncelles?\b/, 'cello'], [/\bguitares? electriques?\b/, 'electric guitar'], [/\bguitares?\b/, 'acoustic guitar'], [/\bmandoles?\b/, 'Algerian mandole'], [/\bflutes?\b/, 'flute'], [/\bouds?\b/, 'oud'], [/\bdarbou?kas?\b|\bderbou?kas?\b/, 'darbuka'], [/\bbendirs?\b/, 'bendir frame drum'], [/\btrompettes?\b/, 'trumpet'], [/\bsaxo\w*\b/, 'saxophone'], [/\baccordeons?\b/, 'accordion'], [/\bharpes?\b/, 'harp'], [/\bbatterie\b/, 'drums'], [/\btambours?\b|\bpercussions?\b/, 'percussion'], [/\bbasses?\b/, 'bass'], [/\bsynthe\w*\b/, 'synthesizer'], [/\bcordes\b/, 'string section'], [/\bcuivres\b/, 'brass section'], [/\borgues?\b/, 'pipe organ'], [/\bcornemuses?\b/, 'bagpipes'], [/\bharmonicas?\b/, 'harmonica'], [/\bbanjos?\b/, 'banjo'], [/\bchoeurs?\b/, 'choir']];
+  const HUMEURS = [[/\bjoyeu|\bgai\b|\bgaie\b|\bheureu/, 'joyeux'], [/\btristes?\b|\bmelancoli/, 'triste'], [/\bnostalgi/, 'nostalgique'], [/\bromanti|\bamour/, 'romantique'], [/\bepique|\bheroi|\bpuissant/, 'epique'], [/\bcalmes?\b|\bdou(x|ce|cement)\b|\bpaisibl|\brelax/, 'calme'], [/\benergi|\bdynami|\brythmee?s?\b/, 'energique'], [/\bmysteri|\bsombre/, 'mysterieux'], [/\bfestif|\bfestive|\bfete\b|\bdanser?\b/, 'festif'], [/\bspirituel|\bmeditat/, 'spirituel']];
+  /** Texte libre (et non une description déjà faite en anglais) ? */
+  const FRANCAIS = new Set('cree creer fais faire compose genere musique musiques chanson chansons morceau un une des du les le la et pour avec sans dans facon comme veux voudrais doux douce doucement triste tristes joyeux joyeuse gai gaie lent lente lentement rapide vite seconde secondes minute minutes moderne ancien ancienne calme calmes sombre energique dynamique rythme rythmee festif festive fete mariage amour romantique melancolique nostalgique mysterieux puissant puissante epique heroique relaxante berceuse comptine femme homme voix choeur guitare guitares violon violons violoncelle tambour tambours batterie trompette accordeon harpe orgue cordes cuivres orchestre oriental orientale celtique kabyles andalou classique ambiance poursuite bataille guerre nuit jour pluie enfant enfants dormir sommeil noel anniversaire jeu video publicite generique bande annonce'.split(' ')), ANGLAIS = /\b(music|with|and|vocals?|drums?|strings?|beat|score|song|melody|guitar|violin|flute|brass|soundtrack|cinematic|bass|synths?|upbeat|soft|warm|deep|slow|fast|the)\b/g;
+  /** Une description déjà faite en anglais contient plus de mots musicaux anglais que de mots français. */
+  const estDemande = (t) => { const x = plat(t), fr = x.split(/[^a-z]+/).filter((m) => FRANCAIS.has(m)).length + (/[àâçéèêëîïôùûœ]/i.test(t) ? 1 : 0), en = (x.match(ANGLAIS) || []).length; return fr > en ? true : !en && x.split(/[^a-z0-9]+/).filter(Boolean).length <= 4 && GENRES.some(([re]) => re.test(x)); };
+  /** Demande en français → { style (anglais), bpm, tonalite, nom, compris }. Aucune IA, aucun réseau. */
+  function depuisDemande(texte, o = {}) {
+    const chantee = !!String(o.paroles || '').trim(), refus = []; let t = plat(texte).slice(0, 2000);
+    t = t.replace(/\bsans\s+(?:aucune?s?\s+|de\s+|les?\s+|la\s+)?(\w+(?:\s+electriques?)?)/g, (_m, x) => { const i = INSTRUMENTS.find(([re]) => re.test(x)); if (i) refus.push('no ' + i[1]); return ' '; });
+    const oe = OEUVRES.find(([re]) => re.test(t)), g = GENRES.find(([re]) => re.test(t)), film = /\bfilms?\b|\bcinema|\bserie\b|\bgenerique\b|\bbande originale\b/.test(t), sc = g ? sousCategorie(g[1]) : oe ? null : proposer(t, 1)[0] || sousCategorie(film ? 'emotion' : 'pop');
+    let base, bpm, tonalite, nom;
+    if (sc) { const c = composer({ sous: sc.id, voix: chantee ? 'duo' : 'instrumental', paroles: o.paroles }); base = (chantee ? sc.style : c.style).replace(/,?\s*instrumental, no vocals$/, ''); bpm = sc.bpm; tonalite = sc.ton; nom = sc.nom; if (oe) { base += ', cinematic, inspired by: ' + oe[2]; nom += ' + ' + oe[1]; } } else { [, nom, base, bpm, tonalite] = oe; }
+    for (const r of refus) { const mot = r.slice(3).split(' ').pop(), reste = base.split(', ').filter((x) => !new RegExp('\\b' + mot + 's?\\b', 'i').test(x)); if (reste.length) base = reste.join(', '); } // « sans batterie » : retirée aussi du style
+    const plus = [], compris = [nom], humeur = HUMEURS.filter(([re]) => re.test(t)).slice(0, 2).map(([, id]) => AMBIANCES.find((a) => a.id === id)); for (const a of humeur) { plus.push(a.tags); compris.push(a.nom.replace(/^\S+\s/, '').toLowerCase()); }
+    const ins = INSTRUMENTS.filter(([re], i) => re.test(t) && !(i === 4 && /\bguitares? electriques?\b/.test(t))).map(([, e]) => e).slice(0, 6); if (ins.length) { plus.push('featuring ' + ins.join(', ')); compris.push(ins.length + ' instrument' + (ins.length > 1 ? 's' : '') + ' demandé' + (ins.length > 1 ? 's' : '')); }
+    if (/\bmodernes?\b|\bactuel|\bcontemporain|\bremix/.test(t)) { plus.push(oe || film || (sc && ['film', 'drame', 'action', 'amour'].includes(sc.categorie)) ? 'polished modern cinematic sound' : 'modern polished production'); compris.push('version moderne'); }
+    if (/\bstyle ancien|\ba l'ancienne|\bretro\b|\bvintage/.test(t)) { plus.push('vintage recording, old-fashioned'); compris.push('à l’ancienne'); }
+    if (/\blente?s?\b|\blentement/.test(t)) { bpm *= 0.82; plus.push('slow tempo'); compris.push('lent'); } else if (/\brapides?\b|\bvite\b/.test(t)) { bpm *= 1.2; plus.push('fast tempo'); compris.push('rapide'); }
+    const m = /\b(\d{2,3})\s*bpm\b/.exec(t); if (m) bpm = Number(m[1]); bpm = Math.max(40, Math.min(220, Math.round(bpm)));
+    const voixDite = chantee && (/\bfemme|\bfeminine|\bchanteuse/.test(t) ? 'female vocals' : /\bhomme|\bmasculine|\bchanteur\b/.test(t) ? 'male vocals' : '');
+    return { style: [base, ...plus, ...refus, chantee ? voixDite : 'instrumental, no vocals'].filter(Boolean).join(', ').slice(0, 900), bpm, tonalite, nom, compris: compris.join(', ') + `, ${bpm} bpm` };
+  }
+  /**
+   * 4.2.5 : plan du morceau instrumental, donné à la place des paroles. Essais avec le vrai modèle, même description et même graine :
+   * « [Instrumental] » seul → nappe de synthétiseur ; plan par parties → vraie mélodie avec les instruments demandés.
+   */
+  const VOIX_PLAN = [['violin', 'violins'], ['string', 'strings'], ['cello', 'cello'], ['tin whistle', 'tin whistle'], ['mandole', 'mandole'], ['oud', 'oud'], ['reed flute', 'reed flute'], ['flute', 'flute'], ['ghaita', 'ghaita'], ['accordion', 'accordion'], ['saxophone', 'saxophone'], ['trumpet', 'trumpet'], ['mandolin', 'mandolin'], ['electric guitar', 'electric guitar'], ['guitar', 'guitar'], ['banjo', 'banjo'], ['kora', 'kora'], ['harp', 'harp'], ['celesta', 'celesta'], ['organ', 'organ'], ['piano', 'piano'], ['brass', 'brass'], ['synth', 'synth'], ['sampled', 'keys']];
+  function plan(style, secondes = 60) {
+    const s = String(style || '').toLowerCase().split(/\bno [a-z]/)[0], vus = VOIX_PLAN.map(([m, n]) => [s.indexOf(m), n]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).map(([, n]) => n).filter((n, i, l) => l.indexOf(n) === i && !(n === 'flute' && l.includes('reed flute')) && !(n === 'guitar' && l.includes('electric guitar')));
+    if (!vus.length) return '[Instrumental]'; const a = vus[0], b = vus[1] || a, calme = /\bcalm\b|peaceful|meditat|sleep|lullaby|no beat|ambient|drone|free rhythm/.test(s);
+    const parties = calme ? [`[Intro - soft ${a}]`, `[Main Theme - ${a}]`, `[Interlude - ${b}]`, '[Outro - fade out]'] : [`[Intro - ${a}]`, `[Main Theme - ${a}]`, `[Build - ${b}]`, `[Climax - ${/orchestra/.test(s) ? 'full orchestra' : 'full band'}]`, '[Outro - fade out]'];
+    return (secondes < 15 ? parties.slice(0, 2) : secondes < 30 ? parties.filter((x) => !/Build|Interlude/.test(x)) : parties).join('\n\n');
+  }
+  /** Réglages complets pour ACE-Step : une description déjà faite est gardée ; ce qui manque est rempli (sinon le modèle reprend 190 bpm). */
+  function completer(p = {}) {
+    if (!p.langue && String(p.paroles || '').trim()) { const l = langue(p.paroles); if (['fr', 'en', 'es', 'ar'].includes(l)) p = { ...p, langue: l }; } // sinon le modèle chante avec l'accent anglais
+    const muet = !String(p.paroles || '').trim() || /^\[instrumental\]$/i.test(String(p.paroles).trim()), brut = String(p.style || p.prompt || '');
+    if (!p.bpm || !p.tonalite) { const d = depuisDemande(brut, muet ? { ...p, paroles: '' } : p); p = { ...p, style: estDemande(brut) || !brut.trim() ? d.style : brut, bpm: p.bpm || d.bpm, tonalite: p.tonalite || d.tonalite }; }
+    return muet ? { ...p, paroles: plan(p.style || p.prompt, Number(p.duree) || 30) } : p;
+  }
+
   // ------------------------------------------------------------ paroles
   const SECTIONS = { verse: 'Couplet', chorus: 'Refrain', bridge: 'Pont', intro: 'Intro', outro: 'Fin', 'pre-chorus': 'Pré-refrain', hook: 'Accroche' };
   const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -365,5 +434,5 @@ Genre : ${sc ? sc.nom : 'libre'}${am ? `, ambiance ${am.nom.replace(/^\S+\s/, ''
 Structure obligatoire avec balises sur leur propre ligne : [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Chorus]. Vers de 6 à 12 syllabes, rimes simples, refrain court et répété à l'identique.
 Réponds uniquement avec les paroles, sans titre ni commentaire. Rien de choquant.` }];
   }
-  return { proposer, chercher, CATEGORIES, VOIX, AMBIANCES, TONALITES, LANGUES_CHANT, tous, sousCategorie, voix, composer, langue, syllabes, analyserParoles, structurer, messagesParoles };
+  return { plan, depuisDemande, estDemande, completer, proposer, chercher, CATEGORIES, VOIX, AMBIANCES, TONALITES, LANGUES_CHANT, tous, sousCategorie, voix, composer, langue, syllabes, analyserParoles, structurer, messagesParoles };
 }));

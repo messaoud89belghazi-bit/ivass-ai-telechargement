@@ -64,6 +64,8 @@
   /** Taille approximative d'une valeur une fois en JSON (sans la chiffrer). */
   function estimer(v) { try { return new TextEncoder().encode(JSON.stringify(v)).length; } catch (_) { return 0; } }
   async function run(opts) {
+    // 4.3.5 : un type que l'utilisateur ne synchronise pas n'est ni envoyé, ni reçu, ni effacé du serveur
+    const veut = opts.veut || (() => true); if (opts.veut) opts = { ...opts, local: { items: new Map([...opts.local.items].filter(([n]) => veut(n))), deleted: Object.fromEntries(Object.entries(opts.local.deleted || {}).filter(([n]) => veut(n))) } };
     const sp = await open(opts.code);
     const base = String(opts.server || '').replace(/\/+$/, '');
     if (!/^https:\/\//.test(base) && !/^http:\/\/127\.0\.0\.1/.test(base)) throw new Error('Adresse du serveur de synchronisation invalide.');
@@ -76,7 +78,7 @@
     };
     const step = opts.onStep || (() => {});
     step('Comparaison avec le serveur…');
-    const remote = new Map(((await call('')).items || []).filter((x) => /^[cl]:/.test(x.name)).map((x) => [x.name, x.updated]));
+    const remote = new Map(((await call('')).items || []).filter((x) => /^[cl]:/.test(x.name) && veut(x.name)).map((x) => [x.name, x.updated]));
     const local = new Map();
     for (const [name, it] of opts.local.items) local.set(name, it.updated || 0);
     for (const [name, ts] of Object.entries(opts.local.deleted || {})) if ((local.get(name) || 0) < ts) local.set(name, ts);

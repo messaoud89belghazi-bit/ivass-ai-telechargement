@@ -1,6 +1,8 @@
 {
- "version": "1.10.116",
+ "version": "1.10.127",
  "date": "2026-12-30",
  "apk": "https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/Ivass-AI-Mobile.apk",
- "notes": "PC 4.2.0 : serveur en ligne, examen, installation et réparation par SSH"
+ "notes": "Sécurité · Correction de bugs · Outils et fonctionnalités · Espace utilisateur : Mise a jours de sécurité et correction de bugs. PC 4.3.7 (xxxiv.008) : compte complet (appareils, historique, pause, suppression différée), codes de secours",
+ "type": "S",
+ "titre": "Mise a jours de sécurité et correction de bugs"
 }

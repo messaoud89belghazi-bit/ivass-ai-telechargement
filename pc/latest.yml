@@ -1,8 +1,11 @@
-version: 4.0.0
+version: 4.3.7
 files:
-  - url: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.0.0/Ivass-AI-Setup-4.0.0.exe
-    sha512: mNT53Mbgsto55oY+fRJR9g5lzNcP2UspOHMfEURpeiInQHaLzQJaX6pexWdq07VE0aUgb7jli/2cDlDwLDvffw==
-    size: 117212196
-path: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.0.0/Ivass-AI-Setup-4.0.0.exe
-sha512: mNT53Mbgsto55oY+fRJR9g5lzNcP2UspOHMfEURpeiInQHaLzQJaX6pexWdq07VE0aUgb7jli/2cDlDwLDvffw==
-releaseDate: '2026-12-30T03:00:01.658Z'
+  - url: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.3.7/Ivass-AI-Setup-4.3.7.exe
+    sha512: OrbmEjrQUh35cITlgBtnwVYrUDN2z/1hZUTIxyUKN+UIqIqhoL1o7UQ7Rn3RoBCxBnLST3VD0UBH89aVpdJ0vg==
+    size: 117229972
+path: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.3.7/Ivass-AI-Setup-4.3.7.exe
+sha512: OrbmEjrQUh35cITlgBtnwVYrUDN2z/1hZUTIxyUKN+UIqIqhoL1o7UQ7Rn3RoBCxBnLST3VD0UBH89aVpdJ0vg==
+releaseDate: '2026-12-30T19:05:38.083Z'
+ivassType: S
+ivassAussi: "BAE"
+ivassTitre: "Mise a jours de sécurité et correction de bugs"

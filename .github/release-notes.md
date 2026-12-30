@@ -13,6 +13,99 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 👥 Votre compte, complet (4.3.7 · xxxiv.008)
+- **Paramètres › Compte** : appareils connectés (voir, renommer, déconnecter), historique des 90 derniers jours, pause du compte.
+- Un seul ordinateur, un seul téléphone et une seule tablette à la fois : Ivass AI demande avant de remplacer.
+- La suppression laisse 14 jours pour changer d'avis.
+- **Sécurité** : dix codes de secours, un code à deux facteurs ne sert qu'une fois, et la double authentification ne se retire plus sans le mot de passe.
+- **Corrigé** : un mot de passe mal tapé ne déconnecte plus.
+
+### 🧰 Confort (4.3.6 · xxxiv.007)
+- **Modèles** : « IA de ce PC » cherche Ollama, LM Studio et les autres, montre leurs modèles, et dit si votre carte graphique travaille vraiment.
+- **Général** : remettre le raccourci sur le bureau.
+- **Hors ligne et mises à jour** : processeur et place libre sur le disque.
+
+### 🔐 Lecture du web plus sûre, et vos données expliquées (4.3.5 · xxxiv.006)
+- **Sécurité** : une page web est lue à l'adresse qui vient d'être contrôlée. Un site piégé ne peut plus viser votre réseau local en changeant d'adresse au dernier moment.
+- **Paramètres › Confidentialité** : « Où sont mes données » et « Rapport de panne », à relire puis à copier vous-même.
+- **Paramètres › Synchronisation** : choisir les discussions, la bibliothèque, ou les deux.
+- **Paramètres › Voix** : choisir la voix. **Mémoire** : copier tous vos souvenirs.
+- Édition Développeur : la musique d'un film dure maintenant jusqu'à la fin du film.
+
+### 👤 Votre profil, et ce que contient une mise à jour (4.3.4 · xxxiv.005)
+- **Paramètres › Profil** : comment Ivass vous appelle, la prononciation, votre profession. Gardé sur ce PC. Rien n'est envoyé à une IA sans votre accord, et jamais en incognito.
+- **Paramètres › Hors ligne et mises à jour** : le type et le titre de la mise à jour reçue. Une mise à jour de sécurité est signalée une fois, sans jamais redémarrer toute seule.
+
+### 🏷 Choisir le type d'une mise à jour (4.3.3 · xxxiv.004)
+- Édition Développeur, **Console fondateur › 📦 Mises à jour** : une liste pour choisir le type : S sécurité, B correction de bugs, A outils et fonctionnalités, E espace utilisateur, D design.
+- Une mise à jour qui contient de la sécurité est toujours annoncée comme telle.
+- Le type et le titre apparaissent sur la page de téléchargement et dans l'annonce du téléphone. Sans eux, la publication est refusée.
+- Les noms publics (1.0, 1.0.1B…) commenceront à l'ouverture au public.
+
+### 🎼 Musique : la bonne durée et de vrais instruments (4.3.2 · xxxiv.003)
+- Demander 20 secondes donnait environ 13 secondes de musique, puis du silence. Ivass coupe maintenant à la durée voulue, avec un fondu.
+- Les morceaux sans paroles suivent la description de plus près. Essayé avec le vrai modèle : la nappe de synthétiseur qui couvrait les instruments recule dans deux tirages sur trois. Chaque création reste différente : si l'une ne plaît pas, relancez.
+
+### 🛡 Protéger votre argent et votre recherche (4.3.1 · xxxiv.002)
+- **Modèles** : une limite par jour pour les IA en ligne. Une fois atteinte, les IA de votre PC, gratuites, continuent.
+- **Apprentissage** : sites préférés et sites exclus de la recherche web.
+- **Confidentialité** : choisir après combien de temps Ivass AI se verrouille.
+- **Téléphone** : hors ligne ou sans IA, une fiche ne sert de réponse que si elle parle vraiment du sujet.
+
+### ⚙ Des paramètres plus complets, et le premier nom de version (4.3.0 · xxxiv.001)
+L'interface ne change pas : tout se passe dans Paramètres.
+- **Général** : touches du raccourci, rouvrir la dernière conversation, rappel de pause.
+- **Apparence** : contraste renforcé.
+- **Modèles** : modèle pour la rédaction, réfléchir avant de répondre.
+- **Mémoire** : ton, niveau d'explication, corriger un souvenir.
+- **Voix** : lire les réponses avec les voix de ce PC.
+- **Notifications** : réponse terminée, heures calmes. Le texte de la conversation n'est jamais affiché.
+- **Confidentialité** : « IA de ce PC seulement », et durée de conservation des conversations (toujours, au départ).
+- « Rétablir » dans chaque catégorie, annulable. La recherche ignore les accents.
+- Vos réglages actuels sont gardés, et aucun nouveau réglage n'est activé sans vous.
+- Les versions d'essai portent un nom : xxxiv.001. Le numéro technique reste visible à côté.
+
+### 💬 Sans IA : plus de réponse à côté (4.2.6)
+- Une fiche de la bibliothèque sert de réponse seulement si elle parle vraiment du sujet. Une compétence, faite pour guider l'IA, n'est plus jamais affichée comme réponse.
+- Les extraits s'arrêtent en fin de phrase.
+- Quand aucune IA n'est branchée, le message dit où en ajouter une dans les paramètres. L'interface ne change pas.
+
+### 🎻 Musique : de vrais instruments au lieu d'une nappe de synthé (4.2.5)
+- Ivass donne maintenant au moteur un plan du morceau : intro, thème, montée, sommet, fin, avec les instruments demandés.
+- Essayé avec le vrai modèle : le plan réduit la nappe de synthétiseur, mais pas à tous les tirages. Si un résultat ne plaît pas, relancer en donne un autre.
+- « Moderne » n'ajoute plus de synthétiseurs qui couvraient l'orchestre.
+
+### 🎵 Musique : Ivass comprend votre demande (4.2.4)
+- Une phrase en français partait telle quelle au moteur, avec un tempo de 190 et sans style. Le résultat n'avait rien à voir avec la demande.
+- Ivass reconnaît maintenant le genre, l'ambiance, les instruments, le tempo, « moderne », « lent », « sans batterie »… et décrit la musique au moteur en anglais.
+- Pour un film connu, il crée une musique originale du même genre. Il ne copie pas la mélodie, qui est protégée.
+- Valable dans l'Atelier, et partout où la demande arrive en phrase libre.
+
+### 👁 Le code du compte en mode essai (4.2.3)
+- Un serveur d'essai n'envoie pas d'e-mail : l'écran disait pourtant « un code a été envoyé ». Il dit maintenant la vérité.
+- Édition Développeur : le bouton « Afficher le code » le montre et le remplit tout seul.
+- Corrigé dans l'Atelier : « Tout arrêter » à l'instant où une demande arrivait pouvait bloquer l'Atelier et laisser partir le calcul.
+
+### 🔎 Examen du serveur corrigé (4.2.2)
+- Édition Développeur : écrire « api.ivass.fr » au lieu de « ivass.fr » faisait croire à un domaine expiré. Les deux sont maintenant compris.
+- « Installer ou réparer » sans adresse IP explique qu'il faut d'abord un serveur loué.
+
+### 👤 Compte : plus de formulaire inutile (4.2.1)
+- Quand le serveur des comptes ne répond pas, Ivass le dit tout de suite au lieu de vous laisser remplir le formulaire.
+
+### 🌐 Serveur en ligne : trouver la panne, installer, réparer (4.2)
+- Édition Développeur, **Console fondateur › 🌐 Serveur IVASS** : « Trouver le problème » vérifie le domaine, l'adresse, la machine, le certificat et les services, puis dit quoi faire.
+- « Installer ou réparer » envoie tout par SSH : comptes, plateforme et Atelier. Les comptes et les jetons déjà en place sont sauvegardés et gardés.
+- Une sauvegarde automatique chaque jour sur le serveur, quatorze gardées.
+- Corrigé : recréer le paquet changeait le jeton administrateur, et la console pouvait perdre l'accès au serveur.
+- Corrigé : en cas de panne, le journal du serveur web pouvait contenir le jeton administrateur.
+
+### 🏭 Atelier du fondateur (4.1)
+- Édition Développeur, **Console fondateur › 🏭 Atelier** : votre PC calcule les images, les musiques et les vidéos demandées par les utilisateurs sur le serveur Ivass.
+- Toujours fermé au démarrage. Vos propres calculs passent avant. Limite par jour, durée maximale, bouton « Tout arrêter », et fermeture automatique après quatre échecs.
+- Seulement vos moteurs ComfyUI, jamais un service payant. Les demandes interdites sont refusées par le serveur, puis une seconde fois par votre PC.
+- « Essayer sans serveur » montre le résultat sur votre PC avant toute ouverture.
+
 ### 🚀 Ivass AI 4.0 : une nouvelle plateforme pour les utilisateurs
 - **Nouvelle application**, dessinée d'après la maquette : une conversation au centre, l'artefact à droite, thème sombre, clair ou automatique. Le logo ne change pas.
 - **Tout part de la conversation.** Demandez un site, un texte, du code : Ivass AI répond et range le résultat avec ses versions. Demandez une vidéo ou une musique : il vous mène à l'espace dédié, dès que celui-ci est ouvert.

@@ -25,7 +25,7 @@
   }
 
   // Passages découpés et tokenisés, gardés tant que la liste ne change pas (empreinte : taille + dates de mise à jour)
-  const CACHE = new WeakMap();
+  const CACHE = new WeakMap(), SANS = new WeakMap();
   function docsOf(entries) {
     let sig = entries.length;
     for (const e of entries) sig = (sig * 31 + (e.updated || 0) + String(e.text || '').length) % 2147483647;
@@ -84,5 +84,20 @@
     }
     return { text: out.trim(), hits: hits.slice(0, n), top: hits.length ? hits[0].score : 0 };
   }
-  return { search, contextFor, contextForMany, tokens, KINDS };
+  /**
+   * Passages qui répondent VRAIMENT à la question (même règle que sur le PC) : jamais une compétence, qui est une consigne pour l'IA ;
+   * au moins 60 % des mots importants présents, 80 % si un mot est inconnu de toute la bibliothèque : c'est souvent LE sujet.
+   */
+  const racine = (t) => (t.length > 5 ? t.slice(0, t.length - 2) : t.length > 4 ? t.slice(0, -1) : t);
+  const VIDES = new Set(['comment', 'quel', 'quelle', 'quels', 'quelles', 'faire', 'fait', 'fais', 'peut', 'peux', 'veux', 'faut', 'pourquoi', 'combien', 'quand', 'moi', 'toi', 'explique', 'donne', 'dis']);
+  function repond(lists, query, limit = 4) {
+    const q = [...new Set(tokens(query))].filter((t) => !VIDES.has(t)); if (!q.length) return [];
+    const utiles = lists.filter((l) => l && l.length), hits = contextForMany(utiles.map((l) => { const x = SANS.get(l); if (x && x.n === l.length && x.sig === l[l.length - 1]) return x.l; const f = l.filter((e) => e.kind !== 'competence'); SANS.set(l, { n: l.length, sig: l[l.length - 1], l: f }); return f; }), query, 20000).hits;
+    const dans = (h, t) => { const r = racine(t); return tokens(h.title + ' ' + h.text).some((x) => x === t || x.startsWith(r)); }, part = (h) => q.filter((t) => dans(h, t)).length / q.length;
+    const bons = hits.filter((h) => part(h) >= 0.5).slice(0, limit), couverts = q.filter((t) => bons.some((h) => dans(h, t))).length / q.length, inconnu = q.some((t) => !bons.some((h) => dans(h, t)) && !utiles.some((l) => search(l, t, 1).length));
+    return bons.length && couverts >= (inconnu ? 0.8 : 0.6) ? bons : [];
+  }
+  /** Coupe à la fin d'une phrase, jamais au milieu d'un mot. */
+  function couper(t, n) { t = String(t || ''); if (t.length <= n) return t; const x = t.slice(0, n), f = [...x.matchAll(/[.!?…](?=[\s"»)*_]|$)|\n/g)].filter((k) => k.index >= n * 0.5).pop(); if (f) return x.slice(0, f.index + 1).trimEnd(); const e = x.lastIndexOf(' '); return (e > n * 0.5 ? x.slice(0, e) : x.slice(0, n - 1)).trimEnd() + '…'; }
+  return { search, contextFor, contextForMany, repond, couper, tokens, KINDS };
 });

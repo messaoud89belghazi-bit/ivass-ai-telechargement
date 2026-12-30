@@ -698,7 +698,7 @@
       return scored.sort((a, b) => b.s - a.s).slice(0, n).sort((a, b) => a.i - b.i).map((o) => o.x);
     };
     const parts = [], refs = [];
-    for (const h of L.contextForMany(knowledge(), q, 12000).hits.slice(0, 4)) {
+    for (const h of L.repond(knowledge(), q, 4)) {
       const lines = best(h.text, 3, h.title);
       if (!lines.length) continue;
       refs.push(`[${refs.length + 1}] ${h.title} ${T(h.kind === 'savoir' ? '(🌍 Savoir Ivass)' : h.kind === 'monde' ? '(📖 encyclopédie apprise)' : '(📚 bibliothèque)')}`);
@@ -756,10 +756,10 @@
 
   // ---------------- Hors connexion : la bibliothèque répond ----------------
   function offlineAnswer(q) {
-    const hits = window.IvassLib.contextForMany([S.lib.list, S.settings.savoir !== false ? S.savoir.entries : []], q, 4000).hits.slice(0, 3);
+    const hits = window.IvassLib.repond([S.lib.list, S.settings.savoir !== false ? S.savoir.entries : []], q, 3);
     if (!hits.length) return `📴 **${T('Pas de connexion Internet')}** ${T('et rien dans votre bibliothèque sur ce sujet.')}\n\n${T('Votre question est gardée dans la discussion : touchez ↻ dès que le réseau revient.')}`;
     return `📴 **${T('Pas de connexion Internet.')}** ${T('Voici ce que dit votre bibliothèque :')}\n\n` +
-      hits.map((h) => `### ${h.title}\n${h.text.length > 1200 ? h.text.slice(0, 1200) + '…' : h.text}`).join('\n\n') +
+      hits.map((h) => `### ${h.title}\n${window.IvassLib.couper(h.text, 1200)}`).join('\n\n') +
       `\n\n*${T('Touchez ↻ quand le réseau revient pour une vraie réponse de l’IA.')}*`;
   }
 
