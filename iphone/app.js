@@ -186,6 +186,9 @@
     $('#convTitle').textContent = c ? c.title : 'Nouvelle discussion';
     $('#convSub').textContent = activeLabel();
     $('#empty').classList.toggle('hidden', !!(c && c.messages.length));
+    // 3.120 : dès qu'une discussion a des messages, l'emblème de fond s'efface. Il est fixé au milieu de
+    // l'écran (center 55%) et ne défile pas : derrière du texte, il se voyait au milieu de la lecture.
+    $('#app').classList.toggle('avec-messages', !!(c && c.messages.length));
     if (c) c.messages.forEach((m, i) => { const el = msgEl(m, i, c); el.classList.add('still'); box.appendChild(el); });
     box.scrollTop = keepScroll === true ? top : box.scrollHeight;
     renderConvList();
@@ -493,6 +496,9 @@
     const ctrl = new AbortController();
     const failures = [];
     S.busy = ctrl;
+    // 3.120 : ceinture et bretelles — pendant qu'une réponse arrive, renderChat(true) repart aussitôt
+    // (voir plus haut) et ne touche plus à l'accueil. On l'efface donc ici aussi, jamais derrière un message.
+    $('#empty').classList.add('hidden'); $('#app').classList.add('avec-messages');
     $('#sendBtn').classList.add('stop'); $('#sendBtn').textContent = '■';
 
     let pending = false;

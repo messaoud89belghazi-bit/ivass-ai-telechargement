@@ -83,7 +83,7 @@
     [/^(lib:|biblio:|hub:|savoir:|encyclo:|libfirst:|ouvert:|watch:|pack:|learn:|explore:)/, 'bibliotheque'],
     [/^(dev:|sys:)/, 'apprentissage'],
     [/^(code:|project:|compilation:|devops:|env:|auto:|eco:|skills:|skill:|market:|tools:|agentsPerso:|rea:|compagnon:)/, 'code'],
-    [/^(chat:|communaute:|council:|arena:|agent:|ceo:|research:|moteur:|text:|conv:|voix:transcrire|livrable:)/, 'ia'],
+    [/^(chat:|communaute:|council:|salle:|arena:|agent:|ceo:|research:|moteur:|text:|conv:|voix:transcrire|livrable:)/, 'ia'],
   ];
   const TELECHARGE = /^(ollama:pull|inst:(lancer|reessayer)|instCrea:installer|sono:installer|comfy:installer|iao:installerComfy|update:install|vgen:installerFfmpeg|skills:installer\w*|market:installer\w*|encyclo:(starter|deepen)|fichier:telecharger|connect:importRepo|code:install|tools:install|rea:installer|sono:enLigne)$/;
   const SUPPRIME = /:(supprimer|delete|remove|effacer|wipe|oublier|forget|retirer|vider|purger|supprimerRegle|supprimerEquipe|supprimerPrompt|voixSupprimer|removeImport|retirerCollection|retirerDossier|abandonner)\w*$/i;
@@ -131,7 +131,7 @@
     telechargement: { nom: 'Téléchargements', icone: '⬇' },
     generation: { nom: 'Générations', icone: '✨' },
   };
-  const GENERE = /^(chat:start|council:start|arena:\w*(lancer|start|run|duel|comparer)\w*|agent:start|agentsPerso:(lancerEquipe|essayer)|studio:(generate|enhance|storyboard|upscaleAI|retoucheIA|detourer|scene3d|api)|creer:(image|video|analyser)|vgen:(generate|filmLTX|assemble|enhance|shots)|montage:refairePlan|recette:refaire|separation:lancer|mus:(creer|composer|ecrireParoles|paroles|structurer|voixCreer)|crea:audio|audio:(tts|musique|effet|dialogue|livre|doubler|cloner|changerVoix|concevoir|isoler)|projet:(lancer|refaire)|cerveau:(creer|lancer|reprendre)|perso:portrait|kabyle:(traduire|ecrire|corriger|versPrompt)|kabcours:genererLecon|voixkab:\w*(parler|lire|synth)\w*|mail:(proposer|resumer|analyserIA)|text:fix|atelier:generatePrompt|code:fix|devops:generate|livrable:create|campagne:demarrer|research:start)$/;
+  const GENERE = /^(chat:start|council:start|salle:(start|tester)|arena:\w*(lancer|start|run|duel|comparer)\w*|agent:start|agentsPerso:(lancerEquipe|essayer)|studio:(generate|enhance|storyboard|upscaleAI|retoucheIA|detourer|scene3d|api)|creer:(image|video|analyser)|vgen:(generate|filmLTX|assemble|enhance|shots)|montage:refairePlan|recette:refaire|separation:lancer|mus:(creer|composer|ecrireParoles|paroles|structurer|voixCreer)|crea:audio|audio:(tts|musique|effet|dialogue|livre|doubler|cloner|changerVoix|concevoir|isoler)|projet:(lancer|refaire)|cerveau:(creer|lancer|reprendre)|perso:portrait|kabyle:(traduire|ecrire|corriger|versPrompt)|kabcours:genererLecon|voixkab:\w*(parler|lire|synth)\w*|mail:(proposer|resumer|analyserIA)|text:fix|atelier:generatePrompt|code:fix|devops:generate|livrable:create|campagne:demarrer|research:start)$/;
   const EXPORTE = /^(file:export|fichier:enregistrerSous|creer:enregistrerSous|livrable:saveAs|biblio:exporter|lib:exportDataset|sauvegarde:exporter|cles:exporter\w*|coffre:exporterPortable|env:exporter|market:exporter|eco:exporterAudit)$/;
   const CONNEXION = /^(licence:(login|logout|signup|unlock|step|reset)|compte:action)$/; // les connexions aux profils sont notées par l'administration elle-même
   const MUTE = /^(tournante:(segment|segmentFini|lire)|video:(frame|status)|usage:|secu:|chat:abort|cfg:get)/; // secu: note ses actions lui-même
@@ -148,7 +148,7 @@
     return null;
   }
   const NOMS_ZONES = {
-    chat: 'Discussion IA', council: 'Conseil d’IA', arena: 'Arène', agent: 'Agent', agentsPerso: 'Agents perso', research: 'Recherche web', explore: 'Exploration',
+    chat: 'Discussion IA', council: 'Conseil d’IA', salle: 'Salle des IA', arena: 'Arène', agent: 'Agent', agentsPerso: 'Agents perso', research: 'Recherche web', explore: 'Exploration',
     studio: 'Studio images', creer: 'Création', atelier: 'Atelier', vgen: 'Vidéo IA', video: 'Vidéo', montage: 'Montage', tournante: 'Film long',
     mus: 'Musique', sono: 'Sonothèque', audio: 'Studio audio', voix: 'Voix', voixkab: 'Voix kabyle', crea: 'Création GPU', comfy: 'ComfyUI', comfyCloud: 'Comfy Cloud',
     kabyle: 'Centre kabyle', kabcours: 'Cours kabyle', projet: 'Projet', cerveau: 'Orchestrateur', travaux: 'Mes travaux', depenses: 'Dépenses', recette: 'Recette', separation: 'Séparation voix / musique', perso: 'Personnage', campagne: 'Campagne', lib: 'Bibliothèque', biblio: 'Bibliothèque studio',
@@ -209,7 +209,7 @@
 
   // ------------------------------------------------------------------ 🪟 vues de l'interface PC → permission
   const VUES = {
-    chat: 'ia', council: 'ia', arena: 'ia', research: 'ia', compagnon: 'code', studio: 'images', atelier: 'images', musique: 'musique', kabyle: 'kabyle', projet: 'projets', cerveau: 'projets',
+    chat: 'ia', council: 'ia', salle: 'ia', arena: 'ia', research: 'ia', compagnon: 'code', studio: 'images', atelier: 'images', musique: 'musique', kabyle: 'kabyle', projet: 'projets', cerveau: 'projets',
     business: 'projets', library: 'bibliotheque', hub: 'bibliotheque', explorer: 'bibliotheque', learn: 'bibliotheque', dev: 'apprentissage', email: 'emails', tools: 'code',
     connect: 'reglages', connecteurs: 'reglages', shield: 'administration', centre: 'administration', securite: null, communaute: null, accueil: null, travaux: null,
   };
