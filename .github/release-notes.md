@@ -13,6 +13,11 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🪙 Le carnet des Ivass (4.3.8 · xxxiv.009)
+- **Paramètres › Utilisation** : ce que consomment vos clés API et, quand le service Ivass sera ouvert, vos Ivass disponibles, l'offre du mois et l'historique.
+- Le prix s'affiche **avant** de lancer une création. Il est garanti dix minutes, et rendu si le calcul échoue ou si vous l'annulez.
+- Vos clés API ne consomment jamais d'Ivass. Rien n'est vendu.
+
 ### 👥 Votre compte, complet (4.3.7 · xxxiv.008)
 - **Paramètres › Compte** : appareils connectés (voir, renommer, déconnecter), historique des 90 derniers jours, pause du compte.
 - Un seul ordinateur, un seul téléphone et une seule tablette à la fois : Ivass AI demande avant de remplacer.
