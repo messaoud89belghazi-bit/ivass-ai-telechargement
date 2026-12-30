@@ -13,6 +13,54 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🔧 Retour arrière : l'application s'ouvre de nouveau (3.124)
+- La 3.123 s'ouvrait sur une fenêtre noire. Deux changements de la 3.121 sont en cause : le verrou d'intégrité d'`app.asar` et la montée de l'outil de compilation en version 26. Les deux sont annulés ensemble, pour avoir tout de suite un candidat qui fonctionne.
+- Les quatre verrous d'origine de l'exécutable sont intacts : la sécurité ne recule pas. Le correctif d'injection de commande de la 3.119 est conservé lui aussi.
+- Les deux changements seront réintroduits un par un, chacun dans son propre candidat à tester, pour savoir lequel casse.
+- Tout le reste de la nuit est conservé : correction du logo sur le téléphone, jetons de design, trousse de composants.
+
+### 🧩 Nouvelle plateforme : la trousse de composants (3.123)
+- Deuxième brique. Boutons, champs, interrupteurs, onglets, cartes, jauges et pastilles sont écrits une seule fois, avec l'accessibilité dedans, et tous les écrans de la nouvelle interface s'y brancheront. Plus aucun écran ne redéfinira un bouton.
+- Au clavier : les onglets se parcourent aux flèches, Début et Fin vont aux extrémités, et un seul onglet occupe l'ordre de tabulation. L'anneau de focus apparaît au clavier et jamais à la souris.
+- Pour les lecteurs d'écran : les interrupteurs annoncent leur état, les jauges annoncent leur valeur, les étiquettes sont liées à leur champ. Un bouton qui n'a qu'une icône et aucun nom est **refusé à la création** plutôt que livré muet.
+- Au doigt, les zones cliquables montent à 44 px sans changer le dessin.
+- Aucun `innerHTML` : un texte venu d'un modèle ou d'une page web ne peut pas devenir du balisage.
+- 32 vérifications ajoutées, dont le refus du bouton muet et le parcours clavier complet.
+
+### 🎨 Socle de la nouvelle plateforme : les jetons de design (3.122)
+- Première brique de la nouvelle interface. Toutes les couleurs, tailles, rayons et espacements de la maquette vivent désormais dans un seul fichier (`jetons.css`). Un écran qui écrit une couleur en dur est un écran à corriger.
+- Trois thèmes : sombre, clair et automatique selon Windows. Le thème clair n'existait pas dans la maquette ; il a été construit ici, et ce n'est pas une inversion du sombre, qui aurait donné des gris laiteux illisibles.
+- Deux contrastes de la maquette ne respectaient pas WCAG 2.2 : le contour des champs de saisie donnait 1,45:1 là où la norme en exige 3:1. Corrigé à 3,01:1 minimum sur toutes les surfaces. Les contours purement décoratifs gardent la valeur d'origine.
+- 103 vérifications ajoutées, qui **recalculent** chaque contraste à chaque compilation : une couleur modifiée qui passe sous le seuil fait échouer la construction. L'accessibilité devient une condition de livraison, plus une intention.
+
+### 🔒 Verrou d'intégrité : app.asar ne peut plus être remplacé (3.121)
+- L'exécutable refuse désormais de démarrer si `app.asar`, le fichier qui contient tout le code d'Ivass AI, a été modifié ou remplacé après l'installation. Avant, un logiciel malveillant déjà présent sur le PC pouvait y glisser son propre code : Ivass AI le lançait sous son nom, avec accès aux clés des utilisateurs.
+- Les fusibles de l'exécutable passent du script maison à la configuration officielle d'electron-builder, qui garantit que l'empreinte est calculée avant d'être scellée. Les quatre verrous existants sont inchangés.
+- Outillage de compilation en version 26 : la faille critique d'injection de commande est fermée, et les failles connues de la chaîne passent de 17 à 7, toutes de niveau moyen et aucune livrée aux utilisateurs.
+- 14 vérifications ajoutées sur les verrous.
+
+### 📱 Téléphone : l'emblème ne traîne plus derrière la discussion (3.120)
+- Sur le téléphone, le logo apparaissait parfois au milieu de la lecture. Deux causes : le fond « Emblème » est posé au centre de l'écran et ne défile pas avec les messages, et l'écran d'accueil pouvait rester affiché derrière une réponse en cours d'arrivée.
+- L'emblème de fond s'efface maintenant en douceur dès qu'une discussion contient des messages, et revient sur l'écran d'accueil. Le réglage « Emblème » reste disponible, il ne gêne plus la lecture.
+- L'écran d'accueil est masqué dès qu'une réponse commence, sans attendre la fin.
+- Le logo n'a pas été changé.
+
+### 🔒 Audit de sécurité : provenance des paquets Python et outillage de compilation (3.119)
+- **Réparation ComfyUI** : quand Ivass installe un module Python manquant, il impose désormais la source (`--isolated` + index PyPI officiel). Avant, pip suivait ce qu'il trouvait sur le PC : un fichier `pip.conf`, `pip.ini` ou une variable `PIP_INDEX_URL` déjà posés — par un autre logiciel, une entreprise ou un attaquant — pouvaient faire venir le paquet d'ailleurs sans qu'Ivass le voie. Les protections d'avant sont gardées : liste fermée de paquets, essai à blanc, refus si torch ou numpy changeraient, `--no-deps`, retour arrière automatique.
+- **Outillage de compilation** : correction d'une faille critique d'injection de commande sous Windows (`cross-spawn`) dans les outils qui fabriquent l'installateur. Ces outils ne sont pas livrés aux utilisateurs ; la faille touchait la machine de compilation.
+- 9 vérifications ajoutées : tout appel à pip doit nommer sa source, et les quatre appels existants sont couverts.
+
+### 🏛 Salle des IA (3.118)
+- **De 2 à 24 IA différentes travaillent ensemble**, avec vos propres IA. Trois usages : trouver la meilleure réponse, prendre une décision, partager un travail.
+- Chaque IA répond seule, les autres vérifient sans connaître l'auteur, les meilleures corrigent, puis toutes votent. Un travail partagé est réparti, et chaque partie est contrôlée par une autre IA.
+- **Coût** : estimation avant de commencer et budget à ne pas dépasser. Avec 0 $, seules les IA gratuites travaillent.
+- Une IA en panne est affichée absente, jamais remplacée. Le même modèle chez deux fournisseurs compte pour une voix. Si l'écart est faible, c'est vous qui tranchez.
+- **Conseil** : la confiance annoncée par une IA ne compte plus dans le vote, et une seule IA interrogée plusieurs fois n'est plus une « unanimité ».
+
+### 🔗 Connecteurs qui répondent vraiment (3.117)
+- **Agent** : une demande à un connecteur (Ivass-Forge, serveurs MCP…) arrive maintenant à destination, même si l'IA écrit mal l'appel. Votre accord est demandé comme avant.
+- Un appel raté est affiché comme un échec, et non plus ✓. L'IA a pour consigne de le dire, au lieu de répondre avec la bibliothèque.
+
 ### 🔏 Savoir signé et données mieux protégées (3.116)
 - **Savoir Ivass signé** : le PC et les téléphones n'acceptent que le savoir signé par le créateur. Un fichier modifié, non signé ou plus ancien est refusé, et le savoir déjà reçu est gardé.
 - **Encyclopédie du téléphone** : chaque fichier téléchargé doit avoir l'empreinte annoncée.
