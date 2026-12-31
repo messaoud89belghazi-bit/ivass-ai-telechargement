@@ -13,6 +13,9 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🔧 Page Serveur réparée (4.3.16 · xxxiv.017)
+- Édition Développeur : les pages **Serveur IVASS** et **Le Sas** étaient mortes dans la version installée depuis la 4.3.14, à cause d'un fichier absent. Corrigé, et contrôlé à chaque fabrication.
+
 ### 🖥 Serveur complet sur le PC du fondateur (4.3.15 · xxxiv.016)
 - Édition Développeur, **Console fondateur › Serveur IVASS** : « Démarrer sur ce PC » lance maintenant tout le service, avec les espaces à ouvrir au choix, une sauvegarde par jour et un essai de la version utilisateur sans Internet.
 - L'administration ne répond qu'à ce PC : elle n'existe pas depuis Internet ni depuis le réseau local.
