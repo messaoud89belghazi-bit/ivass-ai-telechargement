@@ -13,6 +13,39 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🖥 Serveur complet sur le PC du fondateur (4.3.15 · xxxiv.016)
+- Édition Développeur, **Console fondateur › Serveur IVASS** : « Démarrer sur ce PC » lance maintenant tout le service, avec les espaces à ouvrir au choix, une sauvegarde par jour et un essai de la version utilisateur sans Internet.
+- L'administration ne répond qu'à ce PC : elle n'existe pas depuis Internet ni depuis le réseau local.
+
+### 🔐 Sécurité du compte (4.3.14 · xxxiv.015)
+- Contrôles renforcés entre les serveurs des comptes et de la plateforme.
+- Édition Développeur : invitations gérées depuis la Console.
+
+### 🔗 Rattacher GitHub (4.3.13 · xxxiv.014)
+- Collez un lien GitHub dans la discussion : Ivass AI demande votre accord, le lit, puis votre IA l'explique. Dépôt, dossier, fichier, ticket ou demande de fusion.
+- **Paramètres › Rattacher** : ajoutez un jeton pour vos dépôts privés. Il est chiffré et ne part que vers GitHub.
+- Dans un artefact, « GitHub » envoie votre projet dans une branche neuve, après votre accord. La branche principale ne change pas et rien n'est effacé.
+- Les fichiers de mots de passe et de clés ne sont ni lus, ni envoyés.
+
+### 📄 Documents, et espace Voix (4.3.12 · xxxiv.013)
+- **Documents** : sous chaque réponse, « Document » l'enregistre en Word, PDF ou PowerPoint, et en Excel s'il y a un tableau. Tout se fait sur ce PC.
+- **Espace Voix** : un texte lu en 11 langues, dont le français et l'arabe, avec six voix et trois vitesses, en MP3 ou en WAV. Voix annoncée comme artificielle. Il s'ouvrira avec le service Ivass.
+
+### 🎵 Espace Musique, et apprendre depuis un lien (4.3.11 · xxxiv.012)
+- **Apprendre un lien** : écrivez « Apprends » suivi de l'adresse d'une page. Votre IA en tire une fiche ; vous la relisez, puis vous choisissez de l'ajouter à votre bibliothèque, avec sa source. Fonctionne dès maintenant avec vos clés.
+- **Espace Musique** : genre, durée et paroles ; deux versions à écouter sur place, à enregistrer en MP3 ou en FLAC, avec leur recette. Il s'ouvrira avec le service Ivass.
+
+### 🖼 Espace Image : quatre propositions (4.3.10 · xxxiv.011)
+- Une demande donne jusqu'à quatre images, visibles dans l'espace. Un clic enregistre celle que vous préférez.
+- « Recette » garde la demande, le modèle, le format et la graine. « Reprendre la demande » permet de la corriger et de relancer.
+- Cet espace s'ouvrira avec le service Ivass.
+
+### 🔔 Notifications (4.3.9 · xxxiv.010)
+- **Paramètres › Notifications** : choisir ce qui prévient sur ce PC (sécurité du compte, créations terminées, limites bientôt atteintes, mise à jour prête) et revoir les trente derniers jours.
+- Une notification ne montre jamais une conversation, une demande, un code ou une clé. Les heures calmes laissent passer la sécurité seulement.
+- Limite de jetons du jour : prévenu à 80, 95 et 100 %.
+- Serveur de comptes : e-mail de sécurité pour un nouvel appareil, un mot de passe changé, une double authentification retirée, une pause ou une suppression.
+
 ### 🪙 Le carnet des Ivass (4.3.8 · xxxiv.009)
 - **Paramètres › Utilisation** : ce que consomment vos clés API et, quand le service Ivass sera ouvert, vos Ivass disponibles, l'offre du mois et l'historique.
 - Le prix s'affiche **avant** de lancer une création. Il est garanti dix minutes, et rendu si le calcul échoue ou si vous l'annulez.

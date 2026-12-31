@@ -1,11 +1,11 @@
-version: 4.3.8
+version: 4.3.15
 files:
-  - url: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.3.8/Ivass-AI-Setup-4.3.8.exe
-    sha512: evkQUbFasfgH1mgrnwlO/B5Id4t7Pz/YzSbCTWI0WN0btR1lazOrDLTxLdOmc8a/QnRROuxa4/T3JVg4Ko0THA==
-    size: 117232535
-path: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.3.8/Ivass-AI-Setup-4.3.8.exe
-sha512: evkQUbFasfgH1mgrnwlO/B5Id4t7Pz/YzSbCTWI0WN0btR1lazOrDLTxLdOmc8a/QnRROuxa4/T3JVg4Ko0THA==
-releaseDate: '2026-12-30T19:42:33.327Z'
+  - url: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.3.15/Ivass-AI-Setup-4.3.15.exe
+    sha512: LJ+JNzeEx5F7hb/2A6KqaFrfNM96cINs0xmvLmkj70dhTZal7/D/H8UBBJCBtSN9XBY5/VxGKq/vgkPrmNfHSg==
+    size: 117646338
+path: https://github.com/messaoud89belghazi-bit/ivass-ai-telechargement/releases/download/v4.3.15/Ivass-AI-Setup-4.3.15.exe
+sha512: LJ+JNzeEx5F7hb/2A6KqaFrfNM96cINs0xmvLmkj70dhTZal7/D/H8UBBJCBtSN9XBY5/VxGKq/vgkPrmNfHSg==
+releaseDate: '2026-12-31T01:07:49.355Z'
 ivassType: S
 ivassAussi: ""
-ivassTitre: "Mise a jour de sécurité"
+ivassTitre: "securité"
