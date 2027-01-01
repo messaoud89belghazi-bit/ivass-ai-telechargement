@@ -207,13 +207,13 @@
       (m.files && m.files.length ? `<div class="files">${m.files.map((f) => (f.url && blobsVivants.has(f.url) ? (f.kind === 'video' ? `<video src="${esc(f.url)}" controls playsinline preload="metadata" data-nom="${esc(f.name)}"></video>` : `<span class="files-audio">🎵 ${esc(f.name)}<audio src="${esc(f.url)}" controls preload="metadata" data-nom="${esc(f.name)}"></audio></span>`) : `<span>${f.kind === 'video' ? '🎬' : f.kind === 'audio' ? '🎵' : f.name && /\.zip$/i.test(f.name) ? '🗜' : '📄'} ${esc(f.name)}</span>`)).join('')}</div>` : '') +
       `<div class="bubble" dir="auto">${esc(m.display != null ? m.display : m.content)}</div>`;
     else {
-      d.innerHTML = `<div class="who"><img src="icon.png" alt="">Ivass AI</div>` +
+      d.innerHTML = `<div class="who"><img src="icon.png" alt=""><span>Ivass AI</span></div>` +
         (m.notice ? `<div class="notice">${esc(m.notice)}</div>` : '') +
         `<div class="bubble${m.setup || m.error ? '' : ' no-i18n'}"${m.setup || m.error ? '' : ' dir="auto"'}>${m.setup ? setupHTML() : m.error ? `<div class="err">${esc(m.error)}</div>` : mdMsg(m, false)}</div>` +
         sourcesHTML(m) + (m.content || m.error ? backstageHTML(m) : '') +
-        `<div class="meta">${S.settings.showRoute && m.model ? `<span>${esc(m.model)}</span>` : ''}${m.content && !m.setup ? `<button data-act="up" aria-label="Bonne réponse" title="Bonne réponse" aria-pressed="${m.vote === 1 ? 'true' : 'false'}" style="${m.vote === 1 ? 'opacity:1;color:var(--ok)' : ''}">👍</button><button data-act="down" aria-label="Mauvaise réponse" title="Mauvaise réponse" aria-pressed="${m.vote === -1 ? 'true' : 'false'}" style="${m.vote === -1 ? 'opacity:1;color:var(--danger)' : ''}">👎</button>` : ''}<button data-act="copy" aria-label="Copier" title="Copier">📋</button><button data-act="share" aria-label="Partager" title="Partager">↗</button><button data-act="save" title="Garder dans la bibliothèque">📚</button>` +
-        (m.content || m.error ? `<button data-act="bs" title="Coulisses : quelle IA a répondu, bascules, sources">ⓘ</button>` : '') +
-        (c && i === c.messages.length - 1 ? `<button data-act="regen" title="Régénérer">↻</button>` : '') + `</div>`;
+        `<div class="meta">${S.settings.showRoute && m.model ? `<span>${esc(m.model)}</span>` : ''}${m.content && !m.setup ? `<button data-act="up" aria-label="Bonne réponse" title="Bonne réponse" aria-pressed="${m.vote === 1 ? 'true' : 'false'}" style="${m.vote === 1 ? 'opacity:1;color:var(--ok)' : ''}" data-ic="pouce"></button><button data-act="down" aria-label="Mauvaise réponse" title="Mauvaise réponse" aria-pressed="${m.vote === -1 ? 'true' : 'false'}" style="${m.vote === -1 ? 'opacity:1;color:var(--danger)' : ''}" data-ic="pouceb"></button>` : ''}<button data-act="copy" aria-label="Copier" title="Copier" data-ic="copier"></button><button data-act="share" aria-label="Partager" title="Partager" data-ic="partage"></button><button data-act="save" title="Garder dans la bibliothèque" data-ic="garder"></button>` +
+        (m.content || m.error ? `<button data-act="bs" title="Coulisses : quelle IA a répondu, bascules, sources" data-ic="info"></button>` : '') +
+        (c && i === c.messages.length - 1 ? `<button data-act="regen" title="Régénérer" data-ic="refaire"></button>` : '') + `</div>`;
       if (LV && m.liv) LV.warm(m);
       if (LV) d.querySelector('.bubble').addEventListener('click', (e) => { if (e.target.closest('[data-lv]')) LV.onClick(e, m, lvCtx); });
       if (m.setup) d.querySelector('.bubble').onclick = (e) => {
@@ -237,6 +237,7 @@
         if (act === 'bs') { d.classList.toggle('show-bs'); e.target.classList.toggle('on'); }
       };
     }
+    if (window.IvassMaquette) window.IvassMaquette.poser(d);
     return d;
   }
 
@@ -445,7 +446,9 @@
   $('#fileInput').onchange = (e) => { const l = [...e.target.files]; e.target.value = ''; joindreFichiers(l); };
   // 🖱 pont pour le menu du clic droit / appui long (menu-mobile.js) et la visionneuse
   window.IvassMobile = {
-    ouvrirPanneau: (...a) => openPanel(...a), confirmer: (...a) => confirmBox(...a), fermerMenu: () => closeDrawer(), serveurSync: () => S.config.syncServer || '', config: () => S.config,
+    ouvrirPanneau: (...a) => openPanel(...a), confirmer: (...a) => confirmBox(...a), fermerMenu: () => closeDrawer(), presence: () => pcPresence(), relie: () => !!(syncServer() && syncCode()), reglages: () => S.settings, sauver: () => { saveSettings(); applyLook(); }, sansIA: () => S.settings.mode !== 'pc' && S.settings.mode !== 'solo' && !S.settings.providers.some((p) => p.enabled !== false), ouvrir: (k) => ({ settings: () => openSettings(true), sync: openSync, labo: openLabo })[k](), ecrire: (t) => { input.value = t; grow(); cpMaj(); input.focus(); }, serveurSync: () => S.config.syncServer || '', config: () => S.config, plusRecente: (a, b) => newer(a, b),
+    /** Édition Développeur : même bandeau que pour tous, avec sa propre façon de télécharger. */
+    proposerMaj: (v, tout) => { const s = N.read('update.json') || {}; if (!tout && s.version === v.version && Date.now() - (s.at || 0) < 24 * 3600e3) return; if (update && update.version === v.version && !$('#updateBar').classList.contains('hidden')) { if (tout) closePanel(); return; } update = v; showUpdate(); if (tout) closePanel(); },
     joindre: joindreFichiers,
     retirer: (i) => { if (i >= 0 && i < S.attach.length) { S.attach.splice(i, 1); drawAttach(); } },
     vider: () => { S.attach = []; drawAttach(); },
@@ -491,7 +494,7 @@
     const m = { role: 'assistant', content: '', ts: Date.now() };
     const el = document.createElement('div');
     el.className = 'msg ai';
-    el.innerHTML = `<div class="who"><img src="icon.png" alt="">Ivass AI</div><div class="notice hidden"></div><div class="bubble no-i18n" dir="auto"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    el.innerHTML = `<div class="who"><img src="icon.png" alt=""><span>Ivass AI</span></div><div class="notice hidden"></div><div class="bubble no-i18n" dir="auto"><span class="typing"><i></i><i></i><i></i></span></div>`;
     box.appendChild(el); box.scrollTop = box.scrollHeight;
     const bubble = el.querySelector('.bubble'), notice = el.querySelector('.notice');
     const ctrl = new AbortController();
@@ -500,7 +503,7 @@
     // 3.120 : ceinture et bretelles — pendant qu'une réponse arrive, renderChat(true) repart aussitôt
     // (voir plus haut) et ne touche plus à l'accueil. On l'efface donc ici aussi, jamais derrière un message.
     $('#empty').classList.add('hidden'); $('#app').classList.add('avec-messages');
-    $('#sendBtn').classList.add('stop'); $('#sendBtn').textContent = '■';
+    $('#sendBtn').classList.add('stop'); window.IvassMaquette.mettre($('#sendBtn'), 'stop');
 
     let pending = false;
     const paint = () => {
@@ -544,7 +547,7 @@
     // 🌱 Ivass seul : réponse composée par Ivass lui-même, sans IA externe
     if (mode === 'solo') {
       m.content = soloAnswer(last, encDocs); m.model = 'Ivass (autonome)'; m.provider = 'Ivass';
-      el.remove(); S.busy = null; $('#sendBtn').classList.remove('stop'); $('#sendBtn').textContent = '➤';
+      el.remove(); S.busy = null; $('#sendBtn').classList.remove('stop'); window.IvassMaquette.mettre($('#sendBtn'), 'envoyer');
       m.mode = mode; m.ms = Date.now() - m.ts; if (!m.switches.length) delete m.switches;
       c.messages.push(m); c.updated = Date.now(); saveConvs(); renderChat(); autoSync();
       return;
@@ -606,7 +609,7 @@
       } else m.error = e.message;
     } finally {
       S.busy = null;
-      $('#sendBtn').classList.remove('stop'); $('#sendBtn').textContent = '➤';
+      $('#sendBtn').classList.remove('stop'); window.IvassMaquette.mettre($('#sendBtn'), 'envoyer');
       $('#phase').classList.add('hidden');
     }
     m.mode = mode; m.ms = Date.now() - m.ts;
@@ -859,7 +862,7 @@
     $('#pcBtn').classList.toggle('on', S.settings.mode === 'pc');
     const p = S.settings.mode === 'pc' ? null : provsIA(S.settings.providers).find((x) => x.enabled !== false && x.model);
     const MODES = { normal: '', plan: '🗺️ ', deep: '🧠 ', solo: '🌱 ', pc: '🖥️ ' };
-    $('#modeleLib').textContent = S.settings.mode === 'solo' ? '🌱 Seul' : S.settings.mode === 'pc' ? '🖥️ PC' : (MODES[S.settings.mode] || '') + (p ? String(p.model).split('/').pop().slice(0, 22) : 'Modèle');
+    { const M2 = { plan: ' · Plan', deep: ' · Profond' }, l = S.settings.mode === 'solo' ? 'Ivass seul' : S.settings.mode === 'pc' ? 'Mon PC' : p ? String(p.name || p.model).replace(/\s*\(.*$/, '').slice(0, 18) + (M2[S.settings.mode] || '') : 'Choisir une IA', z = $('#modeleLib'); if (z.textContent !== l) z.textContent = l; }
   }
   input.addEventListener('input', cpMaj);
   setInterval(cpMaj, 700);
@@ -959,25 +962,30 @@
   }
   function openDecouvrir() {
     const T2 = [['labo', '🎨', 'Labo créatif', 'Images, vidéos via votre PC, musique, histoires'], ['kabyle', 'ⵣ', 'Centre kabyle', 'Traduire, écrire, écouter et dicter en kabyle'], ['emails', '📧', 'Emails', 'Urgence, catégorie, hameçonnage, réponse proposée'], ['travaux', '🗂', 'Mes travaux', 'Tout ce qui tourne sur le PC et ce téléphone'], ['securite', '🛡', 'Sécurité', 'Ressources du PC en direct, activité, journal du téléphone'], ['fusion', '🪄', 'Fusion photo', 'Retouchez et fusionnez vos photos'], ['dev', '🧑‍💻', 'Ivass Dev', 'Apprendre et créer des projets'], ['rattach', '🔗', 'Rattachements', 'Vos plateformes et services'], ['sync', '📱', 'Synchronisation PC', 'Vos clés et votre bibliothèque, chiffrées'], ['news', '📣', 'Nouveautés', 'Ce qui vient d’arriver'], ['offres', '⭐', 'Versions', 'Free, Plus, Pro…'], ['settings', '⚙️', 'Réglages', 'IA, thèmes, langue'], ['share', '📤', 'Partager Ivass AI', 'Envoyer à un proche']];
-    openPanel('🎓 Découvrez', `<div class="cp-decouvrir">${T2.map(([k, i, n, d]) => `<button class="cp-tuile" data-k="${k}"><span class="cp-tuile-i">${i}</span><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`, (r) => {
+    const IC = { labo: 'film', kabyle: 'globe', emails: 'courrier', travaux: 'dossier', securite: 'bouclier', fusion: 'image', dev: 'code', rattach: 'lien', sync: 'ordinateur', news: 'cloche', offres: 'etoile', settings: 'reglages', share: 'partage', library: 'livre' };
+    openPanel('Tous les outils', `<div class="cp-decouvrir">${T2.map(([k, i, n, d]) => `<button class="cp-tuile" data-k="${k}"><span class="cp-tuile-i" data-ic="${IC[k] || 'plus'}"></span><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`, (r) => {
       r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { closePanel(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle, emails: openEmails, securite: openSecurite, travaux: openTravaux })[b.dataset.k](); }; });
     });
   }
+  function onglet(k) { $$('#cpNav [data-nav]').forEach((x) => { const on = x.dataset.nav === k; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); }); }
   $$('#cpNav [data-nav]').forEach((b) => { b.onclick = () => {
-    const k = b.dataset.nav;
-    $$('#cpNav .cp-nav-pilule [data-nav]').forEach((x) => x.classList.toggle('on', x.dataset.nav === (k === 'nouveau' ? 'accueil' : k)));
-    if (k === 'accueil') { closeSheet(); if (!$('#panel').classList.contains('hidden')) closePanel(); }
-    else if (k === 'nouveau') { if (!$('#panel').classList.contains('hidden')) closePanel(); newConv(); }
-    else if (k === 'recherche') openRecherche();
-    else if (k === 'biblio') openLibrary();
-    else if (k === 'decouvrir') openDecouvrir();
+    const k = b.dataset.nav; closeSheet(); closeDrawer();
+    if (k === 'accueil') { if (!$('#panel').classList.contains('hidden')) closePanel(); else $('#messages').scrollTo({ top: 1e9, behavior: 'smooth' }); } else ({ studio: openLabo, dev: openDev, rattacher: openRattach, compte: openCompte })[k]();
+    onglet(k); $('#panelBody').scrollTop = 0;
   }; });
-  $('#panelBack').addEventListener('click', () => $$('#cpNav .cp-nav-pilule [data-nav]').forEach((x) => x.classList.toggle('on', x.dataset.nav === 'accueil')));
+  /** Tout ce qui concerne la personne et l'application, rangé au même endroit. */
+  function openCompte() {
+    const L = (k, ic, t, d) => `<button class="mq-ligne" data-k="${k}" data-ic="${ic}"><span><b>${esc(T(t))}</b><small>${esc(T(d))}</small></span></button>`;
+    openPanel('Compte', `${window.IVASS_EDITION === 'developpeur' ? `<div class="mq-groupe">${L('monpc', 'ordinateur', 'Mon PC', 'Voir et commander votre ordinateur')}</div>` : ''}<div class="mq-groupe">${L('ivass', 'personne', 'Compte Ivass', 'Connexion et images du serveur Ivass')}${L('sync', 'ordinateur', 'Synchronisation PC', 'Discussions et bibliothèque, chiffrées')}${L('offres', 'etoile', 'Versions', 'Votre offre et vos clés API')}</div><div class="mq-groupe">${L('settings', 'reglages', 'Réglages', 'IA, apparence, langue, mémoire')}${L('securite', 'bouclier', 'Sécurité', 'Code, journal et protections')}</div><div class="mq-groupe">${L('news', 'cloche', 'Nouveautés', 'Ce qui a changé')}${L('share', 'partage', 'Partager Ivass AI', 'Inviter un proche')}</div><p class="help mq-version">Ivass AI ${esc(N.version())}</p>`, (r) => {
+      window.IvassMaquette.poser(r); r.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => ({ monpc: () => window.IvassMonPC && window.IvassMonPC.ouvrir(), ivass: () => window.IvassCompteUI.ouvrir(), sync: openSync, offres: openOffres, settings: () => openSettings(), securite: openSecurite, news: openNews, share: openShare })[b.dataset.k](); });
+    });
+  }
   // clavier ouvert : la barre de navigation se range pour laisser la place au message
-  input.addEventListener('focus', () => document.body.classList.add('cp-saisie'));
-  input.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('cp-saisie'), 150));
+  // On regarde la hauteur réelle : sur Android, « Retour » ferme le clavier sans quitter le champ.
+  const hauteurs = {}, clavier = () => { const v = window.visualViewport, h = Math.round(v ? v.height * v.scale : innerHeight), l = innerWidth; hauteurs[l] = Math.max(hauteurs[l] || 0, h); document.body.classList.toggle('cp-saisie', document.activeElement === input && hauteurs[l] - h > 120); };
+  clavier(); input.addEventListener('focus', clavier); input.addEventListener('blur', () => setTimeout(clavier, 150)); addEventListener('resize', clavier); if (window.visualViewport) window.visualViewport.addEventListener('resize', clavier);
   cpMaj();
-  $$('.drawer-nav button[data-open]').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle, emails: openEmails, securite: openSecurite, travaux: openTravaux })[b.dataset.open](); }; });
+  $$('.drawer-nav button[data-open]').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, recherche: openRecherche, decouvrir: openDecouvrir, sync: openSync, settings: () => openSettings(), news: openNews, kabyle: openKabyle, travaux: openTravaux })[b.dataset.open](); }; });
 
   // ---------------- Panneaux ----------------
   let panelRefresh = null;
@@ -987,7 +995,7 @@
     $('#panel').classList.remove('hidden');
     mount && mount($('#panelBody'));
   }
-  const closePanel = () => { $('#panel').classList.add('hidden'); panelRefresh = null; renderChat(); };
+  const closePanel = () => { onglet('accueil'); $('#panel').classList.add('hidden'); panelRefresh = null; renderChat(); };
   $('#panelBack').onclick = closePanel;
 
   // ----- Réglages -----
@@ -1398,7 +1406,7 @@
   let update = null;
   async function checkUpdate(manual) {
     // Version iPhone / web : pas d'APK, la page se met à jour toute seule (service worker, voir pwa.js).
-    if (window.IVASS_EDITION === 'developpeur') { if (manual) N.toast(`Version ${N.version()} : les nouvelles versions Développeur vous sont envoyées à part.`); return null; } // jamais remplacée par la version publique
+    if (window.IVASS_EDITION === 'developpeur') { if (window.IvassMonPC) window.IvassMonPC.chercherMaj(!!manual); return null; } // jamais remplacée par la version publique
     if (N.isWeb) { if (manual) { if (window.IvassPWA) window.IvassPWA.checkNow(); N.toast(`Version ${N.version()} : Ivass AI se met à jour tout seul à chaque ouverture ✓`); } return null; }
     // Application iPhone : les mises à jour arrivent par l'App Store / TestFlight.
     if (N.isIOSApp) { if (manual) N.toast(`Version ${N.version()} : les mises à jour arrivent par l’App Store ✓`); return null; }
@@ -1428,7 +1436,7 @@
     $('#updGo').onclick = () => {
       $('#updGo').disabled = true; $('#updGo').textContent = '…';
       bar.querySelector('.progress').classList.remove('hidden');
-      N.installUpdate(v.apk);
+      if (v.installer) v.installer(); else N.installUpdate(v.apk);
     };
   }
   window.__upd = (e) => {

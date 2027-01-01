@@ -48,11 +48,14 @@
     <header class="top">
       <button class="icon" id="menuBtn" aria-label="Discussions" data-ic="menu"></button>
       <div class="top-title">
+        <div class="mq-nom" data-noi18n>IVASS <span>AI</span></div>
         <div id="convTitle">Nouvelle discussion</div>
         <div id="convSub" class="sub">—</div>
       </div>
-      <button class="icon" id="newBtn" aria-label="Nouveau projet" title="Nouveau projet" data-ic="ecrire"></button>
+      <button id="modeleBtn" class="mq-modele" type="button" aria-label="Choisir l’IA"><i aria-hidden="true"></i><span id="modeleLib">Modèle</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="icon" id="newBtn" aria-label="Nouvelle discussion" title="Nouvelle discussion" data-ic="ecrire"></button>
     </header>
+    <button id="mqPont" class="mq-pont hidden" type="button"><i aria-hidden="true"></i><span></span></button>
 
     <div id="updateBar" class="update-bar hidden"></div>
     <div id="messages" class="messages" aria-live="polite"></div>
@@ -73,20 +76,20 @@
         <button id="libToggle" class="mode toggle on" title="Utiliser ma bibliothèque">📚 Mémoire</button>
       </div>
       <div id="attachBar" class="attach-bar hidden"></div>
+      <div class="mq-rapides" role="group" aria-label="Raccourcis">
+        <button id="webBtn" class="mq-puce" type="button" aria-label="Recherche sur le web et les encyclopédies" title="Recherche sur le web et les encyclopédies libres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Web</span></button>
+        <button id="pcBtn" class="mq-puce" type="button" aria-label="Faire répondre mon PC" title="Faire répondre Ivass AI sur votre PC"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 10v1.5M15 10v1.5M3 19h18"/></svg><span>Mon PC</span></button>
+        <span id="mqIdees"></span>
+      </div>
       <div class="cp-boite">
-        <textarea id="input" rows="1" spellcheck="true" autocorrect="on" lang="fr" placeholder="Posez une question…" enterkeyhint="send"></textarea>
+        <textarea id="input" rows="1" spellcheck="true" autocorrect="on" lang="fr" placeholder="Demandez à Ivass AI…" enterkeyhint="send"></textarea>
         <div class="cp-barre">
           <button id="plusBtn" class="cp-rond" type="button" aria-label="Ajouter : appareil photo, image, fichier"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          <div class="cp-seg" role="group" aria-label="Modes">
-            <button id="webBtn" class="cp-seg-b" type="button" aria-label="Recherche sur le web et les encyclopédies" title="Recherche sur le web et les encyclopédies libres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-            <button id="pcBtn" class="cp-seg-b" type="button" aria-label="Faire répondre mon PC" title="Faire répondre Ivass AI sur votre PC"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 10v1.5M15 10v1.5M3 19h18"/></svg></button>
-          </div>
-          <button id="modeleBtn" class="cp-chip" type="button"><span id="modeleLib">Modèle</span></button>
           <span class="cp-espace"></span>
           <button id="corrBtn" class="cp-rond hidden" type="button" aria-label="Corriger et améliorer le texte" title="Corriger l’orthographe, la grammaire et le vocabulaire">✨</button>
           <button id="micBtn" class="cp-rond" type="button" aria-label="Dicter"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button id="vocalBtn" class="cp-vocal" type="button" aria-label="Conversation vocale"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M8.5 7v10M12 4v16M15.5 7v10M19 10v4"/></svg></button>
-          <button id="sendBtn" class="send hidden" aria-label="Envoyer">➤</button>
+          <button id="sendBtn" class="send hidden" aria-label="Envoyer"></button>
         </div>
       </div>
       <button id="attachBtn" class="hidden" type="button" aria-hidden="true" tabindex="-1"></button>
@@ -94,17 +97,16 @@
       <input id="imageInput" type="file" multiple hidden accept="image/*">
       <input id="cameraInput" type="file" hidden accept="image/*" capture="environment">
       <div id="phase" class="phase hidden"></div>
-      <nav class="cp-nav" id="cpNav" aria-label="Navigation">
-        <div class="cp-nav-pilule">
-          <button data-nav="accueil" class="on"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Accueil</span></button>
-          <button data-nav="recherche"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Recherche</span></button>
-          <button data-nav="biblio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4" height="16" rx="1.2"/><rect x="10" y="4" width="4" height="16" rx="1.2"/><path d="m16 5.2 3.6-.9 3 15.2-3.6.9z"/></svg><span>Bibliothèque</span></button>
-          <button data-nav="decouvrir"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4M21.5 9.5v5"/></svg><span>Découvrez</span></button>
-        </div>
-        <button class="cp-nav-rond" data-nav="nouveau" aria-label="Nouvelle discussion"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2.4" aria-hidden="true"><path d="M12 4c4.7 0 8 3 8 7s-3.3 7-8 7c-1.1 0-2.2-.2-3.1-.5L4.5 20l1.2-3.6C4.6 15 4 13.1 4 11c0-4 3.3-7 8-7z"/></svg></button>
-      </nav>
     </footer>
   </main>
+
+  <nav class="mq-nav" id="cpNav" aria-label="Navigation">
+    <button data-nav="accueil" class="on" data-ic="chat"><span>Chat</span></button>
+    <button data-nav="studio" data-ic="film"><span>Studio</span></button>
+    <button data-nav="dev" data-ic="code"><span>Dev</span></button>
+    <button data-nav="rattacher" data-ic="lien"><span>Rattacher</span></button>
+    <button data-nav="compte" data-ic="personne"><span>Compte</span></button>
+  </nav>
 
   <!-- ===== Tiroir des discussions ===== -->
   <div id="scrim" class="scrim hidden"></div>
@@ -119,32 +121,22 @@
     </div>
     <div class="drawer-corps">
       <nav class="drawer-nav" aria-label="Espaces">
-        <button data-open="labo" data-ic="image"><span>Labo créatif</span></button>
-        <button data-open="fusion" data-ic="baguette"><span>Fusion photo</span></button>
+        <button data-open="recherche" data-ic="loupe"><span>Recherche</span></button>
         <button data-open="library" data-ic="livre"><span>Bibliothèque</span></button>
         <button data-open="travaux" data-ic="dossier"><span>Mes travaux</span></button>
         <button data-open="kabyle" data-ic="globe"><span>Centre kabyle</span></button>
+        <button data-open="decouvrir" data-ic="modules"><span>Tous les outils</span></button>
       </nav>
-      <details>
-        <summary><span>Plus d’outils</span></summary>
-        <nav class="drawer-nav" aria-label="Plus d’outils">
-          <button data-open="emails" data-ic="courrier"><span>Emails</span></button>
-          <button data-open="dev" data-ic="code"><span>Ivass Dev</span></button>
-          <button data-open="rattach" data-ic="lien"><span>Rattachements</span></button>
-          <button data-open="offres" data-ic="etoile"><span>Versions</span></button>
-          <button data-open="share" data-ic="partage"><span>Partager Ivass AI</span></button>
-        </nav>
-      </details>
       <div id="convList" class="conv-list"></div>
     </div>
     <nav class="drawer-nav drawer-pied" aria-label="Application">
-      <button id="dwCompte" type="button" data-ic="personne"><span>Compte Ivass</span></button>
       <button data-open="news" data-ic="cloche"><span>Nouveautés</span> <span class="news-badge hidden" id="newsBadge"></span></button>
       <button data-open="sync" data-ic="ordinateur"><span>Synchronisation PC</span></button>
-      <button data-open="securite" data-ic="bouclier"><span>Sécurité</span></button>
       <button data-open="settings" data-ic="reglages"><span>Réglages</span></button>
     </nav>
   </aside>
+
+  <button id="mqBas" class="mq-bas hidden" type="button" aria-label="Aller au dernier message" data-ic="bas"></button>
 
   <!-- ===== Panneaux plein écran ===== -->
   <section id="panel" class="panel hidden">

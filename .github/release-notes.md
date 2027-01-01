@@ -13,6 +13,17 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 📱 Nouvelle interface mobile et mises à jour directes (4.3.28 · xxxiv.029)
+**Téléphone, pour tous** : l'écran suit la maquette du fondateur.
+- Barre du bas toujours visible : Chat, Studio, Dev, Rattacher, Compte.
+- Choix de l'IA en haut, état du PC juste dessous, saisie sur une ligne, réponses à côté du logo.
+- Icônes au trait à la place des emojis, menu plus court, gestes pour ouvrir et fermer le menu.
+- L'apparence de la maquette s'applique une fois. Les autres couleurs restent dans Réglages › Apparence.
+
+**Téléphone du fondateur**
+- Les nouvelles versions Développeur arrivent par le PC : un bandeau, un bouton Installer, l'accord d'Android.
+- La version mobile publique se publie depuis le téléphone, avec empreinte ou confirmation.
+
 ### 🧰 Douze lots : les outils, le téléphone et la sauvegarde (4.3.27 · xxxiv.028)
 **Version utilisateur, nouvel écran « Outils »** (il marche même sans clé d'IA)
 - **Ivass Dev** : sept kits de démarrage à télécharger, un parcours de 55 leçons avec progression, et 41 documentations officielles.

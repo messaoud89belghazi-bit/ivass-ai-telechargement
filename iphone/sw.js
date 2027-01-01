@@ -5,7 +5,7 @@
  * VERSION est réécrit à chaque publication (outils/web.mjs) : c'est ce qui déclenche la mise à jour sur les iPhone.
  */
 'use strict';
-const VERSION = '1.10.139-myc9redy';
+const VERSION = '1.10.141-mycdck2u';
 const CACHE = 'ivass-ai-' + VERSION;
 const SHELL = [
   './', 'index.html', 'app.css', 'maquette.css', 'maquette.js', 'compte-ivass.js', 'compte-ivass-ui.js', 'edition.js', 'fonts/inter.woff2', 'fonts/inter-ext.woff2', 'fonts/space-grotesk.woff2', 'web-version.js', 'pwa.js', 'native.js', 'i18n.js', 'i18n-boot.js', 'platforms.js', 'markdown.js', 'lib.js', 'encyclo.js', 'fichiers.js', 'sync.js',
