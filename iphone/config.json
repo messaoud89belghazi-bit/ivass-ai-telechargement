@@ -9,5 +9,12 @@
  "licenceKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEnemoLICzdOxqnkmSWnNI4dnupzVwZHJE2YmUYOrtVHH6MxFQebBnsKqzHeSRU7fcy+3jRvAkZEjio7Tg31NE5g==",
  "savoirKeys": [
   "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExsTIqRYW+F/84Rr/pkXD9hmhMhbjWCdmZOexRUmPNYMVS3wBd1VZY+Zf1czI1rMPcwZCybME54dpFJTpA2AdLg=="
+ ],
+ "plateforme": "https://api.ivass.fr",
+ "clesPlateforme": [
+  {
+   "id": "s20261231-040d",
+   "publique": "MCowBQYDK2VwAyEAYVCmgx7+chTWuOKRxDmUjx5zcXb6QuLWDBWboVhQ6Rs="
+  }
  ]
 }

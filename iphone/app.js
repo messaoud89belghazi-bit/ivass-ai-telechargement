@@ -66,7 +66,7 @@
   const flushSoon = (ms = 60000) => { clearTimeout(flushT); flushT = setTimeout(() => contrib.flush().catch(() => {}), ms); };
 
   // ---------------- 🎨 Apparence : thèmes, arrière-plans, taille du texte ----------------
-  const THEMES = {"dark": {"nom": "Onyx", "ton": "dark", "bg": "#08090b", "panel": "#14161b", "accent": "#d9dde4", "text": "#eceef2"}, "ardoise": {"nom": "Ardoise", "ton": "dark", "bg": "#262a31", "panel": "#323741", "accent": "#e6e9ee", "text": "#f3f4f6"}, "ocean": {"nom": "Océan", "ton": "dark", "bg": "#0d1b2a", "panel": "#152b45", "accent": "#a8d8ff", "text": "#eaf2fb"}, "foret": {"nom": "Forêt", "ton": "dark", "bg": "#0f1d17", "panel": "#182e24", "accent": "#a9e6c5", "text": "#eaf5ef"}, "light": {"nom": "Clair", "ton": "light", "bg": "#f4f5f7", "panel": "#ffffff", "accent": "#2a2e36", "text": "#15171c"}, "perle": {"nom": "Perle", "ton": "light", "bg": "#f6f1e9", "panel": "#fffdf8", "accent": "#7d5f2a", "text": "#2b241a"}, "ciel": {"nom": "Ciel", "ton": "light", "bg": "#edf4fb", "panel": "#ffffff", "accent": "#1d5c94", "text": "#0f2133"}, "lavande": {"nom": "Lavande", "ton": "light", "bg": "#f3f0fa", "panel": "#ffffff", "accent": "#5640aa", "text": "#221b33"}, "corail": {"nom": "Corail", "ton": "light", "bg": "#fdf2ee", "panel": "#ffffff", "accent": "#ad4430", "text": "#2e1b16"}};
+  const THEMES = {"dark": {"nom": "Ivass sombre", "ton": "dark", "bg": "#0E1217", "panel": "#151A21", "accent": "#7FB2FF", "text": "#E9EDF3"}, "ardoise": {"nom": "Ardoise", "ton": "dark", "bg": "#262a31", "panel": "#323741", "accent": "#e6e9ee", "text": "#f3f4f6"}, "ocean": {"nom": "Océan", "ton": "dark", "bg": "#0d1b2a", "panel": "#152b45", "accent": "#a8d8ff", "text": "#eaf2fb"}, "foret": {"nom": "Forêt", "ton": "dark", "bg": "#0f1d17", "panel": "#182e24", "accent": "#a9e6c5", "text": "#eaf5ef"}, "light": {"nom": "Ivass clair", "ton": "light", "bg": "#F7F8FA", "panel": "#FFFFFF", "accent": "#1F5FD0", "text": "#121820"}, "perle": {"nom": "Perle", "ton": "light", "bg": "#f6f1e9", "panel": "#fffdf8", "accent": "#7d5f2a", "text": "#2b241a"}, "ciel": {"nom": "Ciel", "ton": "light", "bg": "#edf4fb", "panel": "#ffffff", "accent": "#1d5c94", "text": "#0f2133"}, "lavande": {"nom": "Lavande", "ton": "light", "bg": "#f3f0fa", "panel": "#ffffff", "accent": "#5640aa", "text": "#221b33"}, "corail": {"nom": "Corail", "ton": "light", "bg": "#fdf2ee", "panel": "#ffffff", "accent": "#ad4430", "text": "#2e1b16"}};
   const BGS = { uni: 'Uni', degrade: 'Dégradé', aurore: 'Aurore', points: 'Points', lignes: 'Lignes', embleme: 'Emblème' };
   const SIZES = { petit: 'A−', normal: 'A', grand: 'A+', 'tres-grand': 'A++' };
   const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -445,6 +445,7 @@
   $('#fileInput').onchange = (e) => { const l = [...e.target.files]; e.target.value = ''; joindreFichiers(l); };
   // 🖱 pont pour le menu du clic droit / appui long (menu-mobile.js) et la visionneuse
   window.IvassMobile = {
+    ouvrirPanneau: (...a) => openPanel(...a), confirmer: (...a) => confirmBox(...a), fermerMenu: () => closeDrawer(), serveurSync: () => S.config.syncServer || '', config: () => S.config,
     joindre: joindreFichiers,
     retirer: (i) => { if (i >= 0 && i < S.attach.length) { S.attach.splice(i, 1); drawAttach(); } },
     vider: () => { S.attach = []; drawAttach(); },
@@ -976,12 +977,12 @@
   input.addEventListener('focus', () => document.body.classList.add('cp-saisie'));
   input.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('cp-saisie'), 150));
   cpMaj();
-  $$('.drawer-nav button').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle, emails: openEmails, securite: openSecurite, travaux: openTravaux })[b.dataset.open](); }; });
+  $$('.drawer-nav button[data-open]').forEach((b) => { b.onclick = () => { closeDrawer(); ({ library: openLibrary, labo: openLabo, fusion: openFusion, dev: openDev, rattach: openRattach, settings: () => openSettings(), offres: openOffres, sync: openSync, share: openShare, news: openNews, kabyle: openKabyle, emails: openEmails, securite: openSecurite, travaux: openTravaux })[b.dataset.open](); }; });
 
   // ---------------- Panneaux ----------------
   let panelRefresh = null;
   function openPanel(title, html, mount) {
-    $('#panelTitle').textContent = title;
+    { const t = T(title), m = /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u.exec(t); $('#panelTitle').innerHTML = m && t.length > m[0].length ? `<span class="pt-e">${esc(m[0])}</span>${esc(t.slice(m[0].length))}` : esc(t); } // l'emoji reste lu par le code, la maquette ne le montre pas
     $('#panelBody').innerHTML = html;
     $('#panel').classList.remove('hidden');
     mount && mount($('#panelBody'));
@@ -1397,6 +1398,7 @@
   let update = null;
   async function checkUpdate(manual) {
     // Version iPhone / web : pas d'APK, la page se met à jour toute seule (service worker, voir pwa.js).
+    if (window.IVASS_EDITION === 'developpeur') { if (manual) N.toast(`Version ${N.version()} : les nouvelles versions Développeur vous sont envoyées à part.`); return null; } // jamais remplacée par la version publique
     if (N.isWeb) { if (manual) { if (window.IvassPWA) window.IvassPWA.checkNow(); N.toast(`Version ${N.version()} : Ivass AI se met à jour tout seul à chaque ouverture ✓`); } return null; }
     // Application iPhone : les mises à jour arrivent par l'App Store / TestFlight.
     if (N.isIOSApp) { if (manual) N.toast(`Version ${N.version()} : les mises à jour arrivent par l’App Store ✓`); return null; }

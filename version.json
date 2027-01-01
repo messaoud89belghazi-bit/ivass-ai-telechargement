@@ -1,8 +1,8 @@
 {
- "version": "1.10.132",
- "date": "2026-12-30",
+ "version": "1.10.139",
+ "date": "2027-01-01",
  "apk": "https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/Ivass-AI-Mobile.apk",
- "notes": "Sécurité : sécurité. PC 4.3.12 (xxxiv.013) : documents Word, PDF, Excel et PowerPoint, espace Voix (Supertonic 3)",
+ "notes": "Sécurité · Correction de bugs · Outils et fonctionnalités · Espace utilisateur · Design : sécurité. PC 4.3.27 (xxxiv.028) et mobile : écran Outils (Ivass Dev, centre kabyle, e-mail et agenda, import), contrôle des sites, compte et images sur téléphone, copie chiffrée du serveur, export du compte, fiche de reprise",
  "type": "S",
  "titre": "sécurité"
 }

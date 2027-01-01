@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="labo.css">
   <link rel="stylesheet" href="composer.css">
   <link rel="stylesheet" href="visionneuse.css">
+  <link rel="stylesheet" href="maquette.css">
 </head>
 <body>
   <!-- ===== Accueil (premier lancement) ===== -->
@@ -45,12 +46,12 @@
   <!-- ===== Discussion ===== -->
   <main id="app" class="hidden">
     <header class="top">
-      <button class="icon" id="menuBtn" aria-label="Discussions">☰</button>
+      <button class="icon" id="menuBtn" aria-label="Discussions" data-ic="menu"></button>
       <div class="top-title">
         <div id="convTitle">Nouvelle discussion</div>
         <div id="convSub" class="sub">—</div>
       </div>
-      <button class="icon" id="newBtn" aria-label="Nouveau projet" title="Nouveau projet">✎</button>
+      <button class="icon" id="newBtn" aria-label="Nouveau projet" title="Nouveau projet" data-ic="ecrire"></button>
     </header>
 
     <div id="updateBar" class="update-bar hidden"></div>
@@ -112,30 +113,43 @@
       <img src="emblem.png" alt="" class="emb"><img src="wordmark.png" alt="IVASS" class="wm"><span class="brand" style="font-size:12px;color:var(--muted)">AI</span>
       <span id="syncBadge" class="badge hidden">🔄</span>
     </div>
-    <input id="convSearch" class="search" type="search" placeholder="Rechercher une discussion…">
-    <div id="convList" class="conv-list"></div>
-    <nav class="drawer-nav">
-      <button data-open="library">📚 Bibliothèque</button>
-      <button data-open="labo">🎨 Labo créatif</button>
-      <button data-open="kabyle">ⵣ Centre kabyle</button>
-      <button data-open="emails">📧 Emails</button>
-      <button data-open="travaux">🗂 Mes travaux</button>
-      <button data-open="securite">🛡 Sécurité</button>
-      <button data-open="fusion">🪄 Fusion photo</button>
-      <button data-open="dev">🧑‍💻 Ivass Dev</button>
-      <button data-open="rattach">🔗 Rattachements</button>
-      <button data-open="settings">⚙️ Réglages</button>
-      <button data-open="offres">⭐ Versions</button>
-      <button data-open="sync">📱 Synchronisation PC</button>
-      <button data-open="news">📣 Nouveautés <span class="news-badge hidden" id="newsBadge"></span></button>
-      <button data-open="share" class="share-btn">📤 Partager Ivass AI</button>
+    <div class="drawer-tete">
+      <button class="btn primary" id="dwNouveau" type="button" data-ic="plus"><span>Nouvelle discussion</span></button>
+      <input id="convSearch" class="search" type="search" placeholder="Rechercher une discussion…">
+    </div>
+    <div class="drawer-corps">
+      <nav class="drawer-nav" aria-label="Espaces">
+        <button data-open="labo" data-ic="image"><span>Labo créatif</span></button>
+        <button data-open="fusion" data-ic="baguette"><span>Fusion photo</span></button>
+        <button data-open="library" data-ic="livre"><span>Bibliothèque</span></button>
+        <button data-open="travaux" data-ic="dossier"><span>Mes travaux</span></button>
+        <button data-open="kabyle" data-ic="globe"><span>Centre kabyle</span></button>
+      </nav>
+      <details>
+        <summary><span>Plus d’outils</span></summary>
+        <nav class="drawer-nav" aria-label="Plus d’outils">
+          <button data-open="emails" data-ic="courrier"><span>Emails</span></button>
+          <button data-open="dev" data-ic="code"><span>Ivass Dev</span></button>
+          <button data-open="rattach" data-ic="lien"><span>Rattachements</span></button>
+          <button data-open="offres" data-ic="etoile"><span>Versions</span></button>
+          <button data-open="share" data-ic="partage"><span>Partager Ivass AI</span></button>
+        </nav>
+      </details>
+      <div id="convList" class="conv-list"></div>
+    </div>
+    <nav class="drawer-nav drawer-pied" aria-label="Application">
+      <button id="dwCompte" type="button" data-ic="personne"><span>Compte Ivass</span></button>
+      <button data-open="news" data-ic="cloche"><span>Nouveautés</span> <span class="news-badge hidden" id="newsBadge"></span></button>
+      <button data-open="sync" data-ic="ordinateur"><span>Synchronisation PC</span></button>
+      <button data-open="securite" data-ic="bouclier"><span>Sécurité</span></button>
+      <button data-open="settings" data-ic="reglages"><span>Réglages</span></button>
     </nav>
   </aside>
 
   <!-- ===== Panneaux plein écran ===== -->
   <section id="panel" class="panel hidden">
     <header class="top">
-      <button class="icon" id="panelBack" aria-label="Retour">←</button>
+      <button class="icon" id="panelBack" aria-label="Retour" data-ic="retour"></button>
       <div class="top-title"><div id="panelTitle"></div></div>
       <span></span>
     </header>
@@ -144,6 +158,7 @@
 
   <div id="sheet" class="sheet hidden"><div class="sheet-in" id="sheetIn"></div></div>
 
+  <script src="edition.js"></script>
   <script src="web-version.js"></script>
   <script src="native.js"></script>
   <script src="i18n.js"></script>
@@ -189,7 +204,10 @@
   <script src="admin-mobile.js"></script>
   <script src="travaux-core.js"></script>
   <script src="travaux-mobile.js"></script>
+  <script src="maquette.js"></script>
   <script src="app.js"></script>
+  <script src="compte-ivass.js"></script>
+  <script src="compte-ivass-ui.js"></script>
   <script src="visionneuse.js"></script>
   <script src="menu-mobile.js"></script>
   <script src="pwa.js"></script>

@@ -13,6 +13,62 @@ Développé par **Messaoud BELGHAZI**.
 
 Page de téléchargement avec toutes les explications : https://messaoud89belghazi-bit.github.io/ivass-ai-telechargement/
 
+### 🧰 Douze lots : les outils, le téléphone et la sauvegarde (4.3.27 · xxxiv.028)
+**Version utilisateur, nouvel écran « Outils »** (il marche même sans clé d'IA)
+- **Ivass Dev** : sept kits de démarrage à télécharger, un parcours de 55 leçons avec progression, et 41 documentations officielles.
+- **Centre kabyle** : neuf leçons, exercices qui reviennent sur les erreurs, clavier des lettres kabyles, et passage du latin au tifinagh.
+- **E-mail et rendez-vous** : un brouillon ou un rendez-vous à ouvrir dans sa messagerie ou son agenda. Ivass n'envoie rien.
+- **Importer des recherches** : JSON, CSV, BibTeX, RIS, Markdown ou texte deviennent des fiches.
+- **Contrôle d'un site** : nouvel onglet des artefacts, treize points vérifiés (téléphone, accessibilité, liens, fichiers).
+- **Images** : style, lumière et cadrage s'ajoutent à la demande, sans changer vos mots.
+- **Compte** : télécharger tout ce que le serveur sait de vous.
+
+**Téléphone** : compte Ivass et création d'images par le serveur, avec invitation.
+
+**Édition Développeur** : copie chiffrée du serveur sur une clé USB après chaque sauvegarde, et récupération sur un PC neuf.
+
+### ✉ E-mails et DNSSEC (4.3.26 · xxxiv.027)
+- E-mails du serveur : Ivass reconnaît les mêmes certificats que Windows, comme un navigateur. Une erreur dit sa cause (certificat, mot de passe, nom, port) en entier, sous le bouton d'essai.
+- Préparer le domaine : le contrôle DNSSEC est ajouté. Pas de feu vert s'il est activé ou illisible.
+
+### 🧷 Copie de secours de la clé (4.3.25 · xxxiv.026)
+- Édition Développeur, **Console fondateur › Le Sas** : copie chiffrée de la clé du fondateur sur une clé USB, avec une phrase secrète. Elle est relue avant d'être annoncée comme faite, et se restaure sur un PC neuf.
+- Une clé perdue ou illisible n'est plus jamais remplacée en silence.
+
+### 🔑 La version utilisateur reconnaît le fondateur (4.3.24 · xxxiv.025)
+- La partie publique de la clé du fondateur est livrée avec l'application : les espaces ouverts et signés par lui s'ouvrent chez ses invités. Tout le reste demeure fermé.
+
+### 🚦 Prêt à ouvrir ? (4.3.23 · xxxiv.024)
+- Édition Développeur, **Console fondateur › Serveur IVASS** : une vérification en dix points de tout ce qu'un invité rencontrera, avec ce qui l'arrêterait vraiment.
+- E-mails : réglages préparés pour une boîte OVH ou Gmail, bouton d'essai, expéditeur identique au compte. Le mot de passe ne part plus jamais sans connexion chiffrée.
+- Sans e-mail, le code de validation d'un invité s'affiche dans la liste des invitations et reste valable un jour.
+
+### 🧭 Préparer le domaine (4.3.22 · xxxiv.023)
+- Édition Développeur, **Console fondateur › Serveur IVASS › Préparer le domaine** : lit les réglages publics du domaine, dit si des e-mails peuvent y arriver, et en garde une copie.
+- Avant de changer les serveurs de noms, compare avec ceux de Cloudflare et montre chaque ligne oubliée. Après le changement, vérifie que rien n'a été perdu.
+
+### ⏳ Chacun son tour (4.3.21 · xxxiv.022)
+- Serveur : l'Atelier sert d'abord la personne qui attend depuis le plus longtemps son tour. Une personne qui demande beaucoup ne bloque plus les autres.
+- Version utilisateur : chaque demande en attente montre sa place, le temps estimé d'après les vraies durées, ou que l'Atelier est fermé.
+- Édition Développeur : limite par personne et par jour réglable dans **Règles des comptes** (10 au départ sur le serveur de ce PC), et file d'attente visible, aussi sur le téléphone.
+
+### 🎟 Comptes sur invitation (4.3.20 · xxxiv.021)
+- Édition Développeur, **Console fondateur › Serveur IVASS › Invitations** : un code par personne, utilisable une fois, avec un message prêt à envoyer. Le téléphone du fondateur peut aussi en créer.
+- Réglage de départ : par Internet, il faut une invitation pour créer un compte. Depuis le PC du serveur, rien n'est demandé.
+- Version utilisateur : le formulaire demande le code quand il le faut, et les erreurs d'une fenêtre se lisent dans la fenêtre. Avant, elles s'affichaient derrière.
+
+### 📲 Commander son PC depuis le téléphone (4.3.19 · xxxiv.020)
+- Édition Développeur : **Console fondateur › Mon téléphone** associe un téléphone, un seul, qui peut démarrer et arrêter le serveur, l'Atelier et l'accès Internet, choisir les espaces, sauvegarder, voir l'état du PC et tout arrêter.
+- Téléphone : nouvelle maquette, aux couleurs, polices et icônes de la plateforme. Menu rangé par groupes, discussions toujours visibles, thèmes gardés, logo inchangé.
+- Nouvelle application **Ivass AI Dév** pour le téléphone du fondateur : elle s'installe à côté de l'autre et n'est jamais publiée.
+
+### 🖱 Menu de gauche entier sur tous les écrans (4.3.18 · xxxiv.019)
+- Version utilisateur : quand l'écran est bas ou que Windows agrandit l'affichage, le menu de gauche défile. Avant, **Compte** pouvait être hors de l'écran et la page glissait vers le haut.
+
+### 🌍 Ouvrir le serveur sur Internet (4.3.17 · xxxiv.018)
+- Édition Développeur, **Console fondateur › Serveur IVASS** : une carte relie le serveur de ce PC à `api.` + votre domaine par un tunnel Cloudflare, sans ouvrir de port sur la box. Fermé au départ, il s'arrête avec le serveur.
+- « Vérifier depuis Internet » contrôle les comptes, la plateforme, et que l'administration reste invisible.
+
 ### 🔧 Page Serveur réparée (4.3.16 · xxxiv.017)
 - Édition Développeur : les pages **Serveur IVASS** et **Le Sas** étaient mortes dans la version installée depuis la 4.3.14, à cause d'un fichier absent. Corrigé, et contrôlé à chaque fabrication.
 
